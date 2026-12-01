@@ -28,6 +28,7 @@ export const productInputSchema = z.object({
   sku: z.string().trim().min(1).max(60),
   gender: z.enum(["WOMEN", "MEN", "UNISEX"]),
   collection: z.string().trim().max(60).optional().or(z.literal("")),
+  markets: z.array(z.enum(["PK", "UK", "US"])).min(1, "Select at least one market").default(["PK"]),
   fabric: z.string().trim().max(200).optional().or(z.literal("")),
   careInstructions: z.string().trim().max(1000).optional().or(z.literal("")),
   price: z.coerce.number().int().min(1, "Price must be at least ₹0.01 (1 paise)").max(100_000_000),
