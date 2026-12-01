@@ -75,6 +75,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       size: selectedVariant.size,
       color: selectedVariant.color,
       unitPrice: eff,
+      currency: product.currency,
       image: product.thumbnail,
       quantity: qty,
       maxStock: selectedVariant.stock,
