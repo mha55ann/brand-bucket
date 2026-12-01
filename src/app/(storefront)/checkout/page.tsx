@@ -17,7 +17,7 @@ export default async function CheckoutPage() {
         <div className="rounded-2xl border border-charcoal/10 bg-cream/40 p-8 text-center">
           <h2 className="font-display text-2xl">International checkout is not open yet</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-charcoal/65">
-            You can browse products available in your selected market. We are still setting up local-currency pricing, delivery, taxes and payment options for this country. Please switch to Pakistan to place an order for now.
+            You can browse products available in your selected market. We are still setting up delivery, taxes and payment options for this country. Please switch to Pakistan to place an order for now.
           </p>
           <Link href="/shop" className="mt-6 inline-flex rounded-full bg-charcoal px-6 py-3 text-sm text-ivory hover:bg-forest">Continue browsing</Link>
         </div>
