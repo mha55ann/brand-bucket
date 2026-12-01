@@ -10,16 +10,16 @@ import { Toaster } from "@/components/ui/toaster";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings().catch(() => null);
-  const storeName = settings?.storeName ?? "Zenvy";
+  const storeName = settings?.storeName ?? "Brand Bucket";
   const tagline = settings?.tagline ?? "Premium Fashion & Style for Everyday Confidence";
   return {
     title: { default: `${storeName} — ${tagline}`, template: `%s | ${storeName}` },
     description:
-      "Modern fashion essentials, premium styling, and everyday looks with COD available across India.",
+      "Modern fashion essentials, premium styling, and everyday looks with COD available across Pakistan, the United Kingdom and the United States.",
     metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
     openGraph: {
       title: `${storeName} — ${tagline}`,
-      description: "Premium fashion essentials and elegant everyday looks, delivered across India.",
+      description: "Premium fashion essentials and elegant everyday looks, available in Pakistan, the United Kingdom and the United States.",
       siteName: storeName,
       type: "website",
     },
