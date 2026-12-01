@@ -24,8 +24,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const minPrice = first(sp.min) ? Number(first(sp.min)) * 100 : undefined;
   const maxPrice = first(sp.max) ? Number(first(sp.max)) * 100 : undefined;
 
+  const market = await getCurrentMarket();
   const [{ items, total, pageCount }, categories] = await Promise.all([
-    listProducts({ categorySlug: category, collection, gender, search, sort, page, minPrice, maxPrice, pageSize: 12 }),
+    listProducts({ categorySlug: category, collection, gender, search, sort, page, minPrice, maxPrice, pageSize: 12, market }),
     listCategories(),
   ]);
 
