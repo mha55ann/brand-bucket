@@ -83,6 +83,8 @@ export const products = sqliteTable("products", {
   sku: text("sku").notNull(),
   gender: text("gender", { enum: ["WOMEN", "MEN", "UNISEX"] }).notNull().default("UNISEX"),
   collection: text("collection"),
+  // ISO market codes controlling which regional storefronts may display this product.
+  markets: text("markets").notNull().default('["PK"]'),
   fabric: text("fabric"),
   careInstructions: text("care_instructions"),
 
