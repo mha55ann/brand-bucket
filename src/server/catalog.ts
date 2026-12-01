@@ -23,7 +23,11 @@ export async function listProducts(filters: ProductListFilters = {}) {
   const pageSize = filters.pageSize ?? 12;
 
   const conditions = [eq(products.isPublished, true)];
-  if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
+  if (filters.market) {
+    conditions.push(like(products.markets, `%"${filters.market}"%`));
+    if (filters.market === "UK") conditions.push(sql`json_extract(${products.regionalPrices}, '$.UK.price') IS NOT NULL`);
+    if (filters.market === "US") conditions.push(sql`json_extract(${products.regionalPrices}, '$.US.price') IS NOT NULL`);
+  }
   if (filters.gender) conditions.push(eq(products.gender, filters.gender));
   if (filters.collection) conditions.push(eq(products.collection, filters.collection));
   if (filters.search) {
