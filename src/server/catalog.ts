@@ -133,7 +133,7 @@ export async function getFeaturedSections(market?: MarketCode) {
   const [featured, trending, newArrivals, kashmiri, pakistani] = await Promise.all([
     listProducts({ sort: "newest", pageSize: 8, market }).then((r) => r.items.filter((p) => p.isFeatured)),
     listProducts({ sort: "trending", pageSize: 8, market }),
-    listProducts({ sort: "newest", pageSize: 8 }).then((r) => r.items.filter((p) => p.isNewArrival)),
+    listProducts({ sort: "newest", pageSize: 8, market }).then((r) => r.items.filter((p) => p.isNewArrival)),
     listProducts({ collection: "Kashmiri", pageSize: 6, market }),
     listProducts({ collection: "Pakistani", pageSize: 6, market }),
   ]);
