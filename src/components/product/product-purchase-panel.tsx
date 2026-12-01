@@ -22,6 +22,7 @@ interface ProductForPanel {
   brand: string | null;
   price: number;
   salePrice: number | null;
+  currency: string;
   description: string;
   fabric: string | null;
   careInstructions: string | null;
@@ -99,10 +100,10 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       )}
 
       <div className="mt-4 flex items-center gap-3">
-        <span className="text-2xl font-black text-[#111111]">{formatPaise(eff)}</span>
+        <span className="text-2xl font-black text-[#111111]">{formatPaise(eff, product.currency)}</span>
         {discount > 0 && (
           <>
-            <span className="text-charcoal/40 line-through">{formatPaise(product.price)}</span>
+            <span className="text-charcoal/40 line-through">{formatPaise(product.price, product.currency)}</span>
             <span className="rounded-full bg-[#B71D2A]/10 px-2 py-1 text-xs font-semibold text-[#B71D2A]">-{discount}%</span>
           </>
         )}
@@ -213,7 +214,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       </div>
 
       <div className="mt-8 flex flex-col gap-2 border-t border-charcoal/10 pt-6 text-xs text-charcoal/60">
-        <div className="flex items-center gap-2"><Truck size={14} /> Delivered across India, Cash on Delivery available</div>
+        <div className="flex items-center gap-2"><Truck size={14} /> Shipping availability depends on your selected market</div>
         <div className="flex items-center gap-2"><ShieldCheck size={14} /> Order confirmed personally over WhatsApp</div>
       </div>
 
