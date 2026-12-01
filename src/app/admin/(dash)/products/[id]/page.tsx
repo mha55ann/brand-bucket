@@ -21,7 +21,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           id: product.id,
           name: product.name, brand: product.brand ?? "", slug: product.slug, description: product.description,
           shortDescription: product.shortDescription ?? "", sku: product.sku, gender: product.gender,
-          collection: product.collection ?? "", markets: (() => { try { const value = JSON.parse(product.markets || '["PK"]'); return Array.isArray(value) ? value.filter((market): market is "PK" | "UK" | "US" => ["PK", "UK", "US"].includes(market)) : ["PK"]; } catch { return ["PK"]; } })(), fabric: product.fabric ?? "", careInstructions: product.careInstructions ?? "",
+          collection: product.collection ?? "", markets: (() => { try { const value = JSON.parse(product.markets || '["PK"]'); return Array.isArray(value) ? value.filter((market): market is "PK" | "UK" | "US" => ["PK", "UK", "US"].includes(market)) : ["PK"]; } catch { return ["PK"]; } })() as ("PK" | "UK" | "US")[], fabric: product.fabric ?? "", careInstructions: product.careInstructions ?? "",
           price: product.price, salePrice: product.salePrice, categoryId: product.categoryId,
           tags: product.tags ?? "", seoTitle: product.seoTitle ?? "", seoDesc: product.seoDesc ?? "",
           isFeatured: product.isFeatured, isTrending: product.isTrending, isBestseller: product.isBestseller,
