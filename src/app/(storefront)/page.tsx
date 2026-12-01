@@ -132,7 +132,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="container-luxe">
           <div className="mb-12 text-center">
             <p className="eyebrow text-[#F7C767]">Our Promise</p>
-            <h2 className="section-heading mt-2 text-ivory">Why Fashion</h2>
+            <h2 className="section-heading mt-2 text-ivory">Why Brand Bucket</h2>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
             {[
