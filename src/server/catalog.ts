@@ -23,7 +23,6 @@ export async function listProducts(filters: ProductListFilters = {}) {
 
   const conditions = [eq(products.isPublished, true)];
   if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
-  if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
   if (filters.gender) conditions.push(eq(products.gender, filters.gender));
   if (filters.collection) conditions.push(eq(products.collection, filters.collection));
   if (filters.search) {
