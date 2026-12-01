@@ -1,0 +1,37 @@
+node_modules
+.next
+.env
+.env.local
+*.db
+*.db-journal
+/public/uploads/*
+!/public/uploads/.gitkeep
+/public/seed/*
+!/public/seed/.gitkeep
+# Seeded demo images are committed so the deployed catalog can display them.
+!/public/seed/*.png
+dist
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
