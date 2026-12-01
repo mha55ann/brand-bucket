@@ -11,8 +11,9 @@ export const revalidate = 60;
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ subscribed?: string }> }) {
   const { subscribed } = await searchParams;
+  const market = await getCurrentMarket();
   const [{ featured, trending, newArrivals, kashmiri, pakistani }, categories, testimonials, settings] =
-    await Promise.all([getFeaturedSections(), listCategories(), listFeaturedReviews(), getSettings().catch(() => null)]);
+    await Promise.all([getFeaturedSections(market), listCategories(), listFeaturedReviews(), getSettings().catch(() => null)]);
 
   return (
     <div>
