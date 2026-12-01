@@ -51,6 +51,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
       size: null,
       color: null,
       unitPrice: eff,
+      currency: product.currency ?? "PKR",
       image: product.thumbnail,
       quantity: 1,
       maxStock: 99,
