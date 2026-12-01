@@ -93,7 +93,7 @@ Create a local `.env` file in the project root. Do not commit this file:
 DATABASE_URL="file:./dev.db"
 AUTH_SECRET="replace-with-a-long-random-secret"
 NEXTAUTH_URL="http://localhost:3000"
-WHATSAPP_DEFAULT_NUMBER="923001234567"
+WHATSAPP_DEFAULT_NUMBER="92XXXXXXXXXX"
 SEED_ADMIN_EMAIL="admin@brandbucket.com"
 SEED_ADMIN_PASSWORD="ChangeThisPassword123!"
 ```
