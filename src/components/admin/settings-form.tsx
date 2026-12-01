@@ -46,7 +46,7 @@ export function SettingsForm({ initial }: { initial: SettingsShape }) {
       <Field label="Store Name"><input value={form.storeName} onChange={(e) => set("storeName", e.target.value)} className={inputClass} /></Field>
       <Field label="Tagline"><input value={form.tagline} onChange={(e) => set("tagline", e.target.value)} className={inputClass} /></Field>
 
-      <Field label="WhatsApp Business Number" hint="Digits only, with country code — e.g. 919999999999">
+      <Field label="WhatsApp Business Number" hint="Digits only, with country code — e.g. 923001234567">
         <input value={form.whatsappNumber} onChange={(e) => set("whatsappNumber", e.target.value)} className={inputClass} />
       </Field>
       <Field label="Store Phone"><input value={form.storePhone} onChange={(e) => set("storePhone", e.target.value)} className={inputClass} /></Field>
@@ -54,8 +54,8 @@ export function SettingsForm({ initial }: { initial: SettingsShape }) {
       <Field label="Store Email"><input type="email" value={form.storeEmail} onChange={(e) => set("storeEmail", e.target.value)} className={inputClass} /></Field>
       <Field label="Store Address"><input value={form.storeAddress} onChange={(e) => set("storeAddress", e.target.value)} className={inputClass} /></Field>
 
-      <Field label="Delivery Fee (₹)"><input type="number" min="0" value={form.deliveryFee} onChange={(e) => set("deliveryFee", Number(e.target.value))} className={inputClass} /></Field>
-      <Field label="Free Delivery Above (₹, optional)">
+      <Field label="Delivery Fee (PKR)"><input type="number" min="0" value={form.deliveryFee} onChange={(e) => set("deliveryFee", Number(e.target.value))} className={inputClass} /></Field>
+      <Field label="Free Delivery Above (PKR, optional)">
         <input type="number" min="0" value={form.freeDeliveryAbove ?? ""} onChange={(e) => set("freeDeliveryAbove", e.target.value ? Number(e.target.value) : undefined)} className={inputClass} />
       </Field>
 
