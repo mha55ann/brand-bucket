@@ -19,6 +19,7 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
       sku: input.sku,
       gender: input.gender,
       collection: input.collection || null,
+      markets: JSON.stringify(input.markets),
       fabric: input.fabric || null,
       careInstructions: input.careInstructions || null,
       price: input.price,
