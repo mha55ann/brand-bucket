@@ -69,8 +69,8 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       if (!variant || !product || variant.productId !== line.productId) {
         throw new OrderError(`One of the items in your bag is no longer available`, "PRODUCT_UNAVAILABLE");
       }
-      if (!product.isPublished) {
-        throw new OrderError(`"${product.name}" is no longer available`, "PRODUCT_UNAVAILABLE");
+      if (!product.isPublished || !productIsAvailableInMarket(product.markets, market)) {
+        throw new OrderError(`"${product.name}" is not available in your selected market`, "PRODUCT_UNAVAILABLE");
       }
       if (variant.stock < line.quantity) {
         throw new OrderError(
