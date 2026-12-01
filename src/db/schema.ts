@@ -254,7 +254,7 @@ export const newsletterSubscribers = sqliteTable("newsletter_subscribers", {
 
 export const settings = sqliteTable("settings", {
   id: text("id").primaryKey().default("singleton"),
-  storeName: text("store_name").notNull().default("Zenvy"),
+  storeName: text("store_name").notNull().default("Brand Bucket"),
   tagline: text("tagline").notNull().default("Where Heritage Meets Modern Elegance"),
   whatsappNumber: text("whatsapp_number").notNull(),
   storePhone: text("store_phone"),
@@ -264,7 +264,7 @@ export const settings = sqliteTable("settings", {
   freeDeliveryAbove: integer("free_delivery_above"),
   codEnabled: integer("cod_enabled", { mode: "boolean" }).notNull().default(true),
   codAdvancePercent: integer("cod_advance_percent").notNull().default(50),
-  currency: text("currency").notNull().default("INR"),
+  currency: text("currency").notNull().default("PKR"),
   instagramUrl: text("instagram_url"),
   facebookUrl: text("facebook_url"),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
