@@ -1,5 +1,5 @@
 /**
- * Zenvy — database schema (Drizzle ORM, SQLite dialect).
+ * Brand Bucket — database schema (Drizzle ORM, SQLite dialect).
  *
  * This runs on SQLite for the local/demo build so the whole app works with
  * zero external services. It is deliberately written to be Postgres-portable:
