@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Menu, X, Search, ShoppingBag, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCartStore, cartCount } from "@/lib/cart-store";
+import { MarketSwitcher } from "@/components/layout/market-switcher";
+import type { MarketCode } from "@/lib/market";
 
 const navLinks = [
   { href: "/shop", label: "Shop All" },
@@ -14,7 +16,7 @@ const navLinks = [
   { href: "/shop?sort=newest", label: "New Arrivals" },
 ];
 
-export function Navbar({ storeName }: { storeName: string }) {
+export function Navbar({ storeName, market }: { storeName: string; market: MarketCode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const count = useCartStore((s) => cartCount(s.lines));
@@ -31,7 +33,7 @@ export function Navbar({ storeName }: { storeName: string }) {
         </button>
 
         <Link href="/" className="group flex items-center gap-3 font-display text-lg tracking-tight sm:text-2xl">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F7C767] bg-[#F7C767] text-xs font-black text-[#111111] transition-transform duration-500 group-hover:rotate-12">P</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F7C767] bg-[#F7C767] text-xs font-black text-[#111111] transition-transform duration-500 group-hover:rotate-12">B</span>
           <span className="text-white">{storeName}</span>
         </Link>
 
@@ -47,7 +49,7 @@ export function Navbar({ storeName }: { storeName: string }) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">\n          <MarketSwitcher market={market} />
           <Link href="/shop" aria-label="Search products" className="rounded-full p-2 text-white transition hover:bg-white/5 hover:text-[#F7C767]">
             <Search size={20} />
           </Link>
