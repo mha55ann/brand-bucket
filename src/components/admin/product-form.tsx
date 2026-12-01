@@ -140,7 +140,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             />
           </Field>
           <Field label="Brand" error={errors.brand}>
-            <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Zenvy" className={inputClass} />
+            <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Brand Bucket" className={inputClass} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Slug" error={errors.slug}>
@@ -190,10 +190,10 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
 
         <Section title="Pricing">
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Price (₹)" error={errors.price}>
+            <Field label="Price (PKR)" error={errors.price}>
               <input required type="number" step="0.01" min="0" value={form.price ? form.price / 100 : ""} onChange={(e) => set("price", Math.round(Number(e.target.value || 0) * 100))} className={inputClass} />
             </Field>
-            <Field label="Sale Price (₹, optional)" error={errors.salePrice}>
+            <Field label="Sale Price (PKR, optional)" error={errors.salePrice}>
                 <input type="number" step="0.01" min="0" value={form.salePrice ? form.salePrice / 100 : ""} onChange={(e) => set("salePrice", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} className={inputClass} />
             </Field>
           </div>
