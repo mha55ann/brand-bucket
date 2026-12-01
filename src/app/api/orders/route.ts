@@ -38,6 +38,9 @@ export async function POST(req: Request) {
 
   try {
     const market = await getCurrentMarket();
+    if (market !== "PK") {
+      return NextResponse.json({ error: "International checkout is not available yet. Please switch to Pakistan to place an order." }, { status: 403 });
+    }
     const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data, market);
     return NextResponse.json({
       orderNumber: order.orderNumber,
