@@ -135,7 +135,13 @@ npm test          # Run the Vitest test suite
 npx drizzle-kit push  # Apply the current schema to the database
 ```
 
-## International Market Visibility\n\nBrand Bucket supports three storefront markets: Pakistan (PK), United Kingdom (UK), and United States (US). The storefront remembers the visitor's selected market in a secure, HTTP-only cookie. Products are shown only in markets selected in the admin product editor. The UK and US views currently provide market-specific catalog visibility only. Checkout, shipping, tax, and local-currency price lists still require country-specific configuration before international sales can be enabled. New products default to Pakistan only.\n\nAfter pulling schema changes, apply them to the database with `npx drizzle-kit push`. Review each product's market assignments in Admin → Products before opening the UK or US storefront. Product price fields currently use the store's base PKR amount; separate GBP and USD price lists and country-specific shipping/tax rules still need to be configured before accepting international orders.\n\n## Product Management
+## International Market Visibility
+
+Brand Bucket supports three storefront markets: Pakistan (PK), United Kingdom (UK), and United States (US). The storefront remembers the visitor's selected market in a secure, HTTP-only cookie. Products are shown only in markets selected in the admin product editor. The UK and US views currently provide market-specific catalog visibility only. Checkout, shipping, tax, and local-currency price lists still require country-specific configuration before international sales can be enabled. New products default to Pakistan only.
+
+After pulling schema changes, apply them to the database with `npx drizzle-kit push`. Review each product's market assignments in Admin → Products before opening the UK or US storefront. Product price fields currently use the store's base PKR amount; separate GBP and USD price lists and country-specific shipping/tax rules still need to be configured before accepting international orders.
+
+## Product Management
 
 The easiest way to add a real product is:
 
@@ -233,7 +239,7 @@ Never commit `.env`, database tokens, admin passwords, or Cloudinary secrets.
 This project is connected to:
 
 ```text
-https://github.com/danishtechie/Pakeeza-Fashion.git
+https://github.com/mha55ann/brand-bucket
 ```
 
 After replacing this local README, run these commands from the project folder:
