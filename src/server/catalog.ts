@@ -39,14 +39,13 @@ export async function listProducts(filters: ProductListFilters = {}) {
       )!
     );
   }
-  const marketPrice = filters.market === "UK"
+const marketPrice = filters.market === "UK"
     ? sql.raw("CAST(json_extract(products.regional_prices, '$.UK.price') AS INTEGER)")
     : filters.market === "US"
     ? sql.raw("CAST(json_extract(products.regional_prices, '$.US.price') AS INTEGER)")
-    : products.price;
+    : sql`${products.price}`;
   if (filters.minPrice != null) conditions.push(gte(marketPrice, filters.minPrice));
   if (filters.maxPrice != null) conditions.push(lte(marketPrice, filters.maxPrice));
-
   let categoryId: string | undefined;
   if (filters.categorySlug) {
     const cat = await db.query.categories.findFirst({ where: eq(categories.slug, filters.categorySlug) });
