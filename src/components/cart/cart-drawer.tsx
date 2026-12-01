@@ -11,6 +11,7 @@ export function CartDrawer() {
   const { lines, isDrawerOpen, closeDrawer, removeLine, setQuantity } = useCartStore();
   const subtotal = cartSubtotal(lines);
   const count = cartCount(lines);
+  const currency = lines[0]?.currency ?? "PKR";
 
   return (
     <AnimatePresence>
@@ -98,7 +99,7 @@ export function CartDrawer() {
                                 <Plus size={13} />
                               </button>
                             </div>
-                            <span className="text-sm font-medium">{formatPaise(line.unitPrice * line.quantity)}</span>
+                            <span className="text-sm font-medium">{formatPaise(line.unitPrice * line.quantity, line.currency ?? currency)}</span>
                           </div>
                         </div>
                         <button
@@ -116,7 +117,7 @@ export function CartDrawer() {
                 <div className="border-t border-charcoal/10 px-6 py-5">
                   <div className="mb-4 flex items-center justify-between text-sm text-charcoal/70">
                     <span>Subtotal</span>
-                    <span className="font-medium text-charcoal">{formatPaise(subtotal)}</span>
+                    <span className="font-medium text-charcoal">{formatPaise(subtotal, currency)}</span>
                   </div>
                   <p className="mb-4 text-xs text-charcoal/50">
                     Delivery charges & COD advance are calculated at checkout.
