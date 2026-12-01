@@ -49,7 +49,8 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">\n          <MarketSwitcher market={market} />
+        <div className="flex items-center gap-1 sm:gap-2">
+          <MarketSwitcher market={market} />
           <Link href="/shop" aria-label="Search products" className="rounded-full p-2 text-white transition hover:bg-white/5 hover:text-[#F7C767]">
             <Search size={20} />
           </Link>
