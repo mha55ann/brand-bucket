@@ -4,14 +4,16 @@ import { getFeaturedSections, listCategories, listFeaturedReviews } from "@/serv
 import { ProductCard } from "@/components/product/product-card";
 import { HeroSection } from "@/components/home/hero-section";
 import { getSettings } from "@/lib/settings";
+import { getCurrentMarket } from "@/lib/market";
 import { Star, Sparkles, ShieldCheck, MessageCircle, Truck, Gem } from "lucide-react";
 
 export const revalidate = 60;
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ subscribed?: string }> }) {
   const { subscribed } = await searchParams;
+  const market = await getCurrentMarket();
   const [{ featured, trending, newArrivals, kashmiri, pakistani }, categories, testimonials, settings] =
-    await Promise.all([getFeaturedSections(), listCategories(), listFeaturedReviews(), getSettings().catch(() => null)]);
+    await Promise.all([getFeaturedSections(market), listCategories(), listFeaturedReviews(), getSettings().catch(() => null)]);
 
   return (
     <div>
@@ -27,7 +29,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       )}
       <HeroSection
         products={[...featured, ...newArrivals.filter((product) => !featured.some((featuredProduct) => featuredProduct.id === product.id))]}
-        storeName={settings?.storeName ?? "Zenvy"}
+        storeName={settings?.storeName ?? "Brand Bucket"}
       />
 
       {/* Featured Categories */}
@@ -125,12 +127,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         />
       )}
 
-      {/* Why Fashion */}
+      {/* Why Brand Bucket */}
       <section className="bg-[#101010] py-16 text-ivory sm:py-20">
         <div className="container-luxe">
           <div className="mb-12 text-center">
             <p className="eyebrow text-[#F7C767]">Our Promise</p>
-            <h2 className="section-heading mt-2 text-ivory">Why Fashion</h2>
+            <h2 className="section-heading mt-2 text-ivory">Why Brand Bucket</h2>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
             {[

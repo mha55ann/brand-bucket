@@ -31,7 +31,7 @@ type HeroProduct = {
   thumbnail: string;
 };
 
-export function HeroSection({ products = [], storeName = "Zenvy" }: { products?: HeroProduct[]; storeName?: string }) {
+export function HeroSection({ products = [], storeName = "Brand Bucket" }: { products?: HeroProduct[]; storeName?: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const carouselProducts = products.length > 0 ? products : [{

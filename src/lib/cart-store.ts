@@ -8,7 +8,8 @@ export interface CartLine {
   name: string;
   size: string | null;
   color: string | null;
-  unitPrice: number; // paise, snapshot at add-time — re-verified server-side at checkout
+  unitPrice: number; // minor currency units, snapshot at add-time — re-verified server-side at checkout
+  currency?: string;
   image: string;
   quantity: number;
   maxStock: number;

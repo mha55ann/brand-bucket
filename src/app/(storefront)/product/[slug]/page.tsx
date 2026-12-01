@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { ReviewsSection } from "@/components/product/reviews-section";
 import { effectivePrice } from "@/lib/money";
 import type { Metadata } from "next";
+import { getCurrentMarket } from "@/lib/market";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -20,10 +21,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const market = await getCurrentMarket();
+  const product = await getProductBySlug(slug, market);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.id, product.categoryId, 4);
+  const related = await getRelatedProducts(product.id, product.categoryId, 4, market);
   const avgRating =
     product.reviews.length > 0
       ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length
@@ -40,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     sku: product.sku,
     offers: {
       "@type": "Offer",
-      priceCurrency: "INR",
+      priceCurrency: product.currency,
       price: (eff / 100).toFixed(2),
       availability: product.variants.some((v) => v.stock > 0)
         ? "https://schema.org/InStock"
@@ -76,6 +78,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             brand: product.brand,
             price: product.price,
             salePrice: product.salePrice,
+            currency: product.currency,
             description: product.description,
             fabric: product.fabric,
             careInstructions: product.careInstructions,
@@ -94,7 +97,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <h2 className="section-heading mb-8 text-white">You May Also Like</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
             {related.map((p, i) => (
-              <ProductCard key={p.id} product={{ ...p, inStock: true }} index={i} />
+              <ProductCard key={p.id} product={{ ...p, inStock: true, currency: product.currency }} index={i} />
             ))}
           </div>
         </section>

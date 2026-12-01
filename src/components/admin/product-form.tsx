@@ -13,16 +13,16 @@ interface ImageRow { url: string; altText: string }
 interface InitialProduct {
   id?: string;
   name: string; brand: string; slug: string; description: string; shortDescription: string; sku: string;
-  gender: "WOMEN" | "MEN" | "UNISEX"; collection: string; fabric: string; careInstructions: string;
-  price: number; salePrice: number | null; categoryId: string; tags: string; seoTitle: string; seoDesc: string;
+  gender: "WOMEN" | "MEN" | "UNISEX"; collection: string; markets: ("PK" | "UK" | "US")[]; fabric: string; careInstructions: string;
+  price: number; salePrice: number | null; regionalPrices: { UK?: { price: number; salePrice?: number }; US?: { price: number; salePrice?: number } }; categoryId: string; tags: string; seoTitle: string; seoDesc: string;
   isFeatured: boolean; isTrending: boolean; isBestseller: boolean; isNewArrival: boolean; isPublished: boolean;
   images: ImageRow[]; variants: VariantRow[];
 }
 
 const emptyProduct: InitialProduct = {
   name: "", brand: "", slug: "", description: "", shortDescription: "", sku: "",
-  gender: "UNISEX", collection: "", fabric: "", careInstructions: "",
-  price: 0, salePrice: null, categoryId: "", tags: "", seoTitle: "", seoDesc: "",
+  gender: "UNISEX", collection: "", markets: ["PK"], fabric: "", careInstructions: "",
+  price: 0, salePrice: null, regionalPrices: {}, categoryId: "", tags: "", seoTitle: "", seoDesc: "",
   isFeatured: false, isTrending: false, isBestseller: false, isNewArrival: false, isPublished: true,
   images: [], variants: [{ size: "", color: "", sku: "", stock: 0, lowStockThreshold: 5 }],
 };
@@ -101,6 +101,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
       ...form,
       price: Number(form.price),
       salePrice: form.salePrice ? Number(form.salePrice) : undefined,
+      regionalPrices: Object.fromEntries((["UK", "US"] as const).filter((code) => form.regionalPrices[code]?.price).map((code) => [code, { price: Number(form.regionalPrices[code]!.price), salePrice: form.regionalPrices[code]!.salePrice || undefined }])),
       variants: form.variants.map((v) => ({ ...v, size: v.size || undefined, color: v.color || undefined })),
     };
 
@@ -140,7 +141,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             />
           </Field>
           <Field label="Brand" error={errors.brand}>
-            <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Zenvy" className={inputClass} />
+            <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Brand Bucket" className={inputClass} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Slug" error={errors.slug}>
@@ -188,14 +189,27 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           </Field>
         </Section>
 
-        <Section title="Pricing">
+        <Section title="Regional Pricing">
+          <p className="text-xs text-charcoal/55">Enter prices in each market's currency. UK and US markets cannot be enabled without a valid local price.</p>
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Price (₹)" error={errors.price}>
+            <Field label="Pakistan price (PKR)" error={errors.price}>
               <input required type="number" step="0.01" min="0" value={form.price ? form.price / 100 : ""} onChange={(e) => set("price", Math.round(Number(e.target.value || 0) * 100))} className={inputClass} />
             </Field>
-            <Field label="Sale Price (₹, optional)" error={errors.salePrice}>
-                <input type="number" step="0.01" min="0" value={form.salePrice ? form.salePrice / 100 : ""} onChange={(e) => set("salePrice", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} className={inputClass} />
+            <Field label="Pakistan sale price (PKR) optional" error={errors.salePrice}>
+              <input type="number" step="0.01" min="0" value={form.salePrice ? form.salePrice / 100 : ""} onChange={(e) => set("salePrice", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} className={inputClass} />
             </Field>
+            {(["UK", "US"] as const).map((code) => {
+              const currency = code === "UK" ? "GBP" : "USD";
+              const regional = form.regionalPrices[code];
+              return <div key={code} className="col-span-2 grid grid-cols-2 gap-4 rounded-lg border border-charcoal/10 p-3">
+                <Field label={`${code} regular price (${currency})`} error={errors[`regionalPrices.${code}.price`]}>
+                  <input type="number" min="0" step="0.01" value={regional?.price ? regional.price / 100 : ""} onChange={(e) => set("regionalPrices", { ...form.regionalPrices, [code]: { ...regional, price: Math.round(Number(e.target.value || 0) * 100) } })} className={inputClass} />
+                </Field>
+                <Field label={`${code} sale price (${currency}) optional`} error={errors[`regionalPrices.${code}.salePrice`]}>
+                  <input type="number" min="0" step="0.01" value={regional?.salePrice ? regional.salePrice / 100 : ""} onChange={(e) => set("regionalPrices", { ...form.regionalPrices, [code]: { price: regional?.price ?? 0, salePrice: e.target.value ? Math.round(Number(e.target.value) * 100) : undefined } })} className={inputClass} />
+                </Field>
+              </div>;
+            })}
           </div>
         </Section>
 
@@ -248,6 +262,21 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
       </div>
 
       <div className="flex flex-col gap-6">
+
+        <Section title="Storefront Availability">
+          <p className="text-xs text-charcoal/55">Choose the countries where customers can see this product. Products are hidden in every market that is not selected.</p>
+          <div className="flex flex-col gap-3 text-sm">
+            {([
+              ["PK", "Pakistan"], ["UK", "United Kingdom"], ["US", "United States"],
+            ] as const).map(([code, label]) => (
+              <label key={code} className="flex items-center gap-2">
+                <input type="checkbox" checked={form.markets.includes(code)} onChange={(e) => set("markets", e.target.checked ? [...form.markets, code] : form.markets.filter((market) => market !== code))} />
+                {label}
+              </label>
+            ))}
+            {errors.markets?.[0] && <span className="text-xs text-burgundy">{errors.markets[0]}</span>}
+          </div>
+        </Section>
         <Section title="Flags">
           <div className="flex flex-col gap-2 text-sm">
             {([

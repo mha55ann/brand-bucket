@@ -1,5 +1,5 @@
 /**
- * Zenvy — database schema (Drizzle ORM, SQLite dialect).
+ * Brand Bucket — database schema (Drizzle ORM, SQLite dialect).
  *
  * This runs on SQLite for the local/demo build so the whole app works with
  * zero external services. It is deliberately written to be Postgres-portable:
@@ -83,11 +83,15 @@ export const products = sqliteTable("products", {
   sku: text("sku").notNull(),
   gender: text("gender", { enum: ["WOMEN", "MEN", "UNISEX"] }).notNull().default("UNISEX"),
   collection: text("collection"),
+  // ISO market codes controlling which regional storefronts may display this product.
+  markets: text("markets").notNull().default('["PK"]'),
   fabric: text("fabric"),
   careInstructions: text("care_instructions"),
 
   price: integer("price").notNull(), // paise
-  salePrice: integer("sale_price"), // paise
+  salePrice: integer("sale_price"), // paisa
+  // Optional GBP/USD prices in minor currency units, keyed by market code.
+  regionalPrices: text("regional_prices"),
 
   categoryId: text("category_id").notNull().references(() => categories.id),
 
@@ -252,7 +256,7 @@ export const newsletterSubscribers = sqliteTable("newsletter_subscribers", {
 
 export const settings = sqliteTable("settings", {
   id: text("id").primaryKey().default("singleton"),
-  storeName: text("store_name").notNull().default("Zenvy"),
+  storeName: text("store_name").notNull().default("Brand Bucket"),
   tagline: text("tagline").notNull().default("Where Heritage Meets Modern Elegance"),
   whatsappNumber: text("whatsapp_number").notNull(),
   storePhone: text("store_phone"),
@@ -262,7 +266,7 @@ export const settings = sqliteTable("settings", {
   freeDeliveryAbove: integer("free_delivery_above"),
   codEnabled: integer("cod_enabled", { mode: "boolean" }).notNull().default(true),
   codAdvancePercent: integer("cod_advance_percent").notNull().default(50),
-  currency: text("currency").notNull().default("INR"),
+  currency: text("currency").notNull().default("PKR"),
   instagramUrl: text("instagram_url"),
   facebookUrl: text("facebook_url"),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),

@@ -21,7 +21,7 @@ const policyLinks = [
 ];
 
 export function Footer({ settings }: { settings: SettingsLike }) {
-  const storeName = settings?.storeName ?? "Zenvy";
+  const storeName = settings?.storeName ?? "Brand Bucket";
   const waLink = settings?.whatsappNumber ? `https://wa.me/${settings.whatsappNumber}` : "#";
 
   return (

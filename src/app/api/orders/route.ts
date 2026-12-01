@@ -4,6 +4,7 @@ import { createOrder, OrderError } from "@/server/orders";
 import { rateLimit, clientKey } from "@/lib/rate-limit";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { getCustomerSessionFromRequest } from "@/lib/customer-session";
+import { getCurrentMarket } from "@/lib/market";
 
 export async function POST(req: Request) {
   const key = `create-order:${clientKey(req)}`;
@@ -36,7 +37,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data);
+    const market = await getCurrentMarket();
+    if (market !== "PK") {
+      return NextResponse.json({ error: "International checkout is not available yet. Please switch to Pakistan to place an order." }, { status: 403 });
+    }
+    const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data, market);
     return NextResponse.json({
       orderNumber: order.orderNumber,
       total: order.total,

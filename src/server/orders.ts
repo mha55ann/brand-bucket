@@ -13,6 +13,7 @@ import { formatOrderNumber } from "@/lib/order-number";
 import { buildWhatsappMessage } from "@/lib/whatsapp";
 import type { CreateOrderInput } from "@/lib/validation/checkout";
 import { getSettings } from "@/lib/settings";
+import { productIsAvailableInMarket, type MarketCode } from "@/lib/market";
 
 export class OrderError extends Error {
   constructor(
@@ -30,7 +31,7 @@ export class OrderError extends Error {
  * This is what stands between "customer edits devtools" and a real
  * financial loss.
  */
-export async function createOrder(input: CreateOrderInput) {
+export async function createOrder(input: CreateOrderInput, market: MarketCode = "PK") {
   if (input.items.length === 0) throw new OrderError("Your bag is empty", "EMPTY_CART");
 
   const settings = await getSettings();
@@ -68,8 +69,8 @@ export async function createOrder(input: CreateOrderInput) {
       if (!variant || !product || variant.productId !== line.productId) {
         throw new OrderError(`One of the items in your bag is no longer available`, "PRODUCT_UNAVAILABLE");
       }
-      if (!product.isPublished) {
-        throw new OrderError(`"${product.name}" is no longer available`, "PRODUCT_UNAVAILABLE");
+      if (!product.isPublished || !productIsAvailableInMarket(product.markets, market)) {
+        throw new OrderError(`"${product.name}" is not available in your selected market`, "PRODUCT_UNAVAILABLE");
       }
       if (variant.stock < line.quantity) {
         throw new OrderError(

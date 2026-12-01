@@ -14,6 +14,7 @@ export interface ProductCardData {
   name: string;
   price: number;
   salePrice: number | null;
+  currency?: string;
   thumbnail: string;
   inStock: boolean;
   isTrending?: boolean;
@@ -50,6 +51,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
       size: null,
       color: null,
       unitPrice: eff,
+      currency: product.currency ?? "PKR",
       image: product.thumbnail,
       quantity: 1,
       maxStock: 99,
@@ -117,9 +119,9 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
         <div className="mt-3 space-y-1.5">
           <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90">{product.name}</h3>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#111111]">{formatPaise(eff)}</span>
+            <span className="text-sm font-bold text-[#111111]">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
-              <span className="text-xs text-charcoal/40 line-through">{formatPaise(product.price)}</span>
+              <span className="text-xs text-charcoal/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
             )}
           </div>
           {product.rating != null && product.reviewCount != null && product.reviewCount > 0 && (

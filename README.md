@@ -1,6 +1,6 @@
-# Pakeeza Fashion
+# Brand Bucket
 
-Pakeeza Fashion is a modern Pakistani and Kashmiri fashion store built for
+Brand Bucket is a modern Pakistani and Kashmiri fashion store built for
 online product discovery, WhatsApp-based ordering, and simple store
 management.
 
@@ -93,8 +93,8 @@ Create a local `.env` file in the project root. Do not commit this file:
 DATABASE_URL="file:./dev.db"
 AUTH_SECRET="replace-with-a-long-random-secret"
 NEXTAUTH_URL="http://localhost:3000"
-WHATSAPP_DEFAULT_NUMBER="919999999999"
-SEED_ADMIN_EMAIL="admin@pakeezafashion.com"
+WHATSAPP_DEFAULT_NUMBER="your_whatsapp_number_with_country_code"
+SEED_ADMIN_EMAIL="admin@brandbucket.com"
 SEED_ADMIN_PASSWORD="ChangeThisPassword123!"
 ```
 
@@ -134,6 +134,12 @@ npm run seed      # Add demo data and the first admin user
 npm test          # Run the Vitest test suite
 npx drizzle-kit push  # Apply the current schema to the database
 ```
+
+## International Market Visibility
+
+Brand Bucket supports three storefront markets: Pakistan (PK), United Kingdom (UK), and United States (US). The storefront remembers the visitor's selected market in a secure, HTTP-only cookie. Products are shown only in markets selected in the admin product editor. Each product stores independent PKR, GBP and USD amounts in integer minor units. A UK or US market cannot be enabled unless that product has a valid local-currency price. Product cards, detail pages, discounts, shop price filters and sorting use the selected market price. The UK and US views now provide market-specific catalog visibility and GBP/USD product pricing. Their checkout remains disabled until local shipping, taxes, payment processing and address validation are configured. New products default to Pakistan only.
+
+After pulling schema changes, apply them to the database with `npx drizzle-kit push`. Review each product's market assignments in Admin → Products before opening the UK or US storefront. Product price fields currently use the store's base PKR amount; separate GBP and USD price lists and country-specific shipping/tax rules still need to be configured before accepting international orders.
 
 ## Product Management
 
@@ -233,13 +239,13 @@ Never commit `.env`, database tokens, admin passwords, or Cloudinary secrets.
 This project is connected to:
 
 ```text
-https://github.com/danishtechie/Pakeeza-Fashion.git
+https://github.com/mha55ann/brand-bucket
 ```
 
 After replacing this local README, run these commands from the project folder:
 
 ```powershell
-cd D:\Downloads\pakeeza-fashion
+cd D:\Downloads\brand-bucket
 git status
 git add README.md
 git commit -m "Rewrite project documentation"

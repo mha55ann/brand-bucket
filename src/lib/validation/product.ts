@@ -28,9 +28,14 @@ export const productInputSchema = z.object({
   sku: z.string().trim().min(1).max(60),
   gender: z.enum(["WOMEN", "MEN", "UNISEX"]),
   collection: z.string().trim().max(60).optional().or(z.literal("")),
+  markets: z.array(z.enum(["PK", "UK", "US"])).min(1, "Select at least one market").default(["PK"]),
   fabric: z.string().trim().max(200).optional().or(z.literal("")),
   careInstructions: z.string().trim().max(1000).optional().or(z.literal("")),
-  price: z.coerce.number().int().min(1, "Price must be at least ₹0.01 (1 paise)").max(100_000_000),
+  price: z.coerce.number().int().min(1, "Enter a valid PKR price").max(100_000_000),
+  regionalPrices: z.object({
+    UK: z.object({ price: z.coerce.number().int().min(1).max(100_000_000), salePrice: z.coerce.number().int().min(0).max(100_000_000).optional() }).optional(),
+    US: z.object({ price: z.coerce.number().int().min(1).max(100_000_000), salePrice: z.coerce.number().int().min(0).max(100_000_000).optional() }).optional(),
+  }).default({}),
   salePrice: z.coerce.number().int().min(0).max(100_000_000).optional(),
   categoryId: z.string().min(1, "Select a category"),
   tags: z.string().trim().max(300).optional().or(z.literal("")),
@@ -44,6 +49,18 @@ export const productInputSchema = z.object({
   images: z.array(imageInputSchema).max(12).default([]),
   variants: z.array(variantInputSchema).min(1, "Add at least one size/color variant"),
 }).superRefine((data, ctx) => {
+  if (data.markets.includes("UK") && !data.regionalPrices.UK) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["regionalPrices", "UK"], message: "Add a GBP price before enabling the UK market" });
+  }
+  if (data.markets.includes("US") && !data.regionalPrices.US) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["regionalPrices", "US"], message: "Add a USD price before enabling the US market" });
+  }
+  for (const code of ["UK", "US"] as const) {
+    const regional = data.regionalPrices[code];
+    if (regional?.salePrice != null && regional.salePrice > 0 && regional.salePrice >= regional.price) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["regionalPrices", code, "salePrice"], message: "Sale price must be lower than regular price" });
+    }
+  }
   if (data.salePrice != null && data.salePrice > 0 && data.salePrice >= data.price) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salePrice"], message: "Sale price must be lower than the regular price" });
   }

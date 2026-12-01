@@ -13,37 +13,37 @@ import { rupeesToPaise } from "../src/lib/money";
 import { saveSeedImage } from "./placeholder-image";
 
 async function main() {
-  console.log("Seeding Zenvy...");
+  console.log("Seeding Brand Bucket...");
 
   // ---- Settings (singleton) ----
   await db
     .insert(settings)
     .values({
       id: "singleton",
-      storeName: "Zenvy",
+      storeName: "Brand Bucket",
       tagline: "Where Heritage Meets Modern Elegance",
-      whatsappNumber: process.env.WHATSAPP_DEFAULT_NUMBER || "919999999999",
-      storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "919999999999",
-      storeEmail: "hello@zenvy.com",
-      storeAddress: "Srinagar, Jammu & Kashmir, India",
+      whatsappNumber: process.env.WHATSAPP_DEFAULT_NUMBER || "",
+      storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "",
+      storeEmail: "",
+      storeAddress: "Pakistan",
       deliveryFee: rupeesToPaise(99),
       freeDeliveryAbove: rupeesToPaise(2999),
       codEnabled: true,
       codAdvancePercent: 50,
-      currency: "INR",
-      instagramUrl: "https://instagram.com/zenvy",
+      currency: "PKR",
+      instagramUrl: "",
     })
     .onConflictDoUpdate({
       target: settings.id,
       set: {
-        storeName: "Zenvy",
-        storeEmail: "hello@zenvy.com",
-        instagramUrl: "https://instagram.com/zenvy",
+        storeName: "Brand Bucket",
+        storeEmail: "",
+        instagramUrl: "",
       },
     });
 
   // ---- Admin user ----
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@zenvy.com").toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@brandbucket.com").toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeThisPassword123!";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
   await db
@@ -78,7 +78,7 @@ async function main() {
   for (const c of categoryDefs) {
     const imageUrl = await saveSeedImage(`category-${c.slug}`, {
       title: c.name,
-      subtitle: "Zenvy",
+      subtitle: "Brand Bucket",
       palette: c.palette,
       width: 600,
       height: 800,
@@ -123,7 +123,7 @@ async function main() {
     {
       name: "Kashmiri Embroidered Kurta",
       slug: "kashmiri-embroidered-kurta",
-      sku: "PF-KEK-001",
+      sku: "BB-KEK-001",
       category: "kashmiri-collection",
       gender: "WOMEN",
       collection: "Kashmiri",
@@ -143,7 +143,7 @@ async function main() {
     {
       name: "Kashmiri Pheran",
       slug: "kashmiri-pheran",
-      sku: "PF-KPH-002",
+      sku: "BB-KPH-002",
       category: "kashmiri-collection",
       gender: "WOMEN",
       collection: "Kashmiri",
@@ -162,7 +162,7 @@ async function main() {
     {
       name: "Kashmiri Pashmina Shawl",
       slug: "kashmiri-pashmina-shawl",
-      sku: "PF-KPS-003",
+      sku: "BB-KPS-003",
       category: "shawls-dupattas",
       gender: "UNISEX",
       collection: "Kashmiri",
@@ -181,7 +181,7 @@ async function main() {
     {
       name: "Pakistani Lawn Suit",
       slug: "pakistani-lawn-suit",
-      sku: "PF-PLS-004",
+      sku: "BB-PLS-004",
       category: "pakistani-dresses",
       gender: "WOMEN",
       collection: "Pakistani",
@@ -201,7 +201,7 @@ async function main() {
     {
       name: "Pakistani Embroidered Suit",
       slug: "pakistani-embroidered-suit",
-      sku: "PF-PES-005",
+      sku: "BB-PES-005",
       category: "pakistani-dresses",
       gender: "WOMEN",
       collection: "Pakistani",
@@ -220,7 +220,7 @@ async function main() {
     {
       name: "Men's Pakistani Kurta",
       slug: "mens-pakistani-kurta",
-      sku: "PF-MPK-006",
+      sku: "BB-MPK-006",
       category: "mens-collection",
       gender: "MEN",
       collection: "Pakistani",
@@ -239,7 +239,7 @@ async function main() {
     {
       name: "Men's Kashmiri Waistcoat",
       slug: "mens-kashmiri-waistcoat",
-      sku: "PF-MKW-007",
+      sku: "BB-MKW-007",
       category: "mens-collection",
       gender: "MEN",
       collection: "Kashmiri",
@@ -258,7 +258,7 @@ async function main() {
     {
       name: "Embroidered Dupatta",
       slug: "embroidered-dupatta",
-      sku: "PF-EMD-008",
+      sku: "BB-EMD-008",
       category: "shawls-dupattas",
       gender: "WOMEN",
       collection: "Kashmiri",
@@ -277,7 +277,7 @@ async function main() {
     {
       name: "Premium Women's Suit",
       slug: "premium-womens-suit",
-      sku: "PF-PWS-009",
+      sku: "BB-PWS-009",
       category: "womens-collection",
       gender: "WOMEN",
       collection: "Pakistani",
@@ -316,7 +316,7 @@ async function main() {
         salePrice: p.salePrice ?? null,
         categoryId: catId,
         tags: [p.collection, p.gender, ...p.colors].join(",").toLowerCase(),
-        seoTitle: `${p.name} | Pakeeza Fashion`,
+        seoTitle: `${p.name} | Brand Bucket`,
         seoDesc: p.short,
         isFeatured: p.flags.isFeatured ?? false,
         isTrending: p.flags.isTrending ?? false,
