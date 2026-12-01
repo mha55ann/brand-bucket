@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import { products, productImages, productVariants, categories, reviews } from "@/db/schema";
 import { and, eq, desc, asc, sql, gte, lte, inArray, like, or } from "drizzle-orm";
+import type { MarketCode } from "@/lib/market";
 
 export interface ProductListFilters {
   categorySlug?: string;
@@ -21,6 +22,7 @@ export async function listProducts(filters: ProductListFilters = {}) {
   const pageSize = filters.pageSize ?? 12;
 
   const conditions = [eq(products.isPublished, true)];
+  if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
   if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
   if (filters.gender) conditions.push(eq(products.gender, filters.gender));
   if (filters.collection) conditions.push(eq(products.collection, filters.collection));
@@ -99,9 +101,9 @@ export async function listProducts(filters: ProductListFilters = {}) {
   return { items: withMeta, total, page, pageSize, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
-export async function getProductBySlug(slug: string) {
+export async function getProductBySlug(slug: string, market?: MarketCode) {
   const product = await db.query.products.findFirst({
-    where: and(eq(products.slug, slug), eq(products.isPublished, true)),
+    where: and(eq(products.slug, slug), eq(products.isPublished, true), ...(market ? [like(products.markets, `%"${market}"%`)] : [])),
     with: {
       category: true,
       images: { orderBy: (i, { asc }) => [asc(i.sortOrder)] },
@@ -112,11 +114,11 @@ export async function getProductBySlug(slug: string) {
   return product ?? null;
 }
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
+export async function getRelatedProducts(productId: string, categoryId: string, limit = 4, market?: MarketCode) {
   const rows = await db
     .select()
     .from(products)
-    .where(and(eq(products.categoryId, categoryId), eq(products.isPublished, true), sql`${products.id} != ${productId}`))
+    .where(and(eq(products.categoryId, categoryId), eq(products.isPublished, true), ...(market ? [like(products.markets, `%"${market}"%`)] : []), sql`${products.id} != ${productId}`))
     .limit(limit);
   const productIds = rows.map((p) => p.id);
   const images = productIds.length
@@ -128,13 +130,13 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
   }));
 }
 
-export async function getFeaturedSections() {
+export async function getFeaturedSections(market?: MarketCode) {
   const [featured, trending, newArrivals, kashmiri, pakistani] = await Promise.all([
-    listProducts({ sort: "newest", pageSize: 8 }).then((r) => r.items.filter((p) => p.isFeatured)),
-    listProducts({ sort: "trending", pageSize: 8 }),
+    listProducts({ sort: "newest", pageSize: 8, market }).then((r) => r.items.filter((p) => p.isFeatured)),
+    listProducts({ sort: "trending", pageSize: 8, market }),
     listProducts({ sort: "newest", pageSize: 8 }).then((r) => r.items.filter((p) => p.isNewArrival)),
-    listProducts({ collection: "Kashmiri", pageSize: 6 }),
-    listProducts({ collection: "Pakistani", pageSize: 6 }),
+    listProducts({ collection: "Kashmiri", pageSize: 6, market }),
+    listProducts({ collection: "Pakistani", pageSize: 6, market }),
   ]);
   return { featured, trending: trending.items, newArrivals, kashmiri: kashmiri.items, pakistani: pakistani.items };
 }
