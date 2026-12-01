@@ -1,20 +1,20 @@
 import type { MetadataRoute } from "next";
-// keep your existing db & products imports
+import { db } from "@/db"; // match the exact path in src/server/catalog.ts
+import { products } from "@/db/schema"; // match the exact path in src/server/catalog.ts
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://your-domain.com"; // keep your existing base URL
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://brand-bucket-git-main-muhammad-hassans-projects-02dc3fa0.vercel.app";
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date() },
-    // keep any other static routes you already have
   ];
 
   try {
-    const allProducts = await db.select().from(products); // keep your existing query
+    const allProducts = await db.select().from(products);
     const productRoutes: MetadataRoute.Sitemap = allProducts.map((product) => ({
-      url: `${baseUrl}/products/${product.slug}`, // keep your existing URL structure
+      url: `${baseUrl}/products/${product.slug}`,
       lastModified: new Date(),
     }));
 
