@@ -3,6 +3,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { ShopFilters } from "@/components/shop/shop-filters";
 import { ShopSortAndCount } from "@/components/shop/shop-sort";
 import type { Metadata } from "next";
+import { getCurrentMarket } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Shop" };
 
