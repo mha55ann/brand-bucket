@@ -8,9 +8,9 @@ export function rupeesToPaise(rupees: number): number {
   return Math.round(rupees * 100);
 }
 
-export function formatPaise(paise: number, currency: string = "INR"): string {
+export function formatPaise(paise: number, currency: string = "PKR"): string {
   const rupees = paise / 100;
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat(currency === "PKR" ? "en-PK" : currency === "GBP" ? "en-GB" : "en-US", {
     style: "currency",
     currency,
     maximumFractionDigits: rupees % 1 === 0 ? 0 : 2,
