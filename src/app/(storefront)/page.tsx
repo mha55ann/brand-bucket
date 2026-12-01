@@ -4,6 +4,7 @@ import { getFeaturedSections, listCategories, listFeaturedReviews } from "@/serv
 import { ProductCard } from "@/components/product/product-card";
 import { HeroSection } from "@/components/home/hero-section";
 import { getSettings } from "@/lib/settings";
+import { getCurrentMarket } from "@/lib/market";
 import { Star, Sparkles, ShieldCheck, MessageCircle, Truck, Gem } from "lucide-react";
 
 export const revalidate = 60;
@@ -27,7 +28,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       )}
       <HeroSection
         products={[...featured, ...newArrivals.filter((product) => !featured.some((featuredProduct) => featuredProduct.id === product.id))]}
-        storeName={settings?.storeName ?? "Zenvy"}
+        storeName={settings?.storeName ?? "Brand Bucket"}
       />
 
       {/* Featured Categories */}
