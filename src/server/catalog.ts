@@ -5,6 +5,7 @@ import { and, eq, desc, asc, sql, gte, lte, inArray, like, or } from "drizzle-or
 export interface ProductListFilters {
   categorySlug?: string;
   collection?: string;
+  market?: "PK" | "UK" | "US";
   gender?: "WOMEN" | "MEN" | "UNISEX";
   minPrice?: number;
   maxPrice?: number;
@@ -20,6 +21,7 @@ export async function listProducts(filters: ProductListFilters = {}) {
   const pageSize = filters.pageSize ?? 12;
 
   const conditions = [eq(products.isPublished, true)];
+  if (filters.market) conditions.push(like(products.markets, `%"${filters.market}"%`));
   if (filters.gender) conditions.push(eq(products.gender, filters.gender));
   if (filters.collection) conditions.push(eq(products.collection, filters.collection));
   if (filters.search) {
