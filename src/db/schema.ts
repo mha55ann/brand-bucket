@@ -89,7 +89,9 @@ export const products = sqliteTable("products", {
   careInstructions: text("care_instructions"),
 
   price: integer("price").notNull(), // paise
-  salePrice: integer("sale_price"), // paise
+  salePrice: integer("sale_price"), // paisa
+  // Optional GBP/USD prices in minor currency units, keyed by market code.
+  regionalPrices: text("regional_prices"),
 
   categoryId: text("category_id").notNull().references(() => categories.id),
 
