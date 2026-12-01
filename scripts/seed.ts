@@ -23,7 +23,7 @@ async function main() {
       storeName: "Brand Bucket",
       tagline: "Where Heritage Meets Modern Elegance",
       whatsappNumber: process.env.WHATSAPP_DEFAULT_NUMBER || "",
-      storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "919999999999",
+      storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "",
       storeEmail: "",
       storeAddress: "Pakistan",
       deliveryFee: rupeesToPaise(99),
