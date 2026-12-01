@@ -13,7 +13,7 @@ interface ImageRow { url: string; altText: string }
 interface InitialProduct {
   id?: string;
   name: string; brand: string; slug: string; description: string; shortDescription: string; sku: string;
-  gender: "WOMEN" | "MEN" | "UNISEX"; collection: string; fabric: string; careInstructions: string;
+  gender: "WOMEN" | "MEN" | "UNISEX"; collection: string; markets: ("PK" | "UK" | "US")[]; fabric: string; careInstructions: string;
   price: number; salePrice: number | null; categoryId: string; tags: string; seoTitle: string; seoDesc: string;
   isFeatured: boolean; isTrending: boolean; isBestseller: boolean; isNewArrival: boolean; isPublished: boolean;
   images: ImageRow[]; variants: VariantRow[];
@@ -21,7 +21,7 @@ interface InitialProduct {
 
 const emptyProduct: InitialProduct = {
   name: "", brand: "", slug: "", description: "", shortDescription: "", sku: "",
-  gender: "UNISEX", collection: "", fabric: "", careInstructions: "",
+  gender: "UNISEX", collection: "", markets: ["PK"], fabric: "", careInstructions: "",
   price: 0, salePrice: null, categoryId: "", tags: "", seoTitle: "", seoDesc: "",
   isFeatured: false, isTrending: false, isBestseller: false, isNewArrival: false, isPublished: true,
   images: [], variants: [{ size: "", color: "", sku: "", stock: 0, lowStockThreshold: 5 }],
@@ -248,6 +248,21 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
       </div>
 
       <div className="flex flex-col gap-6">
+
+        <Section title="Storefront Availability">
+          <p className="text-xs text-charcoal/55">Choose the countries where customers can see this product. Products are hidden in every market that is not selected.</p>
+          <div className="flex flex-col gap-3 text-sm">
+            {([
+              ["PK", "Pakistan"], ["UK", "United Kingdom"], ["US", "United States"],
+            ] as const).map(([code, label]) => (
+              <label key={code} className="flex items-center gap-2">
+                <input type="checkbox" checked={form.markets.includes(code)} onChange={(e) => set("markets", e.target.checked ? [...form.markets, code] : form.markets.filter((market) => market !== code))} />
+                {label}
+              </label>
+            ))}
+            {errors.markets?.[0] && <span className="text-xs text-burgundy">{errors.markets[0]}</span>}
+          </div>
+        </Section>
         <Section title="Flags">
           <div className="flex flex-col gap-2 text-sm">
             {([
