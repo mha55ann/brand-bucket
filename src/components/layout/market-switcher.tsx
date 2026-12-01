@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { MarketCode } from "@/lib/market";
+import type { MarketCode } from "@/lib/market-types";
+import { useCartStore } from "@/lib/cart-store";
 
 const options: { code: MarketCode; label: string }[] = [
   { code: "PK", label: "Pakistan · PKR" },
@@ -13,6 +14,7 @@ const options: { code: MarketCode; label: string }[] = [
 export function MarketSwitcher({ market }: { market: MarketCode }) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const clearCart = useCartStore((state) => state.clear);
   async function changeMarket(nextMarket: MarketCode) {
     if (nextMarket === market || busy) return;
     setBusy(true);
@@ -23,6 +25,7 @@ export function MarketSwitcher({ market }: { market: MarketCode }) {
         body: JSON.stringify({ market: nextMarket }),
       });
       if (!response.ok) throw new Error("Market could not be changed");
+      clearCart();
       router.refresh();
     } catch {
       window.alert("Could not change your shopping region. Please try again.");
