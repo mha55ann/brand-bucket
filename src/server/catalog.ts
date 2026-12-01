@@ -39,8 +39,13 @@ export async function listProducts(filters: ProductListFilters = {}) {
       )!
     );
   }
-  if (filters.minPrice != null) conditions.push(gte(products.price, filters.minPrice));
-  if (filters.maxPrice != null) conditions.push(lte(products.price, filters.maxPrice));
+  const marketPrice = filters.market === "UK"
+    ? sql.raw("CAST(json_extract(products.regional_prices, '$.UK.price') AS INTEGER)")
+    : filters.market === "US"
+    ? sql.raw("CAST(json_extract(products.regional_prices, '$.US.price') AS INTEGER)")
+    : products.price;
+  if (filters.minPrice != null) conditions.push(gte(marketPrice, filters.minPrice));
+  if (filters.maxPrice != null) conditions.push(lte(marketPrice, filters.maxPrice));
 
   let categoryId: string | undefined;
   if (filters.categorySlug) {
@@ -51,9 +56,9 @@ export async function listProducts(filters: ProductListFilters = {}) {
 
   const orderBy =
     filters.sort === "price_asc"
-      ? [asc(products.price)]
+      ? [asc(marketPrice)]
       : filters.sort === "price_desc"
-      ? [desc(products.price)]
+      ? [desc(marketPrice)]
       : filters.sort === "trending"
       ? [desc(products.isTrending), desc(products.createdAt)]
       : filters.sort === "popular"
