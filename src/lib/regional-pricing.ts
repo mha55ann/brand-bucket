@@ -8,7 +8,8 @@ export function getMarketPricing<T extends { price: number; salePrice: number | 
   try {
     const prices = JSON.parse(product.regionalPrices || "{}") as RegionalPrices;
     const regional = prices[market];
-    if (!regional || !Number.isInteger(regional.price) || regional.price <= 0) return null;
-    return { price: regional.price, salePrice: regional.salePrice ?? null, currency: market === "UK" ? "GBP" as const : "USD" as const };
+    if (!regional || !Number.isSafeInteger(regional.price) || regional.price <= 0 || regional.price > 100_000_000) return null;
+    const salePrice = Number.isSafeInteger(regional.salePrice) && regional.salePrice! > 0 && regional.salePrice! < regional.price ? regional.salePrice! : null;
+    return { price: regional.price, salePrice, currency: market === "UK" ? "GBP" as const : "USD" as const };
   } catch { return null; }
 }
