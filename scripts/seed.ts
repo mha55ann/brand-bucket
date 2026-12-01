@@ -22,23 +22,23 @@ async function main() {
       id: "singleton",
       storeName: "Brand Bucket",
       tagline: "Where Heritage Meets Modern Elegance",
-      whatsappNumber: process.env.WHATSAPP_DEFAULT_NUMBER || "919999999999",
+      whatsappNumber: process.env.WHATSAPP_DEFAULT_NUMBER || "",
       storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "919999999999",
-      storeEmail: "hello@brandbucket.com",
-      storeAddress: "Srinagar, Jammu & Kashmir, Pakistan",
+      storeEmail: "",
+      storeAddress: "Pakistan",
       deliveryFee: rupeesToPaise(99),
       freeDeliveryAbove: rupeesToPaise(2999),
       codEnabled: true,
       codAdvancePercent: 50,
       currency: "PKR",
-      instagramUrl: "https://instagram.com/brandbucket",
+      instagramUrl: "",
     })
     .onConflictDoUpdate({
       target: settings.id,
       set: {
         storeName: "Brand Bucket",
-        storeEmail: "hello@brandbucket.com",
-        instagramUrl: "https://instagram.com/brandbucket",
+        storeEmail: "",
+        instagramUrl: "",
       },
     });
 
