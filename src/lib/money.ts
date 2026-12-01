@@ -1,6 +1,6 @@
 /**
  * All money in this app is stored and calculated as an integer number of
- * paise (1 INR = 100 paise) to avoid floating-point rounding bugs. These
+ * paise (1 PKR = 100 paisa) to avoid floating-point rounding bugs. These
  * helpers are the ONLY place formatting/rounding happens.
  */
 
