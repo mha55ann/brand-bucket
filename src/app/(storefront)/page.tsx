@@ -127,7 +127,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         />
       )}
 
-      {/* Why Fashion */}
+      {/* Why Brand Bucket */}
       <section className="bg-[#101010] py-16 text-ivory sm:py-20">
         <div className="container-luxe">
           <div className="mb-12 text-center">
