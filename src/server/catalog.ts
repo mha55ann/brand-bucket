@@ -1,7 +1,8 @@
 import { db } from "@/db/client";
 import { products, productImages, productVariants, categories, reviews } from "@/db/schema";
 import { and, eq, desc, asc, sql, gte, lte, inArray, like, or } from "drizzle-orm";
-import type { MarketCode } from "@/lib/market";
+import type { MarketCode } from "@/lib/market-types";
+import { getMarketPricing } from "@/lib/regional-pricing";
 
 export interface ProductListFilters {
   categorySlug?: string;
@@ -83,13 +84,16 @@ export async function listProducts(filters: ProductListFilters = {}) {
         .where(inArray(productVariants.productId, productIds))
     : [];
 
-  const withMeta = rows.map((p) => {
+  const withMeta = rows.flatMap((p) => {
+    const pricing = filters.market ? getMarketPricing(p, filters.market) : { price: p.price, salePrice: p.salePrice, currency: "PKR" as const };
+    if (!pricing) return [];
     const productImgs = images.filter((i) => i.productId === p.id).sort((a, b) => a.sortOrder - b.sortOrder);
     const productVariantsForP = variants.filter((v) => v.productId === p.id);
     const totalStock = productVariantsForP.reduce((s, v) => s + v.stock, 0);
     const firstInStockVariant = productVariantsForP.find((v) => v.stock > 0) ?? productVariantsForP[0];
     return {
       ...p,
+      ...pricing,
       thumbnail: productImgs[0]?.url ?? "/placeholder-product.svg",
       inStock: totalStock > 0,
       sizes: [...new Set(productVariantsForP.map((v) => v.size).filter(Boolean))],
@@ -110,7 +114,9 @@ export async function getProductBySlug(slug: string, market?: MarketCode) {
       reviews: { where: eq(reviews.isApproved, true), orderBy: (r, { desc }) => [desc(r.createdAt)] },
     },
   });
-  return product ?? null;
+  if (!product) return null;
+  const pricing = market ? getMarketPricing(product, market) : { price: product.price, salePrice: product.salePrice, currency: "PKR" as const };
+  return pricing ? { ...product, ...pricing } : null;
 }
 
 export async function getRelatedProducts(productId: string, categoryId: string, limit = 4, market?: MarketCode) {
@@ -123,10 +129,10 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
   const images = productIds.length
     ? await db.select().from(productImages).where(inArray(productImages.productId, productIds))
     : [];
-  return rows.map((p) => ({
-    ...p,
-    thumbnail: images.find((i) => i.productId === p.id)?.url ?? "/placeholder-product.svg",
-  }));
+  return rows.flatMap((p) => {
+    const pricing = market ? getMarketPricing(p, market) : { price: p.price, salePrice: p.salePrice, currency: "PKR" as const };
+    return pricing ? [{ ...p, ...pricing, thumbnail: images.find((i) => i.productId === p.id)?.url ?? "/placeholder-product.svg" }] : [];
+  });
 }
 
 export async function getFeaturedSections(market?: MarketCode) {
