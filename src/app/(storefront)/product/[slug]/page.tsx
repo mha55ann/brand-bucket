@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     sku: product.sku,
     offers: {
       "@type": "Offer",
-      priceCurrency: market === "PK" ? "PKR" : market === "UK" ? "GBP" : "USD",
+      priceCurrency: "PKR",
       price: (eff / 100).toFixed(2),
       availability: product.variants.some((v) => v.stock > 0)
         ? "https://schema.org/InStock"
