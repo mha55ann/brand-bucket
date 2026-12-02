@@ -1,3 +1,4 @@
+
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "../src/db/client";
@@ -8,17 +9,23 @@ async function main() {
   const newPassword = process.env.ADMIN_RESET_PASSWORD;
 
   if (!newEmail || !newPassword) {
-    throw new Error("Set ADMIN_RESET_EMAIL and ADMIN_RESET_PASSWORD before running this script.");
+    throw new Error(
+      "Set ADMIN_RESET_EMAIL and ADMIN_RESET_PASSWORD before running this script."
+    );
   }
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
     throw new Error("ADMIN_RESET_EMAIL is not a valid email address.");
   }
+
   if (newPassword.length < 12) {
     throw new Error("Use a password with at least 12 characters.");
   }
 
   const admins = await db.select().from(adminUsers);
-  const superAdmins = admins.filter((admin) => admin.role === "SUPER_ADMIN");
+  const superAdmins = admins.filter(
+    (admin) => admin.role === "SUPER_ADMIN"
+  );
 
   if (superAdmins.length !== 1) {
     throw new Error(
@@ -27,6 +34,11 @@ async function main() {
   }
 
   const admin = superAdmins[0];
+
+  if (!admin) {
+    throw new Error("SUPER_ADMIN account not found.");
+  }
+
   const passwordHash = await bcrypt.hash(newPassword, 12);
 
   await db
@@ -40,10 +52,15 @@ async function main() {
     })
     .where(eq(adminUsers.id, admin.id));
 
-  console.log(`Admin credentials updated successfully for: ${newEmail}`);
+  console.log(
+    `Admin credentials updated successfully for: ${newEmail}`
+  );
 }
 
 main().catch((error) => {
-  console.error("Admin reset failed:", error instanceof Error ? error.message : error);
+  console.error(
+    "Admin reset failed:",
+    error instanceof Error ? error.message : error
+  );
   process.exitCode = 1;
 });
