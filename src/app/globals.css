@@ -39,9 +39,8 @@
 @layer components {
   .admin-shell { background-image: linear-gradient(135deg, rgba(182,154,112,.09), transparent 35%), radial-gradient(rgba(25,25,25,.035) .6px, transparent .6px); background-size: auto, 7px 7px; }
   .admin-main { animation: admin-reveal .55s ease-out both; }
-  .admin-shell main .rounded-xl.border.border-charcoal\\/10.bg-ivory,
-  .admin-shell main .rounded-xl.border.border-charcoal\\/10.bg-cream\\/40 { border-color: rgba(25,25,25,.09); box-shadow: 0 14px 35px rgba(25,25,25,.045); transition: box-shadow 300ms ease, transform 300ms ease, border-color 300ms ease; }
-  .admin-shell main .rounded-xl.border.border-charcoal\\/10.bg-ivory:hover { border-color: rgba(182,154,112,.35); }
+  .admin-shell main .rounded-xl { border-color: rgba(25,25,25,.09); box-shadow: 0 14px 35px rgba(25,25,25,.045); transition: box-shadow 300ms ease, transform 300ms ease, border-color 300ms ease; }
+  .admin-shell main .rounded-xl:hover { border-color: rgba(182,154,112,.35); }
   .admin-shell table thead tr { background: rgba(237,229,218,.55); }
   .admin-shell table tbody tr { transition: background-color 180ms ease; }
   .admin-shell table tbody tr:hover { background: rgba(182,154,112,.07); }
