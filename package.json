@@ -10,7 +10,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "seed": "tsx scripts/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "reset-admin": "tsx scripts/reset-admin.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
