@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+<title id="title">The Brand Bucket</title><desc id="desc">Black and champagne-gold handbag and heel emblem above The Brand Bucket wordmark.</desc>
+<rect width="640" height="640" fill="#F8F5F0"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M175 256C175 110 258 58 320 58s145 52 145 198" stroke="#191919" stroke-width="13"/>
+<path d="M235 224c0-52 30-78 67-78s67 26 67 78" stroke="#191919" stroke-width="7"/>
+<path d="M222 216l-7 9 6 76 26 13 147-4 26-15-18-78-12-9z" fill="#191919" stroke="#191919" stroke-width="6"/>
+<path d="M235 225c2 39 25 58 65 59h91c27-2 42-17 49-39" stroke="#B69A70" stroke-width="4"/>
+<path d="M307 280l5 24h26l6-25" fill="#B69A70" stroke="#B69A70" stroke-width="3"/>
+<path d="M420 302c34-6 55-27 75-67l21-40c7-13 17-15 24-7 7 8 4 18-2 29l-31 60c-18 34-44 49-79 50" fill="#191919" stroke="#191919" stroke-width="6"/>
+<path d="M425 300c25-4 42-17 59-48" stroke="#B69A70" stroke-width="5"/>
+<path d="M178 284c-20 5-29 22-22 40 8 21 30 34 63 39l232 3c30-2 52-13 63-34" stroke="#191919" stroke-width="8"/>
+<path d="M164 321c55 22 110 31 176 32 75 1 139-7 188-25" stroke="#B69A70" stroke-width="5"/>
+<path d="M180 346l37 134c8 31 30 47 67 50 53 5 104 5 157 0 37-4 58-19 67-50l37-134" stroke="#191919" stroke-width="9"/>
+<path d="M226 475c15 26 44 40 88 42" stroke="#B69A70" stroke-width="5"/>
+</g>
+<text x="320" y="555" text-anchor="middle" fill="#191919" font-family="Georgia,serif" font-size="24" letter-spacing="12">THE</text>
+<path d="M115 550h95M430 550h95" stroke="#B69A70" stroke-width="2"/>
+<text x="320" y="608" text-anchor="middle" fill="#191919" font-family="Georgia,serif" font-size="48" letter-spacing="1">BRAND BUCKET</text>
+</svg>
