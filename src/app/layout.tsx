@@ -3,23 +3,18 @@ import "./globals.css";
 import { getSettings } from "@/lib/settings";
 import { Toaster } from "@/components/ui/toaster";
 
-// NOTE: Using elegant system/CSS font fallbacks instead of next/font/google
-// because this build sandbox cannot reach Google's font CDN. Fonts are wired
-// through --font-display / --font-body in globals.css — swapping in
-// next/font/google or self-hosted files later is an isolated change.
-
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings().catch(() => null);
-  const storeName = settings?.storeName ?? "Brand Bucket";
-  const tagline = settings?.tagline ?? "Premium Fashion & Style for Everyday Confidence";
+  const storeName = settings?.storeName ?? "The Brand Bucket";
+  const tagline = settings?.tagline ?? "Your Style. Your Statement.";
   return {
     title: { default: `${storeName} — ${tagline}`, template: `%s | ${storeName}` },
-    description:
-      "Modern fashion essentials, premium styling, and everyday looks with COD available across Pakistan, the United Kingdom and the United States.",
+    description: "The Brand Bucket brings together handbags, shoes and fashion accessories in a refined boutique shopping experience.",
     metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+    icons: { icon: "/brand-bucket-logo.svg", shortcut: "/brand-bucket-logo.svg", apple: "/brand-bucket-logo.svg" },
     openGraph: {
       title: `${storeName} — ${tagline}`,
-      description: "Premium fashion essentials and elegant everyday looks, available in Pakistan, the United Kingdom and the United States.",
+      description: "Your Style. Your Statement. Discover handbags, shoes and fashion accessories at The Brand Bucket.",
       siteName: storeName,
       type: "website",
     },
@@ -29,12 +24,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        {children}
-        <Toaster />
-      </body>
-    </html>
-  );
+  return <html lang="en"><body>{children}<Toaster /></body></html>;
 }
