@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
@@ -117,7 +117,7 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
   }
 
   const subtotal = cartSubtotal(lines);
-  const effectiveDeliveryFee = freeDeliveryAbove != null && subtotal >= freeDeliveryAbove ? 0 : deliveryFee;
+  const effectiveDeliveryFee = 17500;
   const total = subtotal + effectiveDeliveryFee + (orderType === "COD" ? 12000 : 0);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
