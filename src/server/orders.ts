@@ -180,7 +180,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       currency: settings.currency,
     });
     const paymentDetails = input.orderType === "COD"
-      ? "\nPayment: Cash on Delivery\\nCOD fee: Rs. 120 (plus Rs. 175 delivery). Full amount due on delivery."
+      ? `\nPayment: Cash on Delivery\nCOD fee: Rs. 120 (plus Rs. 175 delivery). Full amount due on delivery.`
       : `\nPayment method: ${input.paymentMethod}\nPayment proof: ${input.paymentProofUrl}\nPayment status: Awaiting manual verification. Full amount is payable in advance.`;
     const completeWhatsappMessage = whatsappMessage + paymentDetails;
 
@@ -192,7 +192,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
         deliveryInstructions: input.customer.deliveryInstructions || null,
         orderType: input.orderType,
         status: "PENDING",
-        paymentStatus: "UNPAID",
+        paymentStatus: input.orderType === "STANDARD" ? "ADVANCE_PENDING" : "UNPAID",
         subtotal,
         deliveryFee,
         discountTotal,
