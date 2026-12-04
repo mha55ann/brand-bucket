@@ -79,7 +79,7 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
   async function signInCustomer() {
     const mobile = authForm.mobile || form.mobile;
     if (!phoneRegex.test(mobile) || isClearlyFakePhone(mobile)) {
-      toast("Enter a reachable 10-digit Indian mobile number.", "error");
+      toast("Enter a valid Pakistani mobile number, e.g. 03XX XXXXXXX.", "error");
       return;
     }
     try {
@@ -196,8 +196,8 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Mobile number" dark>
-              <input inputMode="tel" value={authForm.mobile || form.mobile} onChange={(e) => setAuthForm((f) => ({ ...f, mobile: e.target.value }))} className={authInputClass} placeholder="98765 43210" />
-              <span className="text-xs text-white/60">Use a reachable Indian number. Repeated or placeholder numbers are rejected.</span>
+              <input inputMode="tel" value={authForm.mobile || form.mobile} onChange={(e) => setAuthForm((f) => ({ ...f, mobile: e.target.value }))} className={authInputClass} placeholder="03XX XXXXXXX" />
+              <span className="text-xs text-white/60">Use a reachable Pakistani mobile number starting with 03. Repeated or placeholder numbers are rejected.</span>
             </Field>
             <Field label="Email address" dark>
               <input type="email" value={authForm.email || form.email} onChange={(e) => setAuthForm((f) => ({ ...f, email: e.target.value }))} className={authInputClass} />
@@ -236,7 +236,7 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Mobile Number" error={fieldErrors.mobile}>
-              <input required inputMode="tel" value={form.mobile} onChange={(e) => update("mobile", e.target.value)} className={inputClass} placeholder="98765 43210" />
+              <input required inputMode="tel" value={form.mobile} onChange={(e) => update("mobile", e.target.value)} className={inputClass} placeholder="03XX XXXXXXX" />
             </Field>
             <Field label="WhatsApp Number" error={fieldErrors.whatsapp}>
               <div className="flex items-center gap-2">
@@ -275,11 +275,11 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
             <Field label="District" error={fieldErrors.district}>
               <input value={form.district} onChange={(e) => update("district", e.target.value)} className={inputClass} />
             </Field>
-            <Field label="State" error={fieldErrors.state}>
+            <Field label="Province" error={fieldErrors.state}>
               <input required value={form.state} onChange={(e) => update("state", e.target.value)} className={inputClass} />
             </Field>
-            <Field label="PIN Code" error={fieldErrors.pincode}>
-              <input required inputMode="numeric" maxLength={6} value={form.pincode} onChange={(e) => update("pincode", e.target.value)} className={inputClass} />
+            <Field label="Postal Code" error={fieldErrors.pincode}>
+              <input required inputMode="numeric" maxLength={5} value={form.pincode} onChange={(e) => update("pincode", e.target.value)} className={inputClass} />
             </Field>
           </div>
           <Field label="Delivery Instructions (optional)" error={fieldErrors.deliveryInstructions}>
