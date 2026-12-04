@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
 import { formatPaise, calculateCodAdvance } from "@/lib/money";
-import { isClearlyFakePhone, phoneRegex } from "@/lib/validation/checkout";
+import { isClearlyFakePhone, normalizePakistaniPhone, phoneRegex } from "@/lib/validation/checkout";
 import { toast } from "@/components/ui/toaster";
 import { CheckCircle2, Copy, MessageCircle, ShoppingBag } from "lucide-react";
 
@@ -77,7 +77,7 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
   }, []);
 
   async function signInCustomer() {
-    const mobile = authForm.mobile || form.mobile;
+    const mobile = normalizePakistaniPhone(authForm.mobile || form.mobile);
     if (!phoneRegex.test(mobile) || isClearlyFakePhone(mobile)) {
       toast("Enter a valid Pakistani mobile number, e.g. 03XX XXXXXXX.", "error");
       return;
