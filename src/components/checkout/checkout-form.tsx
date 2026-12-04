@@ -23,18 +23,15 @@ type FormState = {
   whatsapp: string;
   email: string;
   addressLine: string;
-  area: string;
   city: string;
-  district: string;
   state: string;
-  pincode: string;
   deliveryInstructions: string;
   sameAsMobile: boolean;
 };
 
 const initialForm: FormState = {
-  fullName: "", mobile: "", whatsapp: "", email: "", addressLine: "", area: "",
-  city: "", district: "", state: "", pincode: "", deliveryInstructions: "", sameAsMobile: true,
+  fullName: "", mobile: "", whatsapp: "", email: "", addressLine: "",
+  city: "", state: "", deliveryInstructions: "", sameAsMobile: true,
 };
 
 interface OrderResult {
@@ -163,11 +160,8 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
             whatsapp: form.sameAsMobile ? form.mobile : form.whatsapp,
             email: form.email || undefined,
             addressLine: form.addressLine,
-            area: form.area || undefined,
             city: form.city,
-            district: form.district || undefined,
             state: form.state,
-            pincode: form.pincode,
             deliveryInstructions: form.deliveryInstructions || undefined,
           },
           items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
@@ -286,20 +280,11 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
             <textarea required rows={2} value={form.addressLine} onChange={(e) => update("addressLine", e.target.value)} className={inputClass} />
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Area / Locality" error={fieldErrors.area}>
-              <input value={form.area} onChange={(e) => update("area", e.target.value)} className={inputClass} />
-            </Field>
             <Field label="City" error={fieldErrors.city}>
               <input required value={form.city} onChange={(e) => update("city", e.target.value)} className={inputClass} />
             </Field>
-            <Field label="District" error={fieldErrors.district}>
-              <input value={form.district} onChange={(e) => update("district", e.target.value)} className={inputClass} />
-            </Field>
             <Field label="Province" error={fieldErrors.state}>
               <input required value={form.state} onChange={(e) => update("state", e.target.value)} className={inputClass} />
-            </Field>
-            <Field label="Postal Code" error={fieldErrors.pincode}>
-              <input required inputMode="numeric" maxLength={5} value={form.pincode} onChange={(e) => update("pincode", e.target.value)} className={inputClass} />
             </Field>
           </div>
           <Field label="Delivery Instructions (optional)" error={fieldErrors.deliveryInstructions}>
@@ -311,14 +296,14 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
           <legend className="mb-3 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Order Type</legend>
           <div className="flex flex-col gap-3 sm:flex-row">
             <OrderTypeOption
-              label="Pay in Advance"
-              description="Easypaisa, JazzCash or SadaPay. Pay the full amount and upload the receipt."
+              label="Online payment"
+              description="Pay with Easypaisa, JazzCash or SadaPay and save Rs. 120 on your order."
               selected={orderType === "STANDARD"}
               onClick={() => setOrderType("STANDARD")}
             />
             <OrderTypeOption
               label="Cash on Delivery"
-              description="Pay the full amount at delivery. An extra Rs. 120 COD fee applies."
+              description="Pay at delivery. Save Rs. 120 when you choose Online payment."
               selected={orderType === "COD"}
               disabled={!codEnabled}
               onClick={() => codEnabled && setOrderType("COD")}
@@ -344,7 +329,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
           ) : (
             <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
               <p className="font-medium">No advance payment is required. Pay the full order amount when it is delivered.</p>
-              <p className="mt-2 text-charcoal/70">Cash on Delivery fee: Rs. 120 extra, in addition to the Rs. 175 delivery charge.</p>
+              <p className="mt-2 text-charcoal/70">Cash on Delivery includes an extra Rs. 120 fee. Choose Online payment to save Rs. 120.</p>
             </div>
           )}
         </fieldset>
