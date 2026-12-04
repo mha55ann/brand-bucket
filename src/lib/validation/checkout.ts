@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// Indian mobile numbers: allow optional +91, 10 digits starting 6-9.
-export const phoneRegex = /^(?:\+91|91|0)?[6-9]\d{9}$/;
-const pincodeRegex = /^\d{6}$/;
+// Pakistani mobile numbers: accept 03XXXXXXXXX, 3XXXXXXXXX, +923XXXXXXXXX and 00923XXXXXXXXX.
+export const phoneRegex = /^(?:(?:\+?92|0092)|0)?3\d{9}$/;
+const pincodeRegex = /^\d{5}$/;
 
 export function isClearlyFakePhone(value: string) {
   const digits = value.replace(/\D/g, "");
