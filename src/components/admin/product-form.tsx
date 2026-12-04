@@ -143,14 +143,9 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           <Field label="Brand" error={errors.brand}>
             <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Brand Bucket" className={inputClass} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Slug" error={errors.slug}>
-              <input required value={form.slug} onChange={(e) => set("slug", slugify(e.target.value))} className={inputClass} />
-            </Field>
-            <Field label="SKU" error={errors.sku}>
-              <input required value={form.sku} onChange={(e) => set("sku", e.target.value)} className={inputClass} />
-            </Field>
-          </div>
+          <Field label="Slug" error={errors.slug}>
+            <input required value={form.slug} onChange={(e) => set("slug", slugify(e.target.value))} className={inputClass} />
+          </Field>
           <Field label="Short Description" error={errors.shortDescription}>
             <input value={form.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} className={inputClass} />
           </Field>
@@ -239,10 +234,9 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
         <Section title="Variants (Size / Color / Stock)">
           <div className="flex flex-col gap-3">
             {form.variants.map((v, idx) => (
-              <div key={idx} className="grid grid-cols-[1fr_1fr_1.4fr_0.8fr_0.8fr_auto] items-end gap-2">
+              <div key={idx} className="grid grid-cols-[1fr_1fr_0.8fr_0.8fr_auto] items-end gap-2">
                 <Field label="Size"><input value={v.size} onChange={(e) => updateVariant(idx, { size: e.target.value })} className={inputClass} /></Field>
                 <Field label="Color"><input value={v.color} onChange={(e) => updateVariant(idx, { color: e.target.value })} className={inputClass} /></Field>
-                <Field label="Variant SKU"><input required value={v.sku} onChange={(e) => updateVariant(idx, { sku: e.target.value })} className={inputClass} /></Field>
                 <Field label="Stock"><input required type="number" min="0" value={v.stock} onChange={(e) => updateVariant(idx, { stock: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="Low Stock At"><input type="number" min="0" value={v.lowStockThreshold} onChange={(e) => updateVariant(idx, { lowStockThreshold: Number(e.target.value) })} className={inputClass} /></Field>
                 <button type="button" onClick={() => removeVariant(idx)} className="mb-0.5 p-2 text-charcoal/40 hover:text-burgundy"><Trash2 size={15} /></button>
