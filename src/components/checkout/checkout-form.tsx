@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
-import { formatPaise, calculateCodAdvance } from "@/lib/money";
+import { formatPaise } from "@/lib/money";
 import { isClearlyFakePhone, normalizePakistaniPhone, phoneRegex } from "@/lib/validation/checkout";
 import { toast } from "@/components/ui/toaster";
 import { CheckCircle2, Copy, MessageCircle, ShoppingBag } from "lucide-react";
@@ -50,6 +50,9 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
   const [authState, setAuthState] = useState<"loading" | "needs-login" | "ready">("loading");
   const [authForm, setAuthForm] = useState({ fullName: "", mobile: "", email: "", password: "" });
   const [orderType, setOrderType] = useState<"STANDARD" | "COD">("STANDARD");
+  const [paymentMethod, setPaymentMethod] = useState<"EASYPAISA" | "JAZZCASH" | "SADAPAY">("EASYPAISA");
+  const [paymentProof, setPaymentProof] = useState<File | null>(null);
+  const [uploadingProof, setUploadingProof] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [result, setResult] = useState<OrderResult | null>(null);
@@ -115,8 +118,7 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
 
   const subtotal = cartSubtotal(lines);
   const effectiveDeliveryFee = freeDeliveryAbove != null && subtotal >= freeDeliveryAbove ? 0 : deliveryFee;
-  const total = subtotal + effectiveDeliveryFee;
-  const codPreview = useMemo(() => calculateCodAdvance(total, codAdvancePercent), [total, codAdvancePercent]);
+  const total = subtotal + effectiveDeliveryFee + (orderType === "COD" ? 12000 : 0);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value, ...(key === "mobile" && f.sameAsMobile ? { whatsapp: value as string } : {}) }));
@@ -129,15 +131,32 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
       toast("Please sign in before checkout.", "error");
       return;
     }
+    if (orderType === "STANDARD" && !paymentProof) {
+      toast("Upload your payment screenshot before placing the order.", "error");
+      return;
+    }
     setSubmitting(true);
     setFieldErrors({});
 
     try {
+      let paymentProofUrl: string | undefined;
+      if (orderType === "STANDARD" && paymentProof) {
+        setUploadingProof(true);
+        const uploadData = new FormData();
+        uploadData.append("file", paymentProof);
+        const uploadRes = await fetch("/api/payment-proof", { method: "POST", body: uploadData });
+        const uploadJson = await uploadRes.json();
+        if (!uploadRes.ok) throw new Error(uploadJson.error || "Could not upload payment screenshot.");
+        paymentProofUrl = uploadJson.url;
+        setUploadingProof(false);
+      }
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderType,
+          paymentMethod: orderType === "STANDARD" ? paymentMethod : undefined,
+          paymentProofUrl,
           customer: {
             fullName: form.fullName,
             mobile: form.mobile,
@@ -166,9 +185,10 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
       setResult(data);
       clear();
       toast("Your order has been created", "success");
-    } catch {
-      toast("Network error — please check your connection and try again.", "error");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Network error — please check your connection and try again.", "error");
     } finally {
+      setUploadingProof(false);
       setSubmitting(false);
     }
   }
@@ -291,32 +311,40 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
           <legend className="mb-3 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Order Type</legend>
           <div className="flex flex-col gap-3 sm:flex-row">
             <OrderTypeOption
-              label="Standard Order"
-              description="Confirm your order and receive instructions on WhatsApp."
+              label="Pay in Advance"
+              description="Easypaisa, JazzCash or SadaPay. Pay the full amount and upload the receipt."
               selected={orderType === "STANDARD"}
               onClick={() => setOrderType("STANDARD")}
             />
             <OrderTypeOption
               label="Cash on Delivery"
-              description={`Requires ${codAdvancePercent}% advance payment; remainder on delivery.`}
+              description="Pay the full amount at delivery. An extra Rs. 120 COD fee applies."
               selected={orderType === "COD"}
               disabled={!codEnabled}
               onClick={() => codEnabled && setOrderType("COD")}
             />
           </div>
-          {orderType === "COD" && (
+          {orderType === "STANDARD" ? (
             <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
-              <p className="font-medium">
-                COD orders require a {codAdvancePercent}% advance payment. The remaining {100 - codAdvancePercent}% is payable at delivery.
-              </p>
-              <div className="mt-2 flex justify-between text-charcoal/70">
-                <span>Advance required (estimate)</span>
-                <span className="font-medium text-charcoal">{formatPaise(codPreview.advanceAmount, currency)}</span>
+              <p className="mb-3 font-medium">Choose a payment method. Account title: Muhammad Hassan.</p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {(["EASYPAISA", "JAZZCASH", "SADAPAY"] as const).map((method) => (
+                  <button key={method} type="button" onClick={() => setPaymentMethod(method)}
+                    className={`rounded-md border px-3 py-2 text-xs font-medium ${paymentMethod === method ? "border-charcoal bg-charcoal text-white" : "border-charcoal/20"}`}>
+                    {method === "EASYPAISA" ? "Easypaisa" : method === "JAZZCASH" ? "JazzCash" : "SadaPay"}
+                  </button>
+                ))}
               </div>
-              <div className="flex justify-between text-charcoal/70">
-                <span>Remaining on delivery</span>
-                <span className="font-medium text-charcoal">{formatPaise(codPreview.remainingAmount, currency)}</span>
-              </div>
+              <p className="mt-3 text-sm">Send full payment to: <strong>{paymentMethod === "EASYPAISA" ? "03239560576" : "03277831722"}</strong></p>
+              <label className="mt-3 flex flex-col gap-2 text-sm">
+                <span>Upload payment screenshot (JPEG, PNG or WebP, max 5MB)</span>
+                <input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPaymentProof(e.target.files?.[0] ?? null)} className="text-xs" />
+              </label>
+            </div>
+          ) : (
+            <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
+              <p className="font-medium">No advance payment is required. Pay the full order amount when it is delivered.</p>
+              <p className="mt-2 text-charcoal/70">Cash on Delivery fee: Rs. 120 extra, in addition to the Rs. 175 delivery charge.</p>
             </div>
           )}
         </fieldset>
@@ -345,21 +373,25 @@ export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAd
             <span>Subtotal</span><span>{formatPaise(subtotal, currency)}</span>
           </div>
           <div className="flex justify-between text-white/70">
-            <span>Delivery</span><span>{effectiveDeliveryFee > 0 ? formatPaise(effectiveDeliveryFee, currency) : "Free"}</span>
+            <span>Delivery</span><span>{formatPaise(17500, currency)}</span>
           </div>
+          {orderType === "COD" && <div className="flex justify-between text-white/70"><span>COD fee</span><span>{formatPaise(12000, currency)}</span></div>}
           <div className="mt-1 flex justify-between border-t border-charcoal/10 pt-2 text-base font-medium">
             <span>Total</span><span>{formatPaise(total, currency)}</span>
           </div>
         </div>
+        <a href="https://wa.me/923239560576?text=Hello%20The%20Brand%20Bucket%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noreferrer" className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/30 py-3 text-sm text-white hover:bg-white/10">
+          <MessageCircle size={16} /> WhatsApp us with a question
+        </a>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploadingProof}
           className="mt-6 w-full rounded-full bg-[#F7C767] py-3.5 text-sm font-semibold text-[#111111] transition hover:bg-[#ffd77d] disabled:opacity-50"
         >
-          {submitting ? "Placing Order…" : "Place Order"}
+          {uploadingProof ? "Uploading screenshot…" : submitting ? "Placing Order…" : "Place Order"}
         </button>
         <p className="mt-3 text-center text-xs text-white/60">
-          No payment is collected here. You&apos;ll confirm payment directly with us on WhatsApp.
+          {orderType === "COD" ? "Pay the full amount on delivery." : "Full advance payment is required. Your screenshot will be sent with the order details."}
         </p>
       </div>
     </form>
