@@ -12,7 +12,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     with: { customer: true, items: true },
   });
   if (!order) notFound();
-  const paymentProofUrl = order.whatsappMessage.match(/Payment proof: (https?:\\/\\/\\S+)/)?.[1] ?? null;
+  const paymentProofUrl = order.whatsappMessage.split("Payment proof: ")[1]?.split(/\\s/)[0] ?? null;
   const paymentMethod = order.whatsappMessage.match(/Payment method: (EASYPAISA|JAZZCASH|SADAPAY)/)?.[1] ?? null;
 
   return (
@@ -61,8 +61,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               <div className="flex w-48 justify-between border-t border-charcoal/10 pt-1 font-medium"><span>Total</span><span>{formatPaise(order.total)}</span></div>
               {order.orderType === "COD" && (
                 <>
-                  <div className="mt-2 flex w-48 justify-between text-charcoal/70"><span>Advance ({order.codAdvancePercent}%)</span><span>{formatPaise(order.advanceAmount ?? 0)}</span></div>
-                  <div className="flex w-48 justify-between text-charcoal/70"><span>Remaining COD</span><span>{formatPaise(order.remainingAmount ?? 0)}</span></div>
+                  <div className="mt-2 flex w-48 justify-between text-charcoal/70"><span>COD fee (included in delivery)</span><span>Rs. 120</span></div>
+                  <div className="flex w-48 justify-between text-charcoal/70"><span>Pay on delivery</span><span>{formatPaise(order.total)}</span></div>
                 </>
               )}
             </div>
