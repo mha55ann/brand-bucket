@@ -44,7 +44,7 @@ interface OrderResult {
   whatsappUrl: string;
 }
 
-export function CheckoutForm({ deliveryFee, freeDeliveryAbove, codEnabled, codAdvancePercent, currency }: Props) {
+export function CheckoutForm({ codEnabled, currency }: Props) {
   const { lines, clear } = useCartStore();
   const [form, setForm] = useState<FormState>(initialForm);
   const [authState, setAuthState] = useState<"loading" | "needs-login" | "ready">("loading");
