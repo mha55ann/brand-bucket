@@ -4,7 +4,7 @@ export const variantInputSchema = z.object({
   id: z.string().optional(), // present when editing an existing variant
   size: z.string().trim().max(30).optional().or(z.literal("")),
   color: z.string().trim().max(30).optional().or(z.literal("")),
-  sku: z.string().trim().min(1).max(60),
+  sku: z.string().trim().max(60).optional().default(""),
   stock: z.coerce.number().int().min(0).max(1_000_000),
   lowStockThreshold: z.coerce.number().int().min(0).max(1000).default(5),
 });
@@ -25,7 +25,7 @@ export const productInputSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase letters, numbers and hyphens only"),
   description: z.string().trim().min(10).max(5000),
   shortDescription: z.string().trim().max(300).optional().or(z.literal("")),
-  sku: z.string().trim().min(1).max(60),
+  sku: z.string().trim().max(60).optional().default(""),
   gender: z.enum(["WOMEN", "MEN", "UNISEX"]),
   collection: z.string().trim().max(60).optional().or(z.literal("")),
   markets: z.array(z.enum(["PK", "UK", "US"])).min(1, "Select at least one market").default(["PK"]),
