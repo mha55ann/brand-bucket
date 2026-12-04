@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 // Pakistani mobile numbers: accept 03XXXXXXXXX, 3XXXXXXXXX, +923XXXXXXXXX and 00923XXXXXXXXX.
-export const phoneRegex = /^(?:03\\d{9}|3\\d{9}|(?:\\+?92|0092)3\\d{9})$/;
+export const phoneRegex = /^(?:03\d{9}|3\d{9}|(?:\+?92|0092)3\d{9})$/;
+export function normalizePakistaniPhone(value: string) {
+  return value.trim().replace(/[\s()-]/g, "");
+}
+
 const pincodeRegex = /^\d{5}$/;
 
 export function isClearlyFakePhone(value: string) {
@@ -21,8 +25,8 @@ export const cartItemSchema = z.object({
 
 export const customerInfoSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
-  mobile: phoneSchema,
-  whatsapp: phoneSchema,
+  mobile: phoneSchema.transform(normalizePakistaniPhone),
+  whatsapp: phoneSchema.transform(normalizePakistaniPhone),
   email: z.string().trim().email().optional().or(z.literal("")),
   addressLine: z.string().trim().min(5, "Enter your full address").max(300),
   area: z.string().trim().max(120).optional().or(z.literal("")),
