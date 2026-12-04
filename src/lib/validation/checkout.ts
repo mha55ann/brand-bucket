@@ -6,8 +6,6 @@ export function normalizePakistaniPhone(value: string) {
   return value.trim().replace(/[\s()-]/g, "");
 }
 
-const pincodeRegex = /^\d{5}$/;
-
 export function isClearlyFakePhone(value: string) {
   const digits = value.replace(/\D/g, "");
   return digits.length >= 10 && (/^(\d)\1+$/.test(digits) || digits === "1234567890" || digits === "0987654321");
