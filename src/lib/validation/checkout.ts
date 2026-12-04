@@ -13,9 +13,9 @@ export function isClearlyFakePhone(value: string) {
   return digits.length >= 10 && (/^(\d)\1+$/.test(digits) || digits === "1234567890" || digits === "0987654321");
 }
 
-export const phoneSchema = z.string().trim()
-  .regex(phoneRegex, "Enter a valid Pakistani mobile number (03XXXXXXXXX)")
-  .refine((value) => !isClearlyFakePhone(value), "Enter a reachable mobile number");
+export const phoneSchema = z.string().transform(normalizePakistaniPhone)
+  .pipe(z.string().regex(phoneRegex, "Enter a valid Pakistani mobile number (03XXXXXXXXX)")
+  .refine((value) => !isClearlyFakePhone(value), "Enter a reachable mobile number"));
 
 export const cartItemSchema = z.object({
   productId: z.string().min(1),
