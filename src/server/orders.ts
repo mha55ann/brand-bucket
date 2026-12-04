@@ -8,7 +8,7 @@ import {
   orderCounters,
 } from "@/db/schema";
 import { eq, and, inArray } from "drizzle-orm";
-import { effectivePrice, calculateCodAdvance } from "@/lib/money";
+import { effectivePrice } from "@/lib/money";
 import { formatOrderNumber } from "@/lib/order-number";
 import { buildWhatsappMessage } from "@/lib/whatsapp";
 import type { CreateOrderInput } from "@/lib/validation/checkout";
@@ -110,20 +110,16 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       }
     }
 
-    const deliveryFee =
-      settings.freeDeliveryAbove != null && subtotal >= settings.freeDeliveryAbove
-        ? 0
-        : settings.deliveryFee;
+    const deliveryFee = 17500 + (input.orderType === "COD" ? 12000 : 0);
     const total = subtotal + deliveryFee;
 
     let codAdvancePercent: number | null = null;
     let advanceAmount: number | null = null;
     let remainingAmount: number | null = null;
     if (input.orderType === "COD") {
-      codAdvancePercent = settings.codAdvancePercent;
-      const calc = calculateCodAdvance(total, settings.codAdvancePercent);
-      advanceAmount = calc.advanceAmount;
-      remainingAmount = calc.remainingAmount;
+      codAdvancePercent = 0;
+      advanceAmount = 0;
+      remainingAmount = total;
     }
 
     // Atomic, gap-free order number for the current year.
@@ -183,6 +179,10 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       remainingAmount,
       currency: settings.currency,
     });
+    const paymentDetails = input.orderType === "COD"
+      ? "\\nPayment: Cash on Delivery\\nCOD fee: Rs. 120 (plus Rs. 175 delivery). Full amount due on delivery."
+      : `\\nPayment method: ${input.paymentMethod}\\nPayment proof: ${input.paymentProofUrl}\\nPayment status: Awaiting manual verification. Full amount is payable in advance.`;
+    const completeWhatsappMessage = whatsappMessage + paymentDetails;
 
     const [order] = await tx
       .insert(orders)
@@ -200,7 +200,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
         codAdvancePercent,
         advanceAmount,
         remainingAmount,
-        whatsappMessage,
+        whatsappMessage: completeWhatsappMessage,
       })
       .returning();
 
@@ -208,7 +208,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
-    return { order: order!, whatsappMessage, whatsappNumber: settings.whatsappNumber };
+    return { order: order!, whatsappMessage: completeWhatsappMessage, whatsappNumber: settings.whatsappNumber };
   });
 
   return result;
