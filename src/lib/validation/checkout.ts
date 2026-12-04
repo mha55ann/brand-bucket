@@ -41,6 +41,16 @@ export const createOrderSchema = z.object({
   customer: customerInfoSchema,
   items: z.array(cartItemSchema).min(1, "Your bag is empty"),
   orderType: z.enum(["STANDARD", "COD"]),
+  paymentMethod: z.enum(["EASYPAISA", "JAZZCASH", "SADAPAY"]).optional(),
+  paymentProofUrl: z.string().url().optional(),
+}).superRefine((data, ctx) => {
+  if (data.orderType === "STANDARD" && (!data.paymentMethod || !data.paymentProofUrl)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Full advance payment and screenshot are required", path: ["paymentProofUrl"] });
+  }
+  if (data.orderType === "COD" && (data.paymentMethod || data.paymentProofUrl)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "COD orders do not require advance payment", path: ["paymentMethod"] });
+  }
+
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
