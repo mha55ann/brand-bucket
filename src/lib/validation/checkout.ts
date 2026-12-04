@@ -29,11 +29,11 @@ export const customerInfoSchema = z.object({
   whatsapp: phoneSchema.transform(normalizePakistaniPhone),
   email: z.string().trim().email().optional().or(z.literal("")),
   addressLine: z.string().trim().min(5, "Enter your full address").max(300),
-  area: z.string().trim().max(120).optional().or(z.literal("")),
+  area: z.string().trim().max(120).optional().or(z.literal("")).default(""),
   city: z.string().trim().min(2).max(100),
-  district: z.string().trim().max(100).optional().or(z.literal("")),
+  district: z.string().trim().max(100).optional().or(z.literal("")).default(""),
   state: z.string().trim().min(2).max(100),
-  pincode: z.string().trim().regex(pincodeRegex, "Enter a valid 5-digit Pakistani postal code"),
+  pincode: z.string().trim().optional().or(z.literal("")).default(""),
   deliveryInstructions: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
