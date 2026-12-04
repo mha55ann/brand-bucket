@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import { orderItems, products, productImages, productVariants } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { createId } from "@/lib/id";
 import type { ProductInput } from "@/lib/validation/product";
 
 /**
@@ -16,7 +17,7 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
       slug: input.slug,
       description: input.description,
       shortDescription: input.shortDescription || null,
-      sku: input.sku,
+      sku: input.sku || `BB-P-${createId().toUpperCase()}`,
       gender: input.gender,
       collection: input.collection || null,
       markets: JSON.stringify(input.markets),
@@ -75,7 +76,7 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
     for (const v of input.variants) {
       const values = {
         productId: productId!, size: v.size || null, color: v.color || null,
-        sku: v.sku, stock: v.stock, lowStockThreshold: v.lowStockThreshold,
+        sku: v.sku || `BB-V-${createId().toUpperCase()}`, stock: v.stock, lowStockThreshold: v.lowStockThreshold,
       };
       if (v.id && existingVariants.some((variant) => variant.id === v.id)) {
         await tx.update(productVariants).set(values).where(eq(productVariants.id, v.id));
