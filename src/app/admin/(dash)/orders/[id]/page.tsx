@@ -12,6 +12,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     with: { customer: true, items: true },
   });
   if (!order) notFound();
+  const paymentProofUrl = order.whatsappMessage.match(/Payment proof: (https?:\\/\\/\\S+)/)?.[1] ?? null;
+  const paymentMethod = order.whatsappMessage.match(/Payment method: (EASYPAISA|JAZZCASH|SADAPAY)/)?.[1] ?? null;
 
   return (
     <div>
@@ -88,6 +90,21 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               Message on WhatsApp
             </a>
           </section>
+
+          {order.orderType === "COD" ? (
+            <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
+              <h2 className="mb-3 font-medium">Payment</h2>
+              <p className="text-sm">Cash on Delivery. No advance payment. COD fee: Rs. 120 plus Rs. 175 delivery.</p>
+              <p className="mt-2 text-sm font-medium">Amount due on delivery: {formatPaise(order.total)}</p>
+            </section>
+          ) : (
+            <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
+              <h2 className="mb-3 font-medium">Advance Payment Proof</h2>
+              <p className="mb-2 text-sm">Method: {paymentMethod ?? "Not recorded"} · Status: Awaiting manual verification</p>
+              {paymentProofUrl ? <a href={paymentProofUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Open payment screenshot</a> : <p className="text-sm text-red-700">No screenshot URL found in order message.</p>}
+              {paymentProofUrl && <img src={paymentProofUrl} alt="Customer payment screenshot" className="mt-3 max-h-[420px] max-w-full rounded-lg border border-charcoal/10 object-contain" />}
+            </section>
+          )}
 
           <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
             <h2 className="mb-3 font-medium">WhatsApp Message Sent</h2>
