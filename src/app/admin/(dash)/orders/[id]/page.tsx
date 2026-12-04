@@ -12,7 +12,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     with: { customer: true, items: true },
   });
   if (!order) notFound();
-  const paymentProofUrl = order.whatsappMessage.split("Payment proof: ")[1]?.split(/\\s/)[0] ?? null;
+  const paymentProofUrl = order.whatsappMessage.split("Payment proof: ")[1]?.split(/\s/)[0] ?? null;
   const paymentMethod = order.whatsappMessage.match(/Payment method: (EASYPAISA|JAZZCASH|SADAPAY)/)?.[1] ?? null;
 
   return (
