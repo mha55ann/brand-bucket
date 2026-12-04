@@ -145,7 +145,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
         city: input.customer.city,
         district: input.customer.district || null,
         state: input.customer.state,
-        pincode: input.customer.pincode,
+        pincode: input.customer.pincode || "",
       })
       .returning();
 
