@@ -10,7 +10,7 @@ export function isClearlyFakePhone(value: string) {
 }
 
 export const phoneSchema = z.string().trim()
-  .regex(phoneRegex, "Enter a valid 10-digit Indian mobile number")
+  .regex(phoneRegex, "Enter a valid Pakistani mobile number (03XXXXXXXXX)")
   .refine((value) => !isClearlyFakePhone(value), "Enter a reachable mobile number");
 
 export const cartItemSchema = z.object({
@@ -29,7 +29,7 @@ export const customerInfoSchema = z.object({
   city: z.string().trim().min(2).max(100),
   district: z.string().trim().max(100).optional().or(z.literal("")),
   state: z.string().trim().min(2).max(100),
-  pincode: z.string().trim().regex(pincodeRegex, "Enter a valid 6-digit PIN code"),
+  pincode: z.string().trim().regex(pincodeRegex, "Enter a valid 5-digit Pakistani postal code"),
   deliveryInstructions: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
