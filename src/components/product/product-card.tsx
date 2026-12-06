@@ -21,7 +21,6 @@ export interface ProductCardData {
   isNewArrival?: boolean;
   isBestseller?: boolean;
   isFeatured?: boolean;
-  isFeatured?: boolean;
   rating?: number;
   reviewCount?: number;
   firstVariantId?: string;
