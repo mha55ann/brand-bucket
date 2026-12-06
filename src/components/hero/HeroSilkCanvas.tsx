@@ -13,6 +13,8 @@ type Props = {
 
 type Point = { x: number; y: number; px: number; py: number; z: number; pz: number; pinned: boolean };
 
+// Explicit three-point tuples keep strict TypeScript builds safe in the triangle mapper.
+
 const COLS = 48;
 const ROWS = 32;
 
