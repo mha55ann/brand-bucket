@@ -28,7 +28,7 @@ export interface ProductCardData {
 }
 
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
-  if (p.isBestseller) return { label: "Bestseller", className: "bg-gold text-charcoal" };
+  if (p.isBestseller) return { label: "Bestseller", className: "bg-[#AC8887] text-white" };
   if (p.isTrending) return { label: "Trending", className: "bg-burgundy text-ivory" };
   if (p.isNewArrival) return { label: "New", className: "bg-[#E07A5F] text-white" };
   if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-[#AC8887] text-white" };
@@ -89,7 +89,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             </span>
           )}
           {discount > 0 && (
-            <span className="absolute right-3 top-3 rounded-sm bg-[#111111]/90 px-2.5 py-1 text-[10px] font-semibold text-[#F7C767]">
+            <span className="absolute right-3 top-3 rounded-sm bg-[#E07A5F] px-2.5 py-1 text-[10px] font-semibold text-white">
               -{discount}%
             </span>
           )}
@@ -122,7 +122,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
         <div className="mt-3 space-y-1.5">
           <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90">{product.name}</h3>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#111111]">{formatPaise(eff, product.currency ?? "PKR")}</span>
+            <span className="text-sm font-bold text-[#2B2323]">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
               <span className="text-xs text-charcoal/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
             )}
