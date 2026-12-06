@@ -21,6 +21,7 @@ export interface ProductCardData {
   isNewArrival?: boolean;
   isBestseller?: boolean;
   isFeatured?: boolean;
+  isFeatured?: boolean;
   rating?: number;
   reviewCount?: number;
   firstVariantId?: string;
@@ -80,7 +81,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition duration-700 ease-out group-hover:scale-105"
+            className="object-cover transition duration-500 ease-out group-hover:scale-105"
           />
           {badge && (
             <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest ${badge.className}`}>
