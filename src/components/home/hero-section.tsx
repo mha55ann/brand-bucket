@@ -1,11 +1,11 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { HeroSilkCanvas } from "@/components/hero/HeroSilkCanvas";
 import { motion,useReducedMotion } from "framer-motion";
 type Banner={title:string;subtitle:string;ctaText:string;ctaLink:string;badgeText:string|null;desktopImageUrl:string;mobileImageUrl:string|null};
 export function HeroSection({banner,fallbackImage,fallbackAlt,storeName="The Brand Bucket"}:{banner:Banner|null;fallbackImage:string;fallbackAlt:string;storeName?:string}) {
- const reduce=useReducedMotion();const router=useRouter();const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);const title=banner?.title??"The art of everyday elegance.";const subtitle=banner?.subtitle??"Discover considered handbags and footwear, selected to bring a polished finish to every look.";
+ const reduce=useReducedMotion();const router=useRouter();const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);useEffect(()=>()=>{if(navigationTimer.current)clearTimeout(navigationTimer.current);},[]);const title=banner?.title??"The art of everyday elegance.";const subtitle=banner?.subtitle??"Discover considered handbags and footwear, selected to bring a polished finish to every look.";
  const image=banner?.desktopImageUrl||fallbackImage;const mobile=banner?.mobileImageUrl||image;
  return <section className="overflow-hidden bg-[#FEFAF5]"><div className="container-luxe grid min-h-[620px] items-center gap-10 py-12 sm:py-16 lg:min-h-[690px] lg:grid-cols-[.88fr_1.12fr] lg:gap-14 lg:py-20">
   <div className="relative z-10 max-w-xl py-5">
