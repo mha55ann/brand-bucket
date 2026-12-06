@@ -11,7 +11,7 @@ export const revalidate = 60;
 export default async function HomePage({searchParams}:{searchParams:Promise<{subscribed?:string}>}) {
  const {subscribed}=await searchParams;const market=await getCurrentMarket();
  const [sections,categories,reviews,settings,banner]=await Promise.all([getFeaturedSections(market),listCategories(),listFeaturedReviews(),getSettings().catch(()=>null),getActiveHeroBanner().catch(()=>null)]);
- const fallback=[...sections.bestsellers,...sections.newArrivals,...sections.featured,...sections.trending][0];
+ const fallback=sections.fallbackProduct??[...sections.bestsellers,...sections.newArrivals,...sections.featured,...sections.trending][0];
  return <div className="bg-[#FEFAF5]">
   {subscribed==="1"&&<div className="bg-[#2B2323] py-2.5 text-center text-xs text-white">Thanks for subscribing. You&apos;ll hear from us about new collections soon.</div>}
   {subscribed==="0"&&<div className="bg-[#AC8887] py-2.5 text-center text-xs text-white">Please enter a valid email address to subscribe.</div>}
