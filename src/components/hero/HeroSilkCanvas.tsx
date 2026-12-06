@@ -14,7 +14,6 @@ type Point = { x: number; y: number; px: number; py: number; z: number; pz: numb
 
 const COLS = 48;
 const ROWS = 32;
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 function drawTexturedTriangle(
   ctx: CanvasRenderingContext2D,
@@ -128,7 +127,6 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       lastTime = time;
       const restX = width / COLS;
       const restY = height / ROWS;
-      const aspect = image.naturalWidth / image.naturalHeight;
       const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const sw = width / scale;
       const sh = height / scale;
