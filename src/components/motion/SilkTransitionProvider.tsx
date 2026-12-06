@@ -15,13 +15,13 @@ export function SilkTransitionProvider({ children }: { children: React.ReactNode
 
   useEffect(() => {
     const start = () => {
-      if (reduced) return;
+      // Keep a short transition even when the OS requests reduced motion.
       setPhase("cover");
       setActive(true);
     };
     window.addEventListener("brand-bucket:silk-cover", start);
     return () => window.removeEventListener("brand-bucket:silk-cover", start);
-  }, [reduced]);
+  }, []);
 
   useEffect(() => {
     if (previousPath.current !== pathname) {
@@ -30,17 +30,22 @@ export function SilkTransitionProvider({ children }: { children: React.ReactNode
     }
   }, [pathname, active]);
 
+  const duration = reduced ? 0.2 : 0.62;
+  const revealDuration = reduced ? 0.2 : 0.72;
+
   return (
     <>
       {children}
-      {!reduced && active && (
+      {active && (
         <motion.div
           aria-hidden="true"
-          className="pointer-events-auto fixed inset-0 z-[9999] overflow-hidden"
+          className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden"
           initial={{ x: "-105%" }}
           animate={{ x: phase === "cover" ? "0%" : "105%" }}
-          transition={{ duration: phase === "cover" ? 0.62 : 0.72, ease: [0.22, 1, 0.36, 1] }}
-          onAnimationComplete={() => { if (phase === "reveal") setActive(false); }}
+          transition={{ duration: phase === "cover" ? duration : revealDuration, ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={() => {
+            if (phase === "reveal") setActive(false);
+          }}
         >
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             <defs>
@@ -50,10 +55,10 @@ export function SilkTransitionProvider({ children }: { children: React.ReactNode
                 <stop offset="1" stopColor="#AC8887" />
               </linearGradient>
             </defs>
-            <path d="M0 0 H850 C760 110 930 230 830 350 C745 475 930 570 820 700 C740 830 910 920 840 1000 H0 Z" fill="url(#brand-bucket-silk-gradient)" />
-            <path d="M850 0 C760 110 930 230 830 350 C745 475 930 570 820 700 C740 830 910 920 840 1000" fill="none" stroke="#AC8887" strokeOpacity=".55" strokeWidth="5" />
+            <path d="M0 0 H1000 C850 110 1040 230 900 350 C790 475 1040 570 890 700 C790 830 1030 920 900 1000 H0 Z" fill="url(#brand-bucket-silk-gradient)" />
+            <path d="M1000 0 C850 110 1040 230 900 350 C790 475 1040 570 890 700 C790 830 1030 920 900 1000" fill="none" stroke="#AC8887" strokeOpacity=".55" strokeWidth="5" />
           </svg>
-          <div className="absolute inset-y-0 left-[80%] w-28 bg-gradient-to-r from-[#AC8887]/25 to-transparent blur-xl" />
+          <div className="absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#AC8887]/25 to-transparent blur-xl" />
         </motion.div>
       )}
     </>
