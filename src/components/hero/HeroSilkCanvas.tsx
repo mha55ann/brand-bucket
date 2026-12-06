@@ -184,10 +184,10 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       ctx.clearRect(0, 0, width, height);
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          const p00 = points[index(x, y)];
-          const p10 = points[index(x + 1, y)];
-          const p01 = points[index(x, y + 1)];
-          const p11 = points[index(x + 1, y + 1)];
+          const p00 = points[index(x, y)]!;
+          const p10 = points[index(x + 1, y)]!;
+          const p01 = points[index(x, y + 1)]!;
+          const p11 = points[index(x + 1, y + 1)]!;
           const sx0 = sx + (x / COLS) * sw;
           const sx1 = sx + ((x + 1) / COLS) * sw;
           const sy0 = sy + (y / ROWS) * sh;
