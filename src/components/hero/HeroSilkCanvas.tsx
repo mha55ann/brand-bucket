@@ -153,8 +153,9 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
           const pullY = (pointer.y - p.y) * influence * 0.009;
           p.x += (vx + breeze + dragX + pullX) * dt;
           p.y += (vy + dragY + pullY) * dt;
-          p.z += (p.pz - p.z) * 0.88 + influence * 5.2 * dt;
+          const zVelocity = (p.z - p.pz) * 0.88;
           p.pz = p.z;
+          p.z += zVelocity + (influence * 5.2 - p.z * 0.12) * dt;
           p.x = Math.max(-width * 0.08, Math.min(width * 1.08, p.x));
           p.y = Math.max(-height * 0.04, Math.min(height * 1.08, p.y));
         }
