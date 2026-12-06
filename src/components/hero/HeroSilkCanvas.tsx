@@ -19,8 +19,8 @@ const ROWS = 32;
 function drawTexturedTriangle(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
-  source: [number, number][],
-  target: [number, number][],
+  source: [[number, number], [number, number], [number, number]],
+  target: [[number, number], [number, number], [number, number]],
 ) {
   const [s0, s1, s2] = source;
   const [d0, d1, d2] = target;
