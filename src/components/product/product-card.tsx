@@ -20,6 +20,7 @@ export interface ProductCardData {
   isTrending?: boolean;
   isNewArrival?: boolean;
   isBestseller?: boolean;
+  isFeatured?: boolean;
   rating?: number;
   reviewCount?: number;
   firstVariantId?: string;
@@ -28,7 +29,8 @@ export interface ProductCardData {
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
   if (p.isBestseller) return { label: "Bestseller", className: "bg-gold text-charcoal" };
   if (p.isTrending) return { label: "Trending", className: "bg-burgundy text-ivory" };
-  if (p.isNewArrival) return { label: "New", className: "bg-forest text-ivory" };
+  if (p.isNewArrival) return { label: "New", className: "bg-[#E07A5F] text-white" };
+  if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-[#AC8887] text-white" };
   return null;
 }
 

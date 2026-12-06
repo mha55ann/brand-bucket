@@ -5,10 +5,10 @@
 :root {
   --font-display: "Bodoni MT", "Didot", "Times New Roman", Georgia, serif;
   --font-body: "Aptos", "Segoe UI", "Noto Sans", sans-serif;
-  --paper: #F8F5F0;
-  --ink: #191919;
+  --paper: #FEFAF5;
+  --ink: #2B2323;
   --line: rgba(25, 25, 25, 0.12);
-  --accent: #B69A70;
+  --accent: #E07A5F;
 }
 
 @layer base {
