@@ -143,7 +143,7 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
 
       for (let y = 1; y <= ROWS; y++) {
         for (let x = 0; x <= COLS; x++) {
-          const p = points[index(x, y)];
+          const p = points[index(x, y)]!;
           const vx = (p.x - p.px) * 0.965;
           const vy = (p.y - p.py) * 0.965;
           p.px = p.x;
@@ -172,11 +172,11 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       for (let pass = 0; pass < 3; pass++) {
         for (let y = 0; y <= ROWS; y++) {
           for (let x = 0; x <= COLS; x++) {
-            const p = points[index(x, y)];
-            if (x < COLS) constrain(p, points[index(x + 1, y)], restX);
-            if (y < ROWS) constrain(p, points[index(x, y + 1)], restY);
-            if (x < COLS && y < ROWS) constrain(p, points[index(x + 1, y + 1)], Math.hypot(restX, restY));
-            if (x > 0 && y < ROWS) constrain(p, points[index(x - 1, y + 1)], Math.hypot(restX, restY));
+            const p = points[index(x, y)]!;
+            if (x < COLS) constrain(p, points[index(x + 1, y)]!, restX);
+            if (y < ROWS) constrain(p, points[index(x, y + 1)]!, restY);
+            if (x < COLS && y < ROWS) constrain(p, points[index(x + 1, y + 1)]!, Math.hypot(restX, restY));
+            if (x > 0 && y < ROWS) constrain(p, points[index(x - 1, y + 1)]!, Math.hypot(restX, restY));
           }
         }
       }
