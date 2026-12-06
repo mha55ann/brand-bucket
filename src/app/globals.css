@@ -51,3 +51,13 @@
 }
 
 @keyframes admin-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+
+@keyframes silk-click-ripple {
+  0% { opacity: 0; transform: scaleX(1) scaleY(1); filter: brightness(1); }
+  18% { opacity: 1; transform: scaleX(1.045) scaleY(.94); filter: brightness(1.12); }
+  48% { opacity: .8; transform: scaleX(.975) scaleY(1.035); filter: brightness(1.06); }
+  75% { opacity: .5; transform: scaleX(1.018) scaleY(.985); }
+  100% { opacity: 0; transform: scaleX(1) scaleY(1); filter: brightness(1); }
+}
+.silk-click-ripple { animation: silk-click-ripple 1.05s cubic-bezier(.22,1,.36,1) both; transform-origin: center; }
