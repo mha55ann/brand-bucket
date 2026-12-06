@@ -52,6 +52,10 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (animationTrigger > 0) window.dispatchEvent(new Event("hero-silk-trigger"));
+  }, [animationTrigger]);
+
+  useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     update();
@@ -271,7 +275,7 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       <Image src={desktopImageUrl} alt={alt} fill priority sizes="(max-width: 767px) 100vw, 58vw" className={`object-cover transition-transform duration-700 ${ready && !reduced ? "opacity-0" : "opacity-100"}`} />
       {mobileImageUrl && <Image src={mobileImageUrl} alt={alt} fill priority sizes="100vw" className={`object-cover md:hidden ${ready && !reduced ? "opacity-0" : "opacity-100"}`} />}
       {!reduced && <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full touch-pan-y" style={{ opacity: ready ? 1 : 0 }} />}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-[#2B2323]/10" />
+      <div key={animationTrigger} className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-[#2B2323]/10 ${animationTrigger > 0 ? "silk-click-ripple" : ""}`} />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#AC8887]/20 to-transparent" />
     </div>
   );
