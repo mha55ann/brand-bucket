@@ -139,6 +139,16 @@ export const productVariants = sqliteTable("product_variants", {
   comboIdx: uniqueIndex("product_variants_combo_idx").on(t.productId, t.size, t.color),
 }));
 
+// ---------- Storefront merchandising ----------
+export const heroBanners = sqliteTable("hero_banners", {
+  id: id(), title: text("title").notNull(), subtitle: text("subtitle").notNull(),
+  ctaText: text("cta_text").notNull().default("Shop Now"), ctaLink: text("cta_link").notNull().default("/shop"),
+  badgeText: text("badge_text"), desktopImageUrl: text("desktop_image_url").notNull(), mobileImageUrl: text("mobile_image_url"),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(false),
+  displayOrder: integer("display_order").notNull().default(0),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()).$onUpdateFn(() => new Date()),
+}, (t) => ({ activeIdx: index("hero_banners_active_idx").on(t.isActive), orderIdx: index("hero_banners_order_idx").on(t.displayOrder) }));
+
 // ---------- Customers & Orders ----------
 
 export const customers = sqliteTable("customers", {
