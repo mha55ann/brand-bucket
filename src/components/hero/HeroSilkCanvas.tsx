@@ -8,6 +8,7 @@ type Props = {
   mobileImageUrl?: string | null;
   alt: string;
   className?: string;
+  animationTrigger?: number;
 };
 
 type Point = { x: number; y: number; px: number; py: number; z: number; pz: number; pinned: boolean };
@@ -45,7 +46,7 @@ function drawTexturedTriangle(
   ctx.restore();
 }
 
-export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className = "" }: Props) {
+export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className = "", animationTrigger = 0 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -71,6 +72,7 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     const mobile = window.matchMedia("(max-width: 767px)");
     let activeUrl = mobile.matches && mobileImageUrl ? mobileImageUrl : desktopImageUrl;
     const pointer = { x: -1000, y: -1000, vx: 0, vy: 0, down: false };
+    let triggeredPull = 0;
     let width = 0;
     let height = 0;
     let points: Point[] = [];
@@ -212,6 +214,14 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       frame = window.requestAnimationFrame(render);
     };
 
+    const triggerSilk = () => {
+      pointer.x = width * 0.5;
+      pointer.y = height * 0.48;
+      pointer.vx = width * 0.22;
+      pointer.vy = -height * 0.12;
+      pointer.down = true;
+      triggeredPull = window.setTimeout(() => { pointer.down = false; }, 420);
+    };
     const move = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left;
@@ -229,6 +239,7 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     image.onerror = () => setReady(false);
     image.src = activeUrl;
     canvas.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("hero-silk-trigger", triggerSilk);
     canvas.addEventListener("pointerdown", down, { passive: true });
     canvas.addEventListener("pointerup", up, { passive: true });
     canvas.addEventListener("pointercancel", up, { passive: true });
@@ -243,6 +254,8 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       mobile.removeEventListener("change", loadImage);
+      window.removeEventListener("hero-silk-trigger", triggerSilk);
+      window.clearTimeout(triggeredPull);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointerup", up);
