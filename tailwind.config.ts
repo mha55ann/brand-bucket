@@ -5,17 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ivory: "#F8F5F0",
-        cream: "#EDE5DA",
-        charcoal: "#191919",
-        "charcoal-soft": "#302C28",
-        forest: "#3A332B",
-        "forest-light": "#5C5145",
-        gold: "#B69A70",
-        "gold-soft": "#D8C4A4",
-        burgundy: "#6D4C45",
-        "burgundy-soft": "#9A7468",
-        red: "#8B5E52",
+        ivory: "#FEFAF5",
+        cream: "#F4EAE5",
+        charcoal: "#2B2323",
+        "charcoal-soft": "#493C3B",
+        forest: "#AC8887",
+        "forest-light": "#8F6E6D",
+        gold: "#E07A5F",
+        "gold-soft": "#F0B4A4",
+        burgundy: "#AC8887",
+        "burgundy-soft": "#C5A8A5",
+        red: "#E07A5F",
         steel: "#EDEDED",
       },
       fontFamily: {

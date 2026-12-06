@@ -10,6 +10,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "seed": "tsx scripts/seed.ts",
+    "db:push": "drizzle-kit push",
     "test": "vitest run",
     "reset-admin": "tsx scripts/reset-admin.ts"
   },
