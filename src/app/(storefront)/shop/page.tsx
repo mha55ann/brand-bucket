@@ -19,6 +19,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const collection = first(sp.collection);
   const gender = first(sp.gender) as "WOMEN" | "MEN" | "UNISEX" | undefined;
   const search = first(sp.q);
+  const merchandising = first(sp.merchandising);
   const sort = (first(sp.sort) as "newest" | "price_asc" | "price_desc" | "popular" | "trending" | undefined) ?? "newest";
   const page = Number(first(sp.page) ?? "1") || 1;
   const minPrice = first(sp.min) ? Number(first(sp.min)) * 100 : undefined;
@@ -26,7 +27,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   const market = await getCurrentMarket();
   const [{ items, total, pageCount }, categories] = await Promise.all([
-    listProducts({ categorySlug: category, collection, gender, search, sort, page, minPrice, maxPrice, pageSize: 12, market }),
+    listProducts({ categorySlug: category, collection, gender, search, sort, page, minPrice, maxPrice, pageSize: 12, market, isBestseller: merchandising === "bestsellers", isNewArrival: merchandising === "new-arrivals", isTrending: merchandising === "trending", isFeatured: merchandising === "featured" }),
     listCategories(),
   ]);
 
