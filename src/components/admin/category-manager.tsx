@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
 
 interface Category {
@@ -26,31 +26,55 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
   const [imageUrl, setImageUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const router = useRouter();
 
-  async function addCategory(e: React.FormEvent) {
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setSlug("");
+    setImageUrl("");
+  }
+
+  function startEditing(category: Category) {
+    setEditingId(category.id);
+    setName(category.name);
+    setSlug(category.slug);
+    setImageUrl(category.imageUrl ?? "");
+  }
+
+  async function saveCategory(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !slug.trim()) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/categories", {
-        method: "POST",
+      const editing = Boolean(editingId);
+      const res = await fetch(editing ? `/api/admin/categories/${editingId}` : "/api/admin/categories", {
+        method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), slug, imageUrl, sortOrder: categories.length, isEnabled: true }),
+        body: JSON.stringify(editing
+          ? { name: name.trim(), slug: slug.trim(), imageUrl: imageUrl.trim() || null }
+          : { name: name.trim(), slug: slug.trim(), imageUrl: imageUrl.trim(), sortOrder: categories.length, isEnabled: true }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast(data.error || "Failed to add category", "error");
+        toast(data.error || (editing ? "Failed to update category" : "Failed to add category"), "error");
         return;
       }
-      setCategories((current) => [...current, data.category]);
-      setName("");
-      setSlug("");
-      setImageUrl("");
-      toast("Category added successfully", "success");
+
+      if (editing) {
+        setCategories((current) => current.map((category) =>
+          category.id === editingId ? { ...category, ...data.category, name: name.trim(), slug: slug.trim(), imageUrl: imageUrl.trim() || null } : category
+        ));
+        toast("Category updated successfully", "success");
+      } else {
+        setCategories((current) => [...current, data.category]);
+        toast("Category added successfully", "success");
+      }
+      resetForm();
       router.refresh();
     } catch {
-      toast("Network error. The category could not be added.", "error");
+      toast("Network error. The category could not be saved.", "error");
     } finally {
       setSaving(false);
     }
@@ -96,6 +120,7 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
         return;
       }
       setCategories((current) => current.filter((item) => item.id !== category.id));
+      if (editingId === category.id) resetForm();
       toast("Category permanently deleted", "success");
       router.refresh();
     } catch {
@@ -130,7 +155,10 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-3">
+                    <button type="button" disabled={busyId === category.id || saving} onClick={() => startEditing(category)} className="inline-flex items-center gap-1 text-charcoal hover:underline disabled:opacity-50">
+                      <Pencil size={14} /> Edit
+                    </button>
                     <button type="button" disabled={busyId === category.id} onClick={() => toggleEnabled(category)} className="text-gold hover:underline disabled:opacity-50">
                       {busyId === category.id ? "Please wait…" : category.isEnabled ? "Disable" : "Enable"}
                     </button>
@@ -145,14 +173,22 @@ export function CategoryManager({ initialCategories }: { initialCategories: Cate
         </table>
       </div>
 
-      <form onSubmit={addCategory} className="h-fit rounded-xl border border-charcoal/10 bg-ivory p-5">
-        <h2 className="mb-4 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Add Category</h2>
+      <form onSubmit={saveCategory} className="h-fit rounded-xl border border-charcoal/10 bg-ivory p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xs font-medium uppercase tracking-widest2 text-charcoal/50">{editingId ? "Edit Category" : "Add Category"}</h2>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="inline-flex items-center gap-1 text-xs text-charcoal/60 hover:text-charcoal">
+              <X size={14} /> Cancel
+            </button>
+          )}
+        </div>
         <div className="flex flex-col gap-3">
-          <input required minLength={2} maxLength={100} placeholder="Category name" value={name} onChange={(e) => { setName(e.target.value); setSlug(slugify(e.target.value)); }} className="rounded-md border border-charcoal/20 px-3 py-2 text-sm" />
+          <input required minLength={2} maxLength={100} placeholder="Category name" value={name} onChange={(e) => { setName(e.target.value); if (!editingId) setSlug(slugify(e.target.value)); }} className="rounded-md border border-charcoal/20 px-3 py-2 text-sm" />
           <input required minLength={2} maxLength={120} placeholder="URL slug" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} className="rounded-md border border-charcoal/20 px-3 py-2 text-sm" />
           <input maxLength={500} placeholder="Image URL (optional)" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="rounded-md border border-charcoal/20 px-3 py-2 text-sm" />
           <button type="submit" disabled={saving || !name.trim() || !slug.trim()} className="mt-1 flex items-center justify-center gap-1.5 rounded-full bg-charcoal py-2.5 text-sm text-ivory hover:bg-forest disabled:opacity-50">
-            <Plus size={14} /> {saving ? "Adding…" : "Add Category"}
+            {editingId ? <Pencil size={14} /> : <Plus size={14} />}
+            {saving ? "Saving…" : editingId ? "Save Changes" : "Add Category"}
           </button>
         </div>
       </form>
