@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Trash2, X } from "lucide-react";
@@ -10,7 +10,7 @@ interface Category { id: string; name: string }
 interface VariantRow { id?: string; size: string; color: string; sku: string; stock: number; lowStockThreshold: number }
 interface ImageRow { url: string; altText: string }
 
-interface InitialProduct {
+export interface InitialProduct {
   id?: string;
   name: string; brand: string; slug: string; description: string; shortDescription: string; sku: string;
   gender: "WOMEN" | "MEN" | "UNISEX"; collection: string; markets: ("PK" | "UK" | "US")[]; fabric: string; careInstructions: string;
@@ -38,6 +38,42 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const router = useRouter();
   const isEdit = Boolean(initial?.id);
+
+  const [importing,setImporting]=useState(false);
+  const [importStatus,setImportStatus]=useState("");
+  const pendingImages=useRef(new Map<string,{file:File; uploaded?:string}>());
+  useEffect(()=>{
+    const pending=pendingImages.current;
+    return ()=>{for(const url of pending.keys())URL.revokeObjectURL(url);pending.clear();};
+  },[]);
+
+  async function importPackage(event:React.ChangeEvent<HTMLInputElement>,folder:boolean){
+    const files=Array.from(event.currentTarget.files??[]);
+    event.currentTarget.value="";
+    if(!files.length || saving || uploading || importing)return;
+    if(form!==emptyProduct && !window.confirm("Replace this unsaved product draft with the imported product?"))return;
+    setImporting(true);setImportStatus("Reading product package…");
+    const previews=new Map<string,{file:File}>();
+    try{
+      const {readProductPackage,parseProductDetails}=await import("@/lib/product-package");
+      const bundle=await readProductPackage(files,folder);
+      const {draft,warning}=parseProductDetails(bundle.text,categories);
+      for(const file of bundle.images){
+        const url=URL.createObjectURL(file);
+        previews.set(url,{file});
+        const img=new window.Image();img.src=url;
+        try{await img.decode();}catch{throw Error("Cannot read image "+file.name);}
+      }
+      for(const url of pendingImages.current.keys())URL.revokeObjectURL(url);
+      pendingImages.current.clear();
+      for(const [url,item] of previews)pendingImages.current.set(url,item);
+      setForm({...emptyProduct,...draft,images:[...previews.keys()].map(url=>({url,altText:draft.name||""}))});
+      setErrors({});setImportStatus("Imported "+bundle.images.length+" images. Review the fields and click Create Product. "+warning);
+    }catch(error){
+      for(const url of previews.keys())URL.revokeObjectURL(url);
+      setImportStatus(error instanceof Error?error.message:"Could not read the package.");
+    }finally{setImporting(false);}
+  }
 
   function set<K extends keyof InitialProduct>(key: K, value: InitialProduct[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -94,6 +130,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if(importing || uploading || saving)return;
     setSaving(true);
     setErrors({});
 
@@ -109,6 +146,20 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
     const method = isEdit ? "PATCH" : "POST";
 
     try {
+      const images:ImageRow[]=[];
+      for(const image of form.images){
+        const pending=pendingImages.current.get(image.url);
+        if(!pending){images.push(image);continue;}
+        if(!pending.uploaded){
+          const body=new FormData();body.append("file",pending.file);
+          const response=await fetch("/api/admin/upload",{method:"POST",body});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok || !data.url){toast(pending.file.name+": "+(data.error||"Image upload failed. Retry Create Product."),"error");return;}
+          pending.uploaded=data.url;
+        }
+        images.push({...image,url:pending.uploaded!});
+      }
+      payload.images=images;
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
       if (!res.ok) {
@@ -127,7 +178,18 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <form onSubmit={handleSubmit}>
+      <fieldset disabled={importing || saving} className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
+      {!isEdit && <section className="rounded-xl border border-charcoal/10 bg-ivory p-5 lg:col-span-3">
+        <h2 className="font-medium">Import a product package</h2>
+        <p className="my-2 text-sm">Choose a ZIP or folder containing details.txt and an images folder. Name photos P1.jpg, P2.jpg, P3.jpg and so on. P1 becomes the thumbnail. PNG and WebP also work.</p>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <label className="cursor-pointer rounded border px-3 py-2 focus-within:ring">Choose ZIP<input type="file" className="sr-only" accept=".zip" disabled={uploading} onChange={e=>void importPackage(e,false)}/></label>
+          <label className="cursor-pointer rounded border px-3 py-2 focus-within:ring">Choose folder<input type="file" className="sr-only" multiple {...{webkitdirectory:""}} disabled={uploading} onChange={e=>void importPackage(e,true)}/></label>
+          <a href="/product-details-template.txt" download="details.txt" className="underline">Download details.txt template</a>
+        </div>
+        <p role="status" className="mt-2 text-sm">{importStatus}</p>
+      </section>}
       <div className="flex flex-col gap-6 lg:col-span-2">
         <Section title="Basic Information">
           <Field label="Product Name" error={errors.name}>
@@ -140,6 +202,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
               className={inputClass}
             />
           </Field>
+          <Field label="Product SKU" error={errors.sku}><input value={form.sku} onChange={e=>set("sku",e.target.value)} className={inputClass}/></Field>
           <Field label="Brand" error={errors.brand}>
             <input value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Gul Ahmed, Sapphire, Brand Bucket" className={inputClass} />
           </Field>
@@ -234,9 +297,10 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
         <Section title="Variants (Size / Color / Stock)">
           <div className="flex flex-col gap-3">
             {form.variants.map((v, idx) => (
-              <div key={idx} className="grid grid-cols-[1fr_1fr_0.8fr_0.8fr_auto] items-end gap-2">
+              <div key={idx} className="grid grid-cols-2 sm:grid-cols-3 items-end gap-2">
                 <Field label="Size"><input value={v.size} onChange={(e) => updateVariant(idx, { size: e.target.value })} className={inputClass} /></Field>
                 <Field label="Color"><input value={v.color} onChange={(e) => updateVariant(idx, { color: e.target.value })} className={inputClass} /></Field>
+                <Field label="Variant SKU"><input value={v.sku} onChange={e=>updateVariant(idx,{sku:e.target.value})} className={inputClass}/></Field>
                 <Field label="Stock"><input required type="number" min="0" value={v.stock} onChange={(e) => updateVariant(idx, { stock: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="Low Stock At"><input type="number" min="0" value={v.lowStockThreshold} onChange={(e) => updateVariant(idx, { lowStockThreshold: Number(e.target.value) })} className={inputClass} /></Field>
                 <button type="button" onClick={() => removeVariant(idx)} className="mb-0.5 p-2 text-charcoal/40 hover:text-burgundy"><Trash2 size={15} /></button>
@@ -288,6 +352,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Product"}
         </button>
       </div>
+      </fieldset>
     </form>
   );
 }

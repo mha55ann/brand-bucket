@@ -1,0 +1,29 @@
+Product Name: Navy Monogram Bag Set
+Slug: navy-monogram-bag-set
+Brand: Brand Bucket
+SKU: BB-NAVY-SET
+Short Description: Matching navy handbag and pouch.
+Full Description: A navy monogram handbag with a matching pouch.
+  Add more description on indented lines like this.
+Category: Handbags
+Gender: Women
+Collection: Everyday
+Fabric: Coated canvas
+Care Instructions: Wipe with a soft cloth.
+Tags: handbag, navy, monogram
+Markets: PK
+PKR Price: 4990
+PKR Sale Price:
+GBP Price:
+GBP Sale Price:
+USD Price:
+USD Sale Price:
+# Repeat Variant for each option: Size | Color | Stock | SKU | Low stock at
+Variant: One size | Navy | 10 | BB-NAVY-SET-OS | 3
+SEO Title: Navy Monogram Bag Set
+SEO Description: Shop the navy monogram handbag and matching pouch.
+Published: Yes
+Featured: No
+Trending: No
+Bestseller: No
+New Arrival: Yes
