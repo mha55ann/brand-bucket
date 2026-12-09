@@ -74,7 +74,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
       style={{ animationDelay: `${Math.min(index, 6) * 0.05}s` }}
     >
       <div>
-        <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] border border-black/5 bg-[#f7f3ee] shadow-[0_16px_40px_rgba(0,0,0,0.08)] transition-shadow duration-500 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-sm border border-[#39202B]/10 bg-[#f3ebe4]">
           <Link href={`/product/${product.slug}`} aria-label={product.name}><Image
             src={product.thumbnail}
             alt={product.name}
@@ -98,7 +98,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
               toggle(product.id);
               toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
             }}
-            aria-label="Toggle wishlist"
+            aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished}
             className="absolute top-12 right-3 rounded-full bg-ivory/90 p-2 opacity-100 shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:opacity-100 focus-visible:opacity-100"
           >
             <Heart size={15} className={wished ? "fill-burgundy text-burgundy" : "text-charcoal"} />
@@ -107,7 +107,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
           {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs">Choose options</Link> : product.inStock ? (
             <button
               onClick={quickAdd}
-              className="absolute inset-x-3 bottom-3 flex translate-y-0 items-center justify-center gap-1.5 rounded-full bg-[#111111] py-2.5 text-xs font-medium text-white opacity-100 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+              className="absolute inset-x-3 bottom-3 flex translate-y-0 items-center justify-center gap-1.5 rounded-full bg-[#402530] py-2.5 text-xs font-medium text-white opacity-100 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
             >
               <Plus size={13} /> Quick Add
             </button>
@@ -119,7 +119,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
+          <h3 className="line-clamp-2 font-display text-lg leading-tight text-[#38232b] sm:text-xl"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-[#2B2323]">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (

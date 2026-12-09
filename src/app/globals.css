@@ -53,11 +53,96 @@
 @keyframes admin-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 
-@keyframes silk-click-ripple {
-  0% { opacity: 0; transform: scaleX(1) scaleY(1); filter: brightness(1); }
-  18% { opacity: 1; transform: scaleX(1.045) scaleY(.94); filter: brightness(1.12); }
-  48% { opacity: .8; transform: scaleX(.975) scaleY(1.035); filter: brightness(1.06); }
-  75% { opacity: .5; transform: scaleX(1.018) scaleY(.985); }
-  100% { opacity: 0; transform: scaleX(1) scaleY(1); filter: brightness(1); }
+.studio-storefront { --font-display: "Instrument Serif", Georgia, serif; }
+.studio-hero {
+  background: #321a25;
+  color: #fbf0e5;
 }
-.silk-click-ripple { animation: silk-click-ripple 1.05s cubic-bezier(.22,1,.36,1) both; transform-origin: center; }
+.studio-shell {
+  max-width: 1600px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+}
+.studio-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 7rem);
+  background: radial-gradient(ellipse at bottom left, #542837, transparent 75%);
+}
+.studio-kicker {
+  font-size: .69rem;
+  font-weight: 600;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  color: #e5bfac;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+.studio-kicker::before { content: ""; width: 2.4rem; height: 1px; background: currentColor; }
+.studio-copy h1 {
+  font-family: "Instrument Serif", var(--font-display);
+  font-size: clamp(3.5rem, 6.6vw, 7rem);
+  font-weight: 400;
+  line-height: .98;
+  letter-spacing: -.055em;
+  margin: 1.6rem 0 1rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.studio-copy h1 em { color: #ecc3a5; }
+.studio-intro { max-width: 38ch; line-height: 1.7; color: #e6d3d5; }
+.studio-shop {
+  margin-top: 2rem;
+  display: inline-flex;
+  gap: 1.4rem;
+  align-items: center;
+  min-height: 48px;
+  padding: .8rem 1.4rem;
+  background: #faefdf;
+  color: #361d26;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.studio-shop:hover { background: #ecc3a5; }
+.studio-display {
+  position: relative;
+  min-height: clamp(460px, 43vw, 680px);
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 40% 28%, #f2d6c2 0%, #dbb99f 55%, #b38b77 100%);
+}
+.studio-stage,.studio-photo,.studio-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.studio-photo img { object-fit: cover; }
+.studio-stage::before {
+  content: ""; position: absolute; top: 77%; left: 24%; width: 52%; height: 7%;
+  background: #663c32; opacity: .34; border-radius: 50%; filter: blur(14px);
+}
+.studio-canvas,.studio-poster { position: absolute; inset: 8% 0; width: 100%; height: 84%; }
+.studio-poster { object-fit: contain; }
+.studio-canvas { cursor: grab; touch-action: pan-y; }
+.studio-canvas:active { cursor: grabbing; }
+.studio-tabs,.studio-controls {
+  display: inline-flex; align-items: center; position: absolute; z-index: 1; color: #38232b;
+  border: 1px solid #64444744; border-radius: 24px; background: #fff6e9eb; overflow: hidden;
+}
+.studio-tabs { top: 1rem; right: 1rem; padding: 3px; }
+.studio-tabs button { font-size: .75rem; padding: .55rem .85rem; border-radius: 20px; }
+.studio-tabs button[aria-pressed=true] { background: #412733; color: white; }
+.studio-controls { bottom: 1rem; left: 50%; transform: translateX(-50%); }
+.studio-controls span { font-size: .72rem; }
+.studio-controls button { width: 44px; height: 44px; display: grid; place-items: center; }
+.studio-controls button:hover { background: #e7cdbb; }
+.studio-display button:focus-visible { outline-offset: -4px; outline-color: #a35331; }
+@media(max-width: 740px) {
+  .studio-shell { grid-template-columns: minmax(0,1fr); }
+  .studio-copy { padding: 2.4rem 1.4rem 2rem; }
+  .studio-copy h1 { margin: 1rem 0 .8rem; }
+  .studio-shop { margin-top: 1.25rem; }
+  .studio-display { min-height: 0; aspect-ratio: 1.22; }
+  .studio-tabs { top: .55rem; right: .55rem; }
+  .studio-controls { bottom: .5rem; }
+}
