@@ -146,3 +146,79 @@
   .studio-tabs { top: .55rem; right: .55rem; }
   .studio-controls { bottom: .5rem; }
 }
+
+
+/* Brand Bucket storefront design system: quiet luxury editorial */
+:root {
+  --paper: #FEFAF5;
+  --ink: #2B2323;
+  --rose: #AC8887;
+  --coral: #E07A5F;
+  --line: rgba(80, 55, 52, .14);
+  --accent: #AC8887;
+  --surface: #FFFEFC;
+  --muted: #766B68;
+}
+.studio-hero {
+  background: #FEFAF5;
+  color: #2B2323;
+  border-bottom: 1px solid rgba(172,136,135,.2);
+}
+.studio-shell {
+  max-width: 1600px;
+  grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr);
+}
+.studio-copy {
+  background: radial-gradient(ellipse at 0% 100%, rgba(172,136,135,.16), transparent 65%);
+  padding: clamp(2.5rem, 6vw, 7.5rem);
+}
+.studio-kicker { color: #8F6E6D; letter-spacing: .22em; }
+.studio-kicker::before { background: #E07A5F; }
+.studio-copy h1 {
+  color: #2B2323;
+  font-size: clamp(3.25rem, 6.1vw, 6.6rem);
+  line-height: .98;
+  letter-spacing: -.045em;
+}
+.studio-copy h1 em { color: #AC8887; }
+.studio-intro { color: #766B68; font-size: .98rem; line-height: 1.85; }
+.studio-shop {
+  background: #2B2323;
+  color: #FEFAF5;
+  border-radius: 2px;
+  padding: .95rem 1.45rem;
+  min-height: 50px;
+  letter-spacing: .04em;
+  transition: background-color .2s ease, transform .2s ease;
+}
+.studio-shop:hover { background: #AC8887; transform: translateY(-2px); }
+.studio-display {
+  background: #EDE2DA;
+  min-height: clamp(460px, 46vw, 720px);
+}
+.studio-tabs,.studio-controls {
+  border-color: rgba(43,35,35,.14);
+  background: rgba(254,250,245,.94);
+  color: #2B2323;
+  box-shadow: 0 8px 24px rgba(43,35,35,.08);
+}
+.studio-tabs button[aria-pressed=true] { background: #2B2323; color: #FEFAF5; }
+.studio-controls button:hover { background: #F0E4DE; }
+.section-heading { letter-spacing: -.045em; }
+.luxe-button { border-radius: 2px; }
+.surface-line { background: rgba(255,254,252,.9); }
+.storefront-product-card {
+  background: transparent;
+}
+.storefront-product-card .product-media {
+  border: 0;
+  border-radius: 2px;
+  background: #F1EAE4;
+}
+@media (max-width: 740px) {
+  .studio-shell { grid-template-columns: minmax(0,1fr); }
+  .studio-copy { padding: 2.8rem 1.35rem 2.4rem; }
+  .studio-copy h1 { font-size: clamp(3.2rem, 13vw, 5.1rem); }
+  .studio-intro { font-size: .9rem; }
+  .studio-display { aspect-ratio: 1.08; min-height: 0; }
+}
