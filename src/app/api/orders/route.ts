@@ -8,7 +8,7 @@ import { getCurrentMarket } from "@/lib/market";
 
 export async function POST(req: Request) {
   const key = `create-order:${clientKey(req)}`;
-  const limit = rateLimit(key, 8, 60_000); // 8 orders per minute per IP
+  const limit = await rateLimit(key, 8, 60_000); // 8 orders per minute per IP
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a moment and try again." },
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const customerSession = getCustomerSessionFromRequest(req);
+  const customerSession = await getCustomerSessionFromRequest(req);
   if (!customerSession) {
     return NextResponse.json({ error: "Please sign in before completing checkout." }, { status: 401 });
   }
@@ -41,7 +41,9 @@ export async function POST(req: Request) {
     if (market !== "PK") {
       return NextResponse.json({ error: "International checkout is not available yet. Please switch to Pakistan to place an order." }, { status: 403 });
     }
-    const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data, market);
+    const key = req.headers.get("Idempotency-Key");
+    if (!key || !/^[a-zA-Z0-9-]{16,80}$/.test(key)) return NextResponse.json({error:"Invalid checkout reference."},{status:400});
+    const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data, market, {accountId:customerSession.id,key});
     return NextResponse.json({
       orderNumber: order.orderNumber,
       total: order.total,

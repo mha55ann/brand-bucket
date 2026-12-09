@@ -95,7 +95,7 @@ AUTH_SECRET="replace-with-a-long-random-secret"
 NEXTAUTH_URL="http://localhost:3000"
 WHATSAPP_DEFAULT_NUMBER="your_whatsapp_number_with_country_code"
 SEED_ADMIN_EMAIL="admin@brandbucket.com"
-SEED_ADMIN_PASSWORD="ChangeThisPassword123!"
+SEED_ADMIN_PASSWORD="<generate a unique private password, at least 12 characters>"
 ```
 
 Create the local database tables:
@@ -121,7 +121,7 @@ Open:
 - Storefront: http://localhost:3000
 - Admin login: http://localhost:3000/admin/login
 
-The default seeded login is taken from `SEED_ADMIN_EMAIL` and
+The seed command requires `SEED_ADMIN_EMAIL` and
 `SEED_ADMIN_PASSWORD`. Change it before using the project publicly.
 
 ## Useful Commands
@@ -314,3 +314,30 @@ Before a real launch, also manually test:
 
 For production, use a strong unique `AUTH_SECRET`, strong admin credentials,
 hosted database credentials, and persistent object storage for images.
+
+## Checkout and order rollout
+
+For an existing database at the previous schema, take a backup and apply
+`drizzle/0002_checkout_and_orders.sql` once before starting the new release.
+For a new database, use `npm run db:push` and seed with explicit credentials.
+Choose one schema setup path. Review saved delivery fees, the free delivery threshold,
+and COD advance percentage before reopening checkout. New stores default to PKR 175
+shipping, a PKR 120 COD surcharge, and zero COD advance.
+
+Customers register with an email and password. Previous checkout cookies expire
+on upgrade. Customer addresses are retained as order-time snapshots. New payment
+receipts are normalized to WebP and held in the private database rather than sent
+on WhatsApp. Restrict database backup access accordingly. Legacy Cloudinary receipts
+retain their original access settings and require a separate storage review.
+
+Checkout holds stock for 24 hours pending confirmation or recorded payment.
+Run `npm run orders:expire` periodically under the normal database environment to
+release expired reservations during quiet periods. Checkout and dashboard traffic
+also trigger cleanup. Existing orders have no retroactive expiry. When migrating
+existing orders, review outstanding stock reconciliations before cancelling them.
+Cancellations and returned-to-stock orders restore quantity exactly once;
+mark an order returned only after accepting its items back into inventory.
+
+Set the trusted reverse proxy to overwrite client IP headers. Customer sign-in
+and upload limits use the shared database. Production admin sessions require
+a strong AUTH_SECRET. Resetting admin credentials revokes existing admin sessions.

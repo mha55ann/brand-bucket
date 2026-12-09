@@ -12,6 +12,7 @@
     "seed": "tsx scripts/seed.ts",
     "db:push": "drizzle-kit push",
     "test": "vitest run",
+    "orders:expire": "tsx scripts/expire-orders.ts",
     "reset-admin": "tsx scripts/reset-admin.ts"
   },
   "dependencies": {

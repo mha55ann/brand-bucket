@@ -14,7 +14,7 @@
  * `drizzle-orm/node-postgres` + `pgTable`, keep every column name and shape
  * identical, and point DATABASE_URL at Postgres.
  */
-import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sqliteTable, blob, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 import { createId } from "@/lib/id";
 
@@ -29,6 +29,11 @@ const timestamps = {
 
 // ---------- Admin / Auth ----------
 
+export const requestLimits = sqliteTable("request_limits", {
+  key: text("key").primaryKey(), count: integer("count").notNull(),
+  expires: integer("expires").notNull(),
+}, t => ({ expiryIdx: index("request_limits_expiry_idx").on(t.expires) }));
+
 export const adminUsers = sqliteTable("admin_users", {
   id: id(),
   name: text("name").notNull(),
@@ -37,6 +42,7 @@ export const adminUsers = sqliteTable("admin_users", {
   role: text("role", { enum: ["SUPER_ADMIN", "MANAGER"] }).notNull().default("MANAGER"),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   lastLoginAt: integer("last_login_at", { mode: "timestamp" }),
+  sessionVersion: integer("session_version").notNull().default(0),
   failedLoginCount: integer("failed_login_count").notNull().default(0),
   lockedUntil: integer("locked_until", { mode: "timestamp" }),
   ...timestamps,
@@ -131,6 +137,7 @@ export const productVariants = sqliteTable("product_variants", {
   size: text("size"),
   color: text("color"),
   sku: text("sku").notNull(),
+  archived: integer("archived", {mode:"boolean"}).notNull().default(false),
   stock: integer("stock").notNull().default(0),
   lowStockThreshold: integer("low_stock_threshold").notNull().default(5),
 }, (t) => ({
@@ -151,9 +158,24 @@ export const heroBanners = sqliteTable("hero_banners", {
 
 // ---------- Customers & Orders ----------
 
+export const accounts = sqliteTable("customer_accounts", {
+  id: id(), email: text("email").notNull().unique(), name: text("name").notNull(),
+  mobile: text("mobile").notNull(), passwordHash: text("password_hash").notNull(),
+});
+export const customerSessions = sqliteTable("customer_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+export const paymentProofs = sqliteTable("payment_proofs", {
+  id: id(), accountId: text("account_id").notNull().references(() => accounts.id),
+  image: blob("image", { mode: "buffer" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }),
+});
 export const customers = sqliteTable("customers", {
   id: id(),
   name: text("name").notNull(),
+  accountId: text("account_id").references(() => accounts.id),
   phone: text("phone").notNull(),
   whatsapp: text("whatsapp").notNull(),
   email: text("email"),
@@ -171,6 +193,9 @@ export const customers = sqliteTable("customers", {
 
 export const orders = sqliteTable("orders", {
   id: id(),
+  checkoutKey: text("checkout_key").unique(),
+  requestHash: text("request_hash"),
+  reservedUntil: integer("reserved_until", { mode: "timestamp" }),
   orderNumber: text("order_number").notNull(),
   customerId: text("customer_id").notNull().references(() => customers.id),
 
@@ -208,6 +233,14 @@ export const orders = sqliteTable("orders", {
   createdIdx: index("orders_created_idx").on(t.createdAt),
 }));
 
+export const payments = sqliteTable("payments", {
+  orderId: text("order_id").primaryKey().references(() => orders.id),
+  method: text("method").notNull(),
+  proofId: text("proof_id").unique().references(() => paymentProofs.id),
+  received: integer("received").notNull().default(0),
+  verifiedBy: text("verified_by").references(() => adminUsers.id),
+  verifiedAt: integer("verified_at", { mode: "timestamp" }),
+});
 export const orderItems = sqliteTable("order_items", {
   id: id(),
   orderId: text("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
@@ -275,7 +308,7 @@ export const settings = sqliteTable("settings", {
   deliveryFee: integer("delivery_fee").notNull().default(0),
   freeDeliveryAbove: integer("free_delivery_above"),
   codEnabled: integer("cod_enabled", { mode: "boolean" }).notNull().default(true),
-  codAdvancePercent: integer("cod_advance_percent").notNull().default(50),
+  codAdvancePercent: integer("cod_advance_percent").notNull().default(0),
   currency: text("currency").notNull().default("PKR"),
   instagramUrl: text("instagram_url"),
   facebookUrl: text("facebook_url"),

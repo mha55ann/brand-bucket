@@ -1,23 +1,16 @@
 import { db } from "@/db/client";
-import { orders } from "@/db/schema";
-import { sql } from "drizzle-orm";
+import { customers, orders } from "@/db/schema";
+import { eq, sql } from "drizzle-orm";
 
 export default async function AdminCustomersPage() {
-  const customerRows = await db.query.customers.findMany({
-    orderBy: (c, { desc }) => [desc(c.createdAt)],
-  });
-
-  const orderAgg = await db
-    .select({
-      customerId: orders.customerId,
-      orderCount: sql<number>`count(*)`,
-      totalSpent: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      lastOrderAt: sql<string>`max(${orders.createdAt})`,
-    })
-    .from(orders)
-    .groupBy(orders.customerId);
-
-  const aggByCustomer = new Map(orderAgg.map((a) => [a.customerId, a]));
+  const customerRows = await db.select({
+    id:sql<string>`coalesce(${customers.accountId}, ${customers.id})`,
+    name:customers.name, phone:customers.phone, city:customers.city,
+    orderCount:sql<number>`count(*)`,
+    totalSpent:sql<number>`sum(case when ${orders.paymentStatus}='FULLY_PAID' then ${orders.total} when ${orders.paymentStatus}='ADVANCE_RECEIVED' then coalesce(${orders.advanceAmount},0) else 0 end)`,
+    lastOrderAt:sql<number>`max(${orders.createdAt})`,
+  }).from(customers).innerJoin(orders,eq(orders.customerId,customers.id))
+    .groupBy(sql`coalesce(${customers.accountId},${customers.id})`).orderBy(sql`max(${orders.createdAt}) desc`);
 
   return (
     <div>
@@ -36,16 +29,16 @@ export default async function AdminCustomersPage() {
           </thead>
           <tbody>
             {customerRows.map((c) => {
-              const agg = aggByCustomer.get(c.id);
+              const agg = c;
               return (
                 <tr key={c.id} className="border-b border-charcoal/5">
                   <td className="px-4 py-3">{c.name}</td>
                   <td className="px-4 py-3">{c.phone}</td>
                   <td className="px-4 py-3">{c.city}</td>
                   <td className="px-4 py-3">{agg?.orderCount ?? 0}</td>
-                  <td className="px-4 py-3">₹{((agg?.totalSpent ?? 0) / 100).toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3">PKR {((agg.totalSpent ?? 0) / 100).toLocaleString("en-PK")}</td>
                   <td className="px-4 py-3 text-charcoal/60">
-                    {agg?.lastOrderAt ? new Date(agg.lastOrderAt).toLocaleDateString("en-IN") : "—"}
+                    {agg?.lastOrderAt ? new Date(agg.lastOrderAt * 1000).toLocaleDateString("en-IN") : "—"}
                   </td>
                 </tr>
               );

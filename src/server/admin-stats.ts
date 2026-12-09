@@ -2,7 +2,10 @@ import { db } from "@/db/client";
 import { orders, products, productVariants, reviews, customers } from "@/db/schema";
 import { sql, eq, gte, and, inArray } from "drizzle-orm";
 
+import {expireReservations} from "./order-workflow";
+
 export async function getDashboardStats() {
+  await expireReservations();
   const [
     totalOrders, pending, confirmed, delivered, cancelled,
     revenueRow, pendingAdvanceRow, totalProducts, lowStockRow,
@@ -14,9 +17,9 @@ export async function getDashboardStats() {
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "DELIVERED")).then((r) => r[0]?.c ?? 0),
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "CANCELLED")).then((r) => r[0]?.c ?? 0),
     db
-      .select({ total: sql<number>`coalesce(sum(${orders.total}), 0)` })
+      .select({ total: sql<number>`coalesce(sum(CASE WHEN ${orders.paymentStatus} = 'FULLY_PAID' THEN ${orders.total} WHEN ${orders.paymentStatus} = 'ADVANCE_RECEIVED' THEN coalesce(${orders.advanceAmount},0) ELSE 0 END),0)` })
       .from(orders)
-      .where(inArray(orders.status, ["CONFIRMED", "PROCESSING", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"]))
+
       .then((r) => r[0]?.total ?? 0),
     db
       .select({ total: sql<number>`coalesce(sum(${orders.advanceAmount}), 0)` })
@@ -30,7 +33,7 @@ export async function getDashboardStats() {
       .where(sql`${productVariants.stock} <= ${productVariants.lowStockThreshold} AND ${productVariants.stock} > 0`)
       .then((r) => r[0]?.c ?? 0),
     db.select({ c: sql<number>`count(*)` }).from(reviews).where(eq(reviews.isApproved, false)).then((r) => r[0]?.c ?? 0),
-    db.select({ c: sql<number>`count(*)` }).from(customers).then((r) => r[0]?.c ?? 0),
+    db.select({ c: sql<number>`count(distinct coalesce(${customers.accountId}, ${customers.id}))` }).from(customers).then((r) => r[0]?.c ?? 0),
   ]);
 
   const recentOrders = await db.query.orders.findMany({

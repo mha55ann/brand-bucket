@@ -21,7 +21,7 @@ export default async function AdminDashboardPage() {
     { label: "Confirmed Orders", value: stats.confirmed },
     { label: "Delivered Orders", value: stats.delivered },
     { label: "Cancelled Orders", value: stats.cancelled },
-    { label: "Revenue (confirmed+)", value: formatPaise(stats.revenue) },
+    { label: "Payments received (net of refunds)", value: formatPaise(stats.revenue) },
     { label: "Pending Advances", value: formatPaise(stats.pendingAdvance) },
     { label: "Products", value: stats.totalProducts },
     { label: "Low Stock Items", value: stats.lowStock },

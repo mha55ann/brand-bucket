@@ -1,59 +1,98 @@
+import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { db } from "@/db/client";
+import { accounts } from "@/db/schema";
 import {
   CUSTOMER_SESSION_COOKIE,
+  SESSION_SECONDS,
+  startSession,
+  endSession,
   getCustomerSessionFromRequest,
-  signCustomerSession,
 } from "@/lib/customer-session";
 import { phoneSchema } from "@/lib/validation/checkout";
+import { rateLimit, clientKey } from "@/lib/rate-limit";
 
-const customerSessionSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  mobile: phoneSchema,
-  email: z.string().trim().email(),
-  password: z.string().min(6).max(120),
+const credentials = z.object({
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+  password: z
+    .string()
+    .min(1)
+    .max(72)
+    .refine((value) => Buffer.byteLength(value) <= 72),
 });
-
+const input = z.discriminatedUnion("action", [
+  credentials.extend({ action: z.literal("login") }),
+  credentials.extend({
+    action: z.literal("register"),
+    fullName: z.string().trim().min(2).max(120),
+    mobile: phoneSchema,
+  }),
+]);
 export async function GET(req: Request) {
-  const session = getCustomerSessionFromRequest(req);
-  if (!session) {
-    return NextResponse.json({ authenticated: false });
-  }
-
-  return NextResponse.json({ authenticated: true, customer: session });
+  const customer = await getCustomerSessionFromRequest(req);
+  return NextResponse.json(
+    { authenticated: !!customer, customer },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
-
 export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  const parsed = input.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Check your account details." }, { status: 400 });
+  const data = parsed.data;
+  if (
+    !(await rateLimit("customer-ip:" + clientKey(req), 25, 600000)).ok ||
+    !(await rateLimit("customer-email:" + data.email, 10, 600000)).ok
+  )
+    return NextResponse.json({ error: "Please try again later." }, { status: 429 });
+  const fields = { id: accounts.id, name: accounts.name, email: accounts.email, mobile: accounts.mobile };
+  let customer;
+  if (data.action === "register") {
+    if (data.password.length < 12)
+      return NextResponse.json({ error: "Use at least 12 characters." }, { status: 400 });
+    [customer] = await db
+      .insert(accounts)
+      .values({
+        name: data.fullName,
+        mobile: data.mobile,
+        email: data.email,
+        passwordHash: await bcrypt.hash(data.password, 12),
+      })
+      .onConflictDoNothing()
+      .returning(fields);
+    if (!customer)
+      return NextResponse.json({ error: "Unable to create account. Try signing in." }, { status: 409 });
+  } else {
+    const [record] = await db
+      .select({ ...fields, passwordHash: accounts.passwordHash })
+      .from(accounts)
+      .where(eq(accounts.email, data.email));
+    const valid = await bcrypt.compare(
+      data.password,
+      record?.passwordHash ?? "$2a$12$CwTycUXWue0Thq9StjUM0uJ8Dh.5oBBtVIjRTRmVjT1WjQ8fVpWlS",
+    );
+    if (!record || !valid) return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    customer = { id: record.id, name: record.name, email: record.email, mobile: record.mobile };
   }
-
-  const parsed = customerSessionSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Please provide a valid name, mobile, email and password" }, { status: 400 });
-  }
-
-  const sessionId = `customer_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-  const safeCustomer = {
-    id: sessionId,
-    name: parsed.data.fullName,
-    email: parsed.data.email.toLowerCase(),
-    mobile: parsed.data.mobile,
-  };
-
-  const cookieValue = signCustomerSession(safeCustomer);
-  const response = NextResponse.json({ authenticated: true, customer: safeCustomer });
-
-  response.cookies.set(CUSTOMER_SESSION_COOKIE, cookieValue, {
+  const response = NextResponse.json({ authenticated: true, customer });
+  response.cookies.set(CUSTOMER_SESSION_COOKIE, await startSession(customer.id), {
     httpOnly: true,
-    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_SECONDS,
   });
-
+  return response;
+}
+export async function DELETE(req: Request) {
+  await endSession(req);
+  const response = NextResponse.json({ ok: true });
+  response.cookies.delete(CUSTOMER_SESSION_COOKIE);
   return response;
 }

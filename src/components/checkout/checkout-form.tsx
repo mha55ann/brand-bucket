@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
+import { quoteOrder } from "@/lib/order-pricing";
 import { formatPaise } from "@/lib/money";
 import { isClearlyFakePhone, normalizePakistaniPhone, phoneRegex } from "@/lib/validation/checkout";
 import { toast } from "@/components/ui/toaster";
@@ -41,10 +42,13 @@ interface OrderResult {
   whatsappUrl: string;
 }
 
-export function CheckoutForm({ codEnabled, currency }: Props) {
+export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAbove, codAdvancePercent }: Props) {
   const { lines, clear } = useCartStore();
   const [form, setForm] = useState<FormState>(initialForm);
   const [authState, setAuthState] = useState<"loading" | "needs-login" | "ready">("loading");
+  const [action,setAction] = useState<"login"|"register">("login");
+  const [accountId,setAccountId] = useState("");
+  const receipt = useRef<{file: File; id: string} | null>(null);
   const [authForm, setAuthForm] = useState({ fullName: "", mobile: "", email: "", password: "" });
   const [orderType, setOrderType] = useState<"STANDARD" | "COD">("STANDARD");
   const [paymentMethod, setPaymentMethod] = useState<"EASYPAISA" | "JAZZCASH" | "SADAPAY">("EASYPAISA");
@@ -61,6 +65,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
         const data = await res.json();
         setAuthState(data.authenticated ? "ready" : "needs-login");
         if (data.customer) {
+          setAccountId(data.customer.id);
           setForm((current) => ({
             ...current,
             fullName: data.customer.name ?? current.fullName,
@@ -78,7 +83,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
 
   async function signInCustomer() {
     const mobile = normalizePakistaniPhone(authForm.mobile || form.mobile);
-    if (!phoneRegex.test(mobile) || isClearlyFakePhone(mobile)) {
+    if (action === "register" && (!phoneRegex.test(mobile) || isClearlyFakePhone(mobile))) {
       toast("Enter a valid Pakistani mobile number, e.g. 03XX XXXXXXX.", "error");
       return;
     }
@@ -90,7 +95,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
           fullName: authForm.fullName || form.fullName,
           mobile,
           email: authForm.email || form.email,
-          password: authForm.password,
+          password: authForm.password, action,
         }),
       });
 
@@ -101,6 +106,8 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
       }
 
       setAuthState("ready");
+      setAccountId(data.customer.id);
+      setAuthForm(f => ({...f,password:""}));
       setForm((current) => ({
         ...current,
         fullName: data.customer.name ?? current.fullName,
@@ -114,8 +121,8 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
   }
 
   const subtotal = cartSubtotal(lines);
-  const effectiveDeliveryFee = 17500;
-  const total = subtotal + effectiveDeliveryFee + (orderType === "COD" ? 12000 : 0);
+  const quote = quoteOrder(subtotal, orderType, {deliveryFee, freeDeliveryAbove, codAdvancePercent});
+  const total = quote.total;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value, ...(key === "mobile" && f.sameAsMobile ? { whatsapp: value as string } : {}) }));
@@ -136,24 +143,32 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
     setFieldErrors({});
 
     try {
-      let paymentProofUrl: string | undefined;
+      let paymentProofId: string | undefined;
       if (orderType === "STANDARD" && paymentProof) {
-        setUploadingProof(true);
-        const uploadData = new FormData();
-        uploadData.append("file", paymentProof);
-        const uploadRes = await fetch("/api/payment-proof", { method: "POST", body: uploadData });
-        const uploadJson = await uploadRes.json();
-        if (!uploadRes.ok) throw new Error(uploadJson.error || "Could not upload payment screenshot.");
-        paymentProofUrl = uploadJson.url;
-        setUploadingProof(false);
+        const bytes = await crypto.subtle.digest("SHA-256", await paymentProof.arrayBuffer());
+        const fileHash = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,"0")).join("");
+        const receiptKey = "bb-receipt:" + accountId + ":" + fileHash;
+        const cached = sessionStorage.getItem(receiptKey);
+        if (cached) {
+          paymentProofId = cached;
+        } else {
+          setUploadingProof(true);
+          const data = new FormData();
+          data.append("file",paymentProof);
+          const res = await fetch("/api/payment-proof",{method:"POST",body:data});
+          const result = await res.json();
+          if (!res.ok) throw new Error(result.error || "Could not upload receipt.");
+          paymentProofId = result.id;
+          sessionStorage.setItem(receiptKey,result.id);
+          setUploadingProof(false);
+        }
+        receipt.current = {file:paymentProof,id:receiptKey};
       }
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const payload = {
           orderType,
           paymentMethod: orderType === "STANDARD" ? paymentMethod : undefined,
-          paymentProofUrl,
+          expectedTotal:total,
+          paymentProofId:orderType === "STANDARD" ? paymentProofId : undefined,
           customer: {
             fullName: form.fullName,
             mobile: form.mobile,
@@ -165,17 +180,27 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
             deliveryInstructions: form.deliveryInstructions || undefined,
           },
           items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
-        }),
+      };
+      const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(accountId + JSON.stringify(payload)));
+      const fingerprint = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+      const saved = sessionStorage.getItem("bb-checkout-attempt")?.split(":");
+      const key = saved?.[0] === fingerprint ? saved[1]! : crypto.randomUUID();
+      sessionStorage.setItem("bb-checkout-attempt",fingerprint+":"+key);
+      const res = await fetch("/api/orders", {
+        method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},body:JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
+        if (data.error?.startsWith("Receipt unavailable") && receipt.current) sessionStorage.removeItem(receipt.current.id);
         if (data.issues?.fieldErrors) setFieldErrors(data.issues.fieldErrors);
         toast(data.error || "Something went wrong. Please try again.", "error");
         return;
       }
 
+      if (receipt.current) sessionStorage.removeItem(receipt.current.id);
+      sessionStorage.removeItem("bb-checkout-attempt");
       setResult(data);
       clear();
       toast("Your order has been created", "success");
@@ -203,25 +228,26 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
     return (
       <div className="mx-auto max-w-lg rounded-[24px] border border-charcoal/10 bg-[#111111] p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
         <h2 className="mb-4 font-display text-2xl uppercase tracking-[-0.04em]">Sign in to continue</h2>
-        <p className="mb-6 text-sm text-white/70">Create a secure customer account before checkout so your order is tied to a real buyer.</p>
+        <p className="mb-6 text-sm text-white/70">Use your Brand Bucket account to manage this checkout.</p>
         <div className="grid gap-4">
-          <Field label="Full name" dark>
+          <button type="button" onClick={()=>setAction(action==="login"?"register":"login")}>{action==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>
+          {action==="register" && <Field label="Full name" dark>
             <input value={authForm.fullName || form.fullName} onChange={(e) => setAuthForm((f) => ({ ...f, fullName: e.target.value }))} className={authInputClass} />
-          </Field>
+          </Field>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Mobile number" dark>
+            {action==="register" && <Field label="Mobile number" dark>
               <input inputMode="tel" value={authForm.mobile || form.mobile} onChange={(e) => setAuthForm((f) => ({ ...f, mobile: e.target.value }))} className={authInputClass} placeholder="03XX XXXXXXX" />
               <span className="text-xs text-white/60">Use a reachable Pakistani mobile number starting with 03. Repeated or placeholder numbers are rejected.</span>
-            </Field>
+            </Field>}
             <Field label="Email address" dark>
               <input type="email" value={authForm.email || form.email} onChange={(e) => setAuthForm((f) => ({ ...f, email: e.target.value }))} className={authInputClass} />
             </Field>
           </div>
-          <Field label="Create password" dark>
-            <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={authInputClass} placeholder="Minimum 6 characters" />
+          <Field label={action==="register"?"Create password":"Password"} dark>
+            <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={authInputClass} autoComplete={action==="register"?"new-password":"current-password"} placeholder={action==="register"?"At least 12 characters":"Password"} />
           </Field>
           <button type="button" onClick={signInCustomer} className="rounded-full bg-[#F7C767] px-5 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#ffd77d]">
-            Continue to checkout
+            {action==="register"?"Create account":"Sign in"}
           </button>
         </div>
       </div>
@@ -245,6 +271,10 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
       <div className="flex flex-col gap-8">
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Customer Information</legend>
+          <button type="button" className="self-end text-sm underline" onClick={async()=>{
+            const response=await fetch("/api/customer/session",{method:"DELETE"});
+            if(response.ok){setForm(initialForm);setAccountId("");receipt.current=null;setAuthState("needs-login");}
+          }}>Switch account</button>
           <Field label="Full Name" error={fieldErrors.fullName}>
             <input required value={form.fullName} onChange={(e) => update("fullName", e.target.value)} className={inputClass} />
           </Field>
@@ -328,7 +358,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
             </div>
           ) : (
             <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
-              <p className="font-medium">No advance payment is required. Pay the full order amount when it is delivered.</p>
+              <p className="font-medium">Advance due: {formatPaise(quote.advanceAmount,currency)}. Pay {formatPaise(quote.remainingAmount,currency)} on delivery.</p>
               <p className="mt-2 text-charcoal/70">Cash on Delivery includes an extra Rs. 120 fee. Choose Online payment to save Rs. 120.</p>
             </div>
           )}
@@ -358,9 +388,9 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
             <span>Subtotal</span><span>{formatPaise(subtotal, currency)}</span>
           </div>
           <div className="flex justify-between text-white/70">
-            <span>Delivery</span><span>{formatPaise(17500, currency)}</span>
+            <span>Delivery</span><span>{formatPaise(quote.shipping, currency)}</span>
           </div>
-          {orderType === "COD" && <div className="flex justify-between text-white/70"><span>COD fee</span><span>{formatPaise(12000, currency)}</span></div>}
+          {orderType === "COD" && <div className="flex justify-between text-white/70"><span>COD fee</span><span>{formatPaise(quote.codFee, currency)}</span></div>}
           <div className="mt-1 flex justify-between border-t border-charcoal/10 pt-2 text-base font-medium">
             <span>Total</span><span>{formatPaise(total, currency)}</span>
           </div>
@@ -376,7 +406,7 @@ export function CheckoutForm({ codEnabled, currency }: Props) {
           {uploadingProof ? "Uploading screenshot…" : submitting ? "Placing Order…" : "Place Order"}
         </button>
         <p className="mt-3 text-center text-xs text-white/60">
-          {orderType === "COD" ? "Pay the full amount on delivery." : "Full advance payment is required. Your screenshot will be sent with the order details."}
+          {orderType === "COD" ? "The store will confirm your COD order on WhatsApp." : "Full advance payment is required. Your receipt is private to store administrators."}
         </p>
       </div>
     </form>

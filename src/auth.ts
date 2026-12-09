@@ -1,3 +1,6 @@
+import { db } from "@/db/client";
+import { adminUsers } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
@@ -33,8 +36,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        token.version = (user as {sessionVersion?:number}).sessionVersion;
         token.role = (user as { role: string }).role;
         token.id = user.id as string;
+      }
+      if (!user) {
+        if (typeof token.id !== "string") return null;
+        const [admin] = await db.select({active:adminUsers.isActive,role:adminUsers.role,version:adminUsers.sessionVersion})
+          .from(adminUsers).where(eq(adminUsers.id,token.id));
+        if (!admin?.active || admin.version !== token.version) return null;
+        token.role = admin.role;
       }
       return token;
     },

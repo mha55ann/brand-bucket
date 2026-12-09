@@ -5,6 +5,7 @@ export const variantInputSchema = z.object({
   size: z.string().trim().max(30).optional().or(z.literal("")),
   color: z.string().trim().max(30).optional().or(z.literal("")),
   sku: z.string().trim().max(60).optional().default(""),
+  originalStock: z.number().int().nonnegative().optional(),
   stock: z.coerce.number().int().min(0).max(1_000_000),
   lowStockThreshold: z.coerce.number().int().min(0).max(1000).default(5),
 });

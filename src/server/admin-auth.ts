@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { db } from "@/db/client";
 import { adminUsers } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCKOUT_MINUTES = 15;
@@ -10,7 +10,7 @@ export const LOCKOUT_MINUTES = 15;
 const DUMMY_HASH = "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Dh.5oBBtVIjRTRmVjT1WjQ8fVpWlS";
 
 export type VerifyAdminResult =
-  | { ok: true; user: { id: string; name: string; email: string; role: string } }
+  | { ok: true; user: { id: string; name: string; email: string; role: string; sessionVersion: number } }
   | { ok: false; reason: "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" };
 
 /**
@@ -37,10 +37,15 @@ export async function verifyAdminCredentials(email: string, password: string): P
   const valid = await bcrypt.compare(password, user.passwordHash);
 
   if (!valid) {
-    const nextCount = user.failedLoginCount + 1;
-    const lockedUntil =
-      nextCount >= MAX_FAILED_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MINUTES * 60_000) : null;
-    await db.update(adminUsers).set({ failedLoginCount: nextCount, lockedUntil }).where(eq(adminUsers.id, user.id));
+    const now = Math.floor(Date.now() / 1000);
+    const count = sql`CASE WHEN ${adminUsers.lockedUntil} <= ${now} THEN 1 ELSE ${adminUsers.failedLoginCount}+1 END`;
+    await db
+      .update(adminUsers)
+      .set({
+        failedLoginCount: count,
+        lockedUntil: sql`CASE WHEN ${count} >= ${MAX_FAILED_ATTEMPTS} THEN ${now + LOCKOUT_MINUTES * 60} ELSE NULL END`,
+      })
+      .where(eq(adminUsers.id, user.id));
     return { ok: false, reason: "INVALID_CREDENTIALS" };
   }
 
@@ -49,5 +54,14 @@ export async function verifyAdminCredentials(email: string, password: string): P
     .set({ failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() })
     .where(eq(adminUsers.id, user.id));
 
-  return { ok: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } };
+  return {
+    ok: true,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      sessionVersion: user.sessionVersion,
+    },
+  };
 }

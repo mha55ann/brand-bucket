@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const variants = await db.select().from(productVariants).where(inArray(productVariants.productId, rows.map((r) => r.id)));
 
   const result = rows.map((p) => {
-    const stock = variants.filter((v) => v.productId === p.id).reduce((s, v) => s + v.stock, 0);
+    const stock = variants.filter((v) => v.productId === p.id && !v.archived).reduce((s, v) => s + v.stock, 0);
     return {
       id: p.id, slug: p.slug, name: p.name, price: p.price, salePrice: p.salePrice,
       thumbnail: images.find((i) => i.productId === p.id)?.url ?? "/placeholder-product.svg",

@@ -1,6 +1,6 @@
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { adminUsers } from "../src/db/schema";
 
@@ -46,6 +46,7 @@ async function main() {
     .set({
       email: newEmail,
       passwordHash,
+      sessionVersion: sql`${adminUsers.sessionVersion} + 1`,
       isActive: true,
       failedLoginCount: 0,
       lockedUntil: null,

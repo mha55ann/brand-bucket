@@ -4,11 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toaster";
 
-const statuses = [
-  "PENDING","WHATSAPP_CONTACTED","AWAITING_ADVANCE","ADVANCE_RECEIVED","CONFIRMED",
-  "PROCESSING","SHIPPED","OUT_FOR_DELIVERY","DELIVERED","CANCELLED","RETURNED",
-];
-const paymentStatuses = ["UNPAID","ADVANCE_PENDING","ADVANCE_RECEIVED","FULLY_PAID","REFUNDED"];
+import { nextOrderStatuses, nextPaymentStatuses } from "@/lib/order-workflow";
 
 export function OrderStatusForm({
   orderId, currentStatus, currentPaymentStatus, currentNotes, orderType,
@@ -17,6 +13,8 @@ export function OrderStatusForm({
   const [paymentStatus, setPaymentStatus] = useState(currentPaymentStatus);
   const [notes, setNotes] = useState(currentNotes);
   const [saving, setSaving] = useState(false);
+  const statuses = [currentStatus,...(nextOrderStatuses[currentStatus] ?? [])];
+  const paymentStatuses = [currentPaymentStatus,...(nextPaymentStatuses[currentPaymentStatus] ?? [])];
   const router = useRouter();
 
   async function save() {
@@ -31,7 +29,7 @@ export function OrderStatusForm({
       toast("Order updated", "success");
       router.refresh();
     } else {
-      toast("Failed to update order", "error");
+      toast((await res.json()).error || "Failed to update order", "error");
     }
   }
 
@@ -40,7 +38,7 @@ export function OrderStatusForm({
       <h2 className="mb-3 font-medium">Manage Order</h2>
       {orderType === "COD" && (
         <p className="mb-3 rounded-md bg-gold/10 p-2.5 text-xs text-charcoal/70">
-          COD order — confirm advance receipt on WhatsApp, then update payment status here.
+          Record amounts received before progressing the order.
         </p>
       )}
       <label className="mb-3 flex flex-col gap-1.5 text-sm">

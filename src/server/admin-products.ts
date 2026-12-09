@@ -64,9 +64,10 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
     const submittedVariantIds = new Set(input.variants.map((variant) => variant.id).filter(Boolean));
 
     for (const variant of existingVariants) {
-      if (!submittedVariantIds.has(variant.id)) {
+      if (!variant.archived && !submittedVariantIds.has(variant.id)) {
         const referenced = await tx.select({ id: orderItems.id }).from(orderItems)
           .where(eq(orderItems.variantId, variant.id)).limit(1);
+        if (referenced.length) await tx.update(productVariants).set({archived:true}).where(eq(productVariants.id,variant.id));
         if (referenced.length === 0) {
           await tx.delete(productVariants).where(eq(productVariants.id, variant.id));
         }
@@ -79,6 +80,8 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
         sku: v.sku || `BB-V-${createId().toUpperCase()}`, stock: v.stock, lowStockThreshold: v.lowStockThreshold,
       };
       if (v.id && existingVariants.some((variant) => variant.id === v.id)) {
+        const current = existingVariants.find(row=>row.id===v.id)!;
+        if (v.originalStock !== current.stock) throw new Error("Inventory changed. Reload before saving.");
         await tx.update(productVariants).set(values).where(eq(productVariants.id, v.id));
       } else {
         await tx.insert(productVariants).values(values);

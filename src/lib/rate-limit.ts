@@ -1,29 +1,24 @@
-/**
- * Simple in-memory sliding-window rate limiter. Good enough for a
- * single-instance deployment; if you scale to multiple server instances,
- * swap this for a shared store (e.g. Redis / Upstash) — the call sites
- * won't need to change.
- */
-const buckets = new Map<string, { count: number; resetAt: number }>();
+import { createHash } from "node:crypto";
+import { lt, sql } from "drizzle-orm";
+import { db } from "@/db/client";
+import { requestLimits } from "@/db/schema";
 
-export function rateLimit(key: string, limit: number, windowMs: number): { ok: boolean; retryAfterMs: number } {
+export async function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
-  const bucket = buckets.get(key);
-
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { ok: true, retryAfterMs: 0 };
-  }
-
-  if (bucket.count >= limit) {
-    return { ok: false, retryAfterMs: bucket.resetAt - now };
-  }
-
-  bucket.count += 1;
-  return { ok: true, retryAfterMs: 0 };
+  const expires = now + windowMs;
+  const digest = createHash("sha256").update(key).digest("hex");
+  await db.delete(requestLimits).where(lt(requestLimits.expires, now));
+  const [row] = await db
+    .insert(requestLimits)
+    .values({ key: digest, expires, count: 1 })
+    .onConflictDoUpdate({ target: requestLimits.key, set: { count: sql`${requestLimits.count} + 1` } })
+    .returning({ count: requestLimits.count, expires: requestLimits.expires });
+  return { ok: row!.count <= limit, retryAfterMs: Math.max(0, row!.expires - now) };
 }
-
-export function clientKey(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || "unknown";
+export function clientKey(req: Request) {
+  return (
+    req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "shared"
+  );
 }

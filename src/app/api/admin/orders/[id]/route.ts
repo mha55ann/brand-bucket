@@ -4,7 +4,7 @@ import { db } from "@/db/client";
 import { orders } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { logAudit } from "@/lib/audit";
+import { updateOrder, WorkflowError } from "@/server/order-workflow";
 
 const updateSchema = z.object({
   status: z.enum([
@@ -28,18 +28,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Invalid request", issues: parsed.error.flatten() }, { status: 400 });
   }
 
-  const existing = await db.query.orders.findFirst({ where: eq(orders.id, id) });
-  if (!existing) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-
-  const [updated] = await db.update(orders).set(parsed.data).where(eq(orders.id, id)).returning();
-
-  await logAudit({
-    actorId: (session.user as { id?: string }).id ?? null,
-    action: "ORDER_UPDATED",
-    entity: "Order",
-    entityId: id,
-    metadata: { before: { status: existing.status, paymentStatus: existing.paymentStatus }, after: parsed.data },
-  });
-
-  return NextResponse.json({ order: updated });
+  try {
+    const order = await updateOrder(id,session.user.id!,parsed.data);
+    if (!order) return NextResponse.json({error:"Order not found"},{status:404});
+    return NextResponse.json({ order });
+  } catch (error) {
+    if (error instanceof WorkflowError) return NextResponse.json({error:error.message},{status:409});
+    throw error;
+  }
 }

@@ -7,7 +7,7 @@ import { rateLimit, clientKey } from "@/lib/rate-limit";
 const schema = z.object({ email: z.string().trim().email() });
 
 export async function POST(req: Request) {
-  const limit = rateLimit(`newsletter:${clientKey(req)}`, 5, 60_000);
+  const limit = await rateLimit(`newsletter:${clientKey(req)}`, 5, 60_000);
   if (!limit.ok) return NextResponse.redirect(new URL("/?subscribed=0", req.url), 303);
 
   const contentType = req.headers.get("content-type") || "";

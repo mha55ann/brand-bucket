@@ -3,11 +3,11 @@ export const metadata: Metadata = { title: "FAQ" };
 
 const faqs = [
   { q: "How do I place an order?", a: "Browse our collection, add items to your bag, and proceed to checkout. After you place your order, you'll be redirected to WhatsApp to confirm details and payment directly with us." },
-  { q: "Is Cash on Delivery available?", a: "Yes, COD is available on eligible orders and requires a partial advance payment, confirmed over WhatsApp — see our COD Policy for details." },
-  { q: "Do I need to create an account to order?", a: "No — guest checkout is fully supported. You're welcome to create an account in the future, but it's never required." },
-  { q: "How long does delivery take?", a: "Most orders arrive within 5–7 business days across India, though remote areas may take a little longer. See our Shipping Information page for details." },
+  { q: "Is Cash on Delivery available?", a: "See our COD policy for availability, fees and the current advance requirement." },
+  { q: "Do I need to create an account to order?", a: "Yes. Register or sign in with your email and password during checkout." },
+  { q: "How long does delivery take?", a: "Most orders arrive within 5–7 business days across Pakistan, though remote areas may take a little longer. See our Shipping Information page for details." },
   { q: "Can I return or exchange an item?", a: "Yes, for damaged, defective, or incorrect items — message us on WhatsApp within 3 days of delivery. See our Returns Policy for full details." },
-  { q: "Is my payment information safe?", a: "We never collect payment details through this website. All payment is confirmed directly and manually with us on WhatsApp." },
+  { q: "Is my payment information safe?", a: "For online payment, upload your receipt at checkout. Store administrators review it privately." },
 ];
 
 export default function FaqPage() {

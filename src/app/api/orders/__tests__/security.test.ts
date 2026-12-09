@@ -6,7 +6,7 @@ import { createOrder, OrderError } from "@/server/orders";
 import { eq } from "drizzle-orm";
 
 const validCustomer = {
-  fullName: "Test User", mobile: "9876543210", whatsapp: "9876543210",
+  area:"", district:"", fullName: "Test User", mobile: "03001234567", whatsapp: "03001234567",
   addressLine: "1 Test Lane", city: "Srinagar", state: "J&K", pincode: "190001",
 };
 
@@ -35,7 +35,7 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     const payload = {
       customer: { ...validCustomer, fullName: "<script>alert(1)</script>" },
       items: [{ productId: "x", variantId: "y", quantity: 1 }],
-      orderType: "STANDARD",
+      orderType: "COD",
     };
     const parsed = createOrderSchema.safeParse(payload);
     // Zod does not sanitize — it only validates shape/length. XSS defense
@@ -46,11 +46,11 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     expect(parsed.success).toBe(true);
   });
 
-  it("rejects a SQL/NoSQL-injection-style string in pincode (fails the strict 6-digit pattern)", () => {
+  it("rejects an excessively long postal code", () => {
     const payload = {
-      customer: { ...validCustomer, pincode: "1' OR '1'='1" },
+      customer: { ...validCustomer, pincode: "1".repeat(30) },
       items: [{ productId: "x", variantId: "y", quantity: 1 }],
-      orderType: "STANDARD",
+      orderType: "COD",
     };
     expect(createOrderSchema.safeParse(payload).success).toBe(false);
   });
@@ -59,7 +59,7 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     const payload = {
       customer: validCustomer,
       items: [{ productId: "x", variantId: "y", quantity: -5 }],
-      orderType: "STANDARD",
+      orderType: "COD",
     };
     expect(createOrderSchema.safeParse(payload).success).toBe(false);
   });
@@ -68,7 +68,7 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     const payload = {
       customer: validCustomer,
       items: [{ productId: "x", variantId: "y", quantity: "not-a-number" }],
-      orderType: "STANDARD",
+      orderType: "COD",
     };
     expect(createOrderSchema.safeParse(payload).success).toBe(false);
   });
@@ -77,7 +77,7 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     const payload = {
       customer: validCustomer,
       items: [{ productId: "x", variantId: "y", quantity: 999999 }],
-      orderType: "STANDARD",
+      orderType: "COD",
     };
     expect(createOrderSchema.safeParse(payload).success).toBe(false);
   });
@@ -98,7 +98,7 @@ describe("Injection & malformed input handling (Zod boundary)", () => {
     const payload = {
       customer: validCustomer,
       items: [{ productId: "x", variantId: "y", quantity: 1, price: 1, unitPrice: 1 }],
-      orderType: "STANDARD",
+      orderType: "COD",
       total: 1,
       price: 1,
       discount: 100,
@@ -119,7 +119,7 @@ describe("Server-side authority over price/stock/IDOR (attack simulation)", () =
   it("ignores a client-submitted unitPrice and always charges the server-trusted product price", async () => {
     const { product, variant } = await makeProduct(10);
     const result = await createOrder({
-      orderType: "STANDARD",
+      orderType: "COD",
       customer: validCustomer,
       // @ts-expect-error simulating a malicious payload with an injected price field
       items: [{ productId: product.id, variantId: variant.id, quantity: 1, price: 1, unitPrice: 1 }],
@@ -133,7 +133,7 @@ describe("Server-side authority over price/stock/IDOR (attack simulation)", () =
     const { product: otherProduct } = await makeProduct(10);
     await expect(
       createOrder({
-        orderType: "STANDARD",
+        orderType: "COD",
         customer: validCustomer,
         items: [{ productId: otherProduct.id, variantId: variant.id, quantity: 1 }],
       })
@@ -144,7 +144,7 @@ describe("Server-side authority over price/stock/IDOR (attack simulation)", () =
     const { product } = await makeProduct(10);
     await expect(
       createOrder({
-        orderType: "STANDARD",
+        orderType: "COD",
         customer: validCustomer,
         items: [{ productId: product.id, variantId: "nonexistent-variant-id", quantity: 1 }],
       })
@@ -154,12 +154,12 @@ describe("Server-side authority over price/stock/IDOR (attack simulation)", () =
   it("never oversells: two 'concurrent' orders for the last unit — the second is rejected", async () => {
     const { product, variant } = await makeProduct(1);
     await createOrder({
-      orderType: "STANDARD", customer: validCustomer,
+      orderType: "COD", customer: validCustomer,
       items: [{ productId: product.id, variantId: variant.id, quantity: 1 }],
     });
     await expect(
       createOrder({
-        orderType: "STANDARD", customer: validCustomer,
+        orderType: "COD", customer: validCustomer,
         items: [{ productId: product.id, variantId: variant.id, quantity: 1 }],
       })
     ).rejects.toBeInstanceOf(OrderError);

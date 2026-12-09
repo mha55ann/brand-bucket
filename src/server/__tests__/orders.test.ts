@@ -61,9 +61,9 @@ describe("createOrder", () => {
     const { product, variant } = await makeProduct({ price: 250000, salePrice: 199900, stock: 10 });
 
     const result = await createOrder({
-      orderType: "STANDARD",
+      orderType: "COD",
       customer: {
-        fullName: "Jane Doe",
+        area:"", district:"", fullName: "Jane Doe",
         mobile: "9876543210",
         whatsapp: "9876543210",
         addressLine: "123 Test Street",
@@ -85,9 +85,9 @@ describe("createOrder", () => {
   it("decrements stock by the ordered quantity", async () => {
     const { product, variant } = await makeProduct({ stock: 5 });
     await createOrder({
-      orderType: "STANDARD",
+      orderType: "COD",
       customer: {
-        fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
+        area:"", district:"", fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
         addressLine: "123 Test Street", city: "Srinagar", state: "J&K", pincode: "190001",
       },
       items: [{ productId: product.id, variantId: variant.id, quantity: 3 }],
@@ -100,9 +100,9 @@ describe("createOrder", () => {
     const { product, variant } = await makeProduct({ stock: 1 });
     await expect(
       createOrder({
-        orderType: "STANDARD",
+        orderType: "COD",
         customer: {
-          fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
+          area:"", district:"", fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
           addressLine: "123 Test Street", city: "Srinagar", state: "J&K", pincode: "190001",
         },
         items: [{ productId: product.id, variantId: variant.id, quantity: 999 }],
@@ -114,9 +114,9 @@ describe("createOrder", () => {
     const { product, variant } = await makeProduct({ isPublished: false });
     await expect(
       createOrder({
-        orderType: "STANDARD",
+        orderType: "COD",
         customer: {
-          fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
+          area:"", district:"", fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
           addressLine: "123 Test Street", city: "Srinagar", state: "J&K", pincode: "190001",
         },
         items: [{ productId: product.id, variantId: variant.id, quantity: 1 }],
@@ -125,11 +125,12 @@ describe("createOrder", () => {
   });
 
   it("computes COD advance/remaining from server settings, not client input", async () => {
+    await db.update(settings).set({codAdvancePercent:50}).where(eq(settings.id,"singleton"));
     const { product, variant } = await makeProduct({ price: 100000, stock: 10 });
     const result = await createOrder({
       orderType: "COD",
       customer: {
-        fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
+        area:"", district:"", fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
         addressLine: "123 Test Street", city: "Srinagar", state: "J&K", pincode: "190001",
       },
       items: [{ productId: product.id, variantId: variant.id, quantity: 1 }],
@@ -141,9 +142,9 @@ describe("createOrder", () => {
   it("rejects an empty cart", async () => {
     await expect(
       createOrder({
-        orderType: "STANDARD",
+        orderType: "COD",
         customer: {
-          fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
+          area:"", district:"", fullName: "Jane Doe", mobile: "9876543210", whatsapp: "9876543210",
           addressLine: "123 Test Street", city: "Srinagar", state: "J&K", pincode: "190001",
         },
         items: [],

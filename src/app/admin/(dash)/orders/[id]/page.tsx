@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { payments } from "@/db/schema";
 import { db } from "@/db/client";
 import { eq } from "drizzle-orm";
 import { orders } from "@/db/schema";
@@ -12,9 +13,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     with: { customer: true, items: true },
   });
   if (!order) notFound();
-  const paymentProofUrl = order.whatsappMessage.split("Payment proof: ")[1]?.split(/\s/)[0] ?? null;
-  const paymentMethod = order.whatsappMessage.match(/Payment method: (EASYPAISA|JAZZCASH|SADAPAY)/)?.[1] ?? null;
-
+  const [payment] = await db.select().from(payments).where(eq(payments.orderId,id));
+  const paymentProofUrl = payment?.proofId ? "/api/admin/orders/" + id + "/proof" : null;
+  const paymentMethod = payment?.method;
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -62,7 +63,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               {order.orderType === "COD" && (
                 <>
                   <div className="mt-2 flex w-48 justify-between text-charcoal/70"><span>COD fee (included in delivery)</span><span>Rs. 120</span></div>
-                  <div className="flex w-48 justify-between text-charcoal/70"><span>Pay on delivery</span><span>{formatPaise(order.total)}</span></div>
+                  <div className="flex w-48 justify-between text-charcoal/70"><span>Pay on delivery</span><span>{formatPaise(order.remainingAmount ?? order.total)}</span></div>
                 </>
               )}
             </div>
@@ -94,20 +95,20 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           {order.orderType === "COD" ? (
             <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
               <h2 className="mb-3 font-medium">Payment</h2>
-              <p className="text-sm">Cash on Delivery. No advance payment. COD fee: Rs. 120 plus Rs. 175 delivery.</p>
-              <p className="mt-2 text-sm font-medium">Amount due on delivery: {formatPaise(order.total)}</p>
+              <p className="text-sm">Advance amount: {formatPaise(order.advanceAmount ?? 0)}.</p>
+              <p className="mt-2 text-sm font-medium">Amount due on delivery: {formatPaise(order.remainingAmount ?? order.total)}</p>
             </section>
           ) : (
             <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
               <h2 className="mb-3 font-medium">Advance Payment Proof</h2>
-              <p className="mb-2 text-sm">Method: {paymentMethod ?? "Not recorded"} · Status: Awaiting manual verification</p>
-              {paymentProofUrl ? <a href={paymentProofUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Open payment screenshot</a> : <p className="text-sm text-red-700">No screenshot URL found in order message.</p>}
+              <p className="mb-2 text-sm">Method: {paymentMethod ?? "Not recorded"} · Status: {order.paymentStatus.replaceAll("_"," ")}</p>
+              {paymentProofUrl ? <a href={paymentProofUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Open payment screenshot</a> : <p className="text-sm text-red-700">No private receipt is attached. For older orders, consult the original order message.</p>}
               {paymentProofUrl && <img src={paymentProofUrl} alt="Customer payment screenshot" className="mt-3 max-h-[420px] max-w-full rounded-lg border border-charcoal/10 object-contain" />}
             </section>
           )}
 
           <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
-            <h2 className="mb-3 font-medium">WhatsApp Message Sent</h2>
+            <h2 className="mb-3 font-medium">WhatsApp Order Summary</h2>
             <pre className="whitespace-pre-wrap rounded-md bg-cream/50 p-4 text-xs text-charcoal/70">{order.whatsappMessage}</pre>
           </section>
         </div>

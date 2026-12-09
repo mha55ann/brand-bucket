@@ -15,6 +15,11 @@ import { saveSeedImage } from "./placeholder-image";
 async function main() {
   console.log("Seeding Brand Bucket...");
 
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error("Set SEED_ADMIN_EMAIL and a private SEED_ADMIN_PASSWORD of at least 12 characters.");
+  }
   // ---- Settings (singleton) ----
   await db
     .insert(settings)
@@ -26,10 +31,10 @@ async function main() {
       storePhone: process.env.WHATSAPP_DEFAULT_NUMBER || "",
       storeEmail: "",
       storeAddress: "Pakistan",
-      deliveryFee: rupeesToPaise(99),
-      freeDeliveryAbove: rupeesToPaise(2999),
+      deliveryFee: rupeesToPaise(175),
+      freeDeliveryAbove: null,
       codEnabled: true,
-      codAdvancePercent: 50,
+      codAdvancePercent: 0,
       currency: "PKR",
       instagramUrl: "",
     })
@@ -43,8 +48,6 @@ async function main() {
     });
 
   // ---- Admin user ----
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@brandbucket.com").toLowerCase();
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeThisPassword123!";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
   await db
     .insert(adminUsers)

@@ -102,7 +102,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
       price: Number(form.price),
       salePrice: form.salePrice ? Number(form.salePrice) : undefined,
       regionalPrices: Object.fromEntries((["UK", "US"] as const).filter((code) => form.regionalPrices[code]?.price).map((code) => [code, { price: Number(form.regionalPrices[code]!.price), salePrice: form.regionalPrices[code]!.salePrice || undefined }])),
-      variants: form.variants.map((v) => ({ ...v, size: v.size || undefined, color: v.color || undefined })),
+      variants: form.variants.map((v) => ({ ...v, originalStock: initial?.variants.find(row=>row.id===v.id)?.stock, size: v.size || undefined, color: v.color || undefined })),
     };
 
     const url = isEdit ? `/api/admin/products/${initial!.id}` : "/api/admin/products";

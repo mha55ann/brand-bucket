@@ -9,14 +9,9 @@ export default async function CodPolicyPage() {
       <div className="rounded-[24px] bg-[#111111] p-6 text-white shadow-[0_20px_45px_rgba(0,0,0,0.12)] sm:p-8">
         <h1 className="section-heading mb-6 text-white">Cash on Delivery Policy</h1>
         <div className="flex flex-col gap-4 text-sm leading-relaxed text-white/75">
-          <p>Cash on Delivery (COD) is available on eligible orders across India.</p>
-          <p>
-            To confirm a COD order, we require an advance payment of {settings.codAdvancePercent}% of your order
-            total. This advance is collected manually and confirmed directly with you over WhatsApp — we never
-            collect payment details through this website.
-          </p>
-          <p>The remaining {100 - settings.codAdvancePercent}% is payable in cash to our delivery partner when your order arrives.</p>
-          <p>Orders without a confirmed advance payment will not be dispatched. If you&apos;d prefer not to pay an advance, you&apos;re welcome to place a Standard Order instead and discuss payment options with us on WhatsApp.</p>
+          <p>{settings.codEnabled ? "Cash on Delivery is available in Pakistan." : "Cash on Delivery is currently unavailable."}</p>
+          <p>COD adds PKR 120 to the delivery charge shown at checkout.</p>
+          <p>{settings.codAdvancePercent}% is due in advance and the balance is due on delivery. The store confirms any required advance on WhatsApp.</p>
         </div>
       </div>
     </div>

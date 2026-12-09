@@ -27,7 +27,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           isFeatured: product.isFeatured, isTrending: product.isTrending, isBestseller: product.isBestseller,
           isNewArrival: product.isNewArrival, isPublished: product.isPublished,
           images: product.images.sort((a, b) => a.sortOrder - b.sortOrder).map((i) => ({ url: i.url, altText: i.altText })),
-          variants: product.variants.map((v) => ({ id: v.id, size: v.size ?? "", color: v.color ?? "", sku: v.sku, stock: v.stock, lowStockThreshold: v.lowStockThreshold })),
+          variants: product.variants.filter(v=>!v.archived).map((v) => ({ id: v.id, size: v.size ?? "", color: v.color ?? "", sku: v.sku, stock: v.stock, lowStockThreshold: v.lowStockThreshold })),
         }}
       />
     </div>

@@ -1,65 +1,36 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, gt } from "drizzle-orm";
+import { db } from "@/db/client";
+import { accounts, customerSessions } from "@/db/schema";
 
-export const CUSTOMER_SESSION_COOKIE = "pakeeza_customer_session";
-
-export type CustomerSession = {
-  id: string;
-  name: string;
-  email: string;
-  mobile: string;
-  iat: number;
-  exp: number;
-};
-
-function getSessionSecret() {
-  return process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "pakeeza-customer-session-secret";
+export const CUSTOMER_SESSION_COOKIE = "bb_customer";
+export const SESSION_SECONDS = 30 * 86400;
+const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+function requestToken(req: Request) {
+  return req.headers.get("cookie")?.match(/(?:^|;\s*)bb_customer=([a-f0-9]{64})(?:;|$)/)?.[1];
 }
-
-export function signCustomerSession(session: Omit<CustomerSession, "iat" | "exp">) {
-  const now = Date.now();
-  const payload: CustomerSession = {
-    ...session,
-    iat: now,
-    exp: now + 1000 * 60 * 60 * 24 * 30,
-  };
-
-  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
-  return `${encoded}.${signature}`;
+export async function startSession(accountId: string) {
+  const token = randomBytes(32).toString("hex");
+  await db
+    .insert(customerSessions)
+    .values({
+      accountId,
+      tokenHash: digest(token),
+      expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
+    });
+  return token;
 }
-
-export function verifyCustomerSession(value: string | null | undefined) {
-  if (!value) return null;
-
-  const [encoded, signature] = value.split(".");
-  if (!encoded || !signature) return null;
-
-  const expected = createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
-  const expectedBuffer = Buffer.from(expected);
-  const actualBuffer = Buffer.from(signature);
-
-  if (expectedBuffer.length !== actualBuffer.length || !timingSafeEqual(expectedBuffer, actualBuffer)) {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as CustomerSession;
-    if (!parsed.id || !parsed.email || !parsed.mobile || parsed.exp < Date.now()) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
+export async function getCustomerSessionFromRequest(req: Request) {
+  const token = requestToken(req);
+  if (!token) return null;
+  const [account] = await db
+    .select({ id: accounts.id, name: accounts.name, mobile: accounts.mobile, email: accounts.email })
+    .from(customerSessions)
+    .innerJoin(accounts, eq(accounts.id, customerSessions.accountId))
+    .where(and(eq(customerSessions.tokenHash, digest(token)), gt(customerSessions.expiresAt, new Date())));
+  return account ?? null;
 }
-
-export function getCustomerSessionFromRequest(req: Request) {
-  const cookieHeader = req.headers.get("cookie") ?? "";
-  for (const part of cookieHeader.split(";")) {
-    const [name, ...rest] = part.trim().split("=");
-    if (name === CUSTOMER_SESSION_COOKIE) {
-      return verifyCustomerSession(rest.join("="));
-    }
-  }
-  return null;
+export async function endSession(req: Request) {
+  const token = requestToken(req);
+  if (token) await db.delete(customerSessions).where(eq(customerSessions.tokenHash, digest(token)));
 }

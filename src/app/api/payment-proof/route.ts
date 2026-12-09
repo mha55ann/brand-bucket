@@ -1,81 +1,39 @@
 import { NextResponse } from "next/server";
-import { randomBytes } from "crypto";
+import { lt } from "drizzle-orm";
 import sharp from "sharp";
-import { v2 as cloudinary } from "cloudinary";
-import { rateLimit, clientKey } from "@/lib/rate-limit";
-
-export const runtime = "nodejs";
-
-const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const hasCloudinary = Boolean(
-  process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET,
-);
-
-function uploadToCloudinary(buffer: Buffer): Promise<string> {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      { folder: "brand-bucket/payment-proofs", resource_type: "image", format: "webp" },
-      (error, result) => {
-        if (error || !result?.secure_url) {
-          reject(error ?? new Error("Cloudinary did not return an image URL"));
-          return;
-        }
-        resolve(result.secure_url);
-      },
-    );
-    stream.end(buffer);
-  });
-}
+import { db } from "@/db/client";
+import { paymentProofs } from "@/db/schema";
+import { getCustomerSessionFromRequest } from "@/lib/customer-session";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
-  const limit = rateLimit(`payment-proof:${clientKey(req)}`, 5, 60_000);
-  if (!limit.ok) {
-    return NextResponse.json({ error: "Too many uploads. Please wait and try again." }, { status: 429 });
-  }
-
-  const formData = await req.formData().catch(() => null);
-  const file = formData?.get("file");
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: "Choose a payment screenshot first." }, { status: 400 });
-  }
-  if (file.size <= 0 || file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "Screenshot must be no larger than 5MB." }, { status: 400 });
-  }
-  if (!ALLOWED_MIME.has(file.type)) {
-    return NextResponse.json({ error: "Only JPEG, PNG or WebP screenshots are allowed." }, { status: 400 });
-  }
-
-  let normalized: Buffer;
+  const customer = await getCustomerSessionFromRequest(req);
+  if (!customer) return NextResponse.json({ error: "Sign in to upload a receipt." }, { status: 401 });
+  if (!(await rateLimit("proof:" + customer.id, 5, 60000)).ok)
+    return NextResponse.json({ error: "Please wait before uploading again." }, { status: 429 });
+  if (Number(req.headers.get("content-length")) > 6 * 1024 * 1024)
+    return NextResponse.json({ error: "Request too large." }, { status: 413 });
+  const file = (await req.formData().catch(() => null))?.get("file");
+  if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024)
+    return NextResponse.json({ error: "Select an image up to 5 MB." }, { status: 400 });
+  let image: Buffer;
   try {
-    normalized = await sharp(Buffer.from(await file.arrayBuffer()))
+    const decoder = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 25000000 });
+    const meta = await decoder.metadata();
+    if (!["jpeg", "png", "webp"].includes(meta.format ?? "")) throw Error();
+    image = await decoder
       .rotate()
-      .resize(1800, 1800, { fit: "inside", withoutEnlargement: true })
-      .toColorspace("srgb")
-      .webp({ quality: 85 })
+      .resize(1500, 1500, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 78 })
       .toBuffer();
+    if (image.length > 1024 * 1024) throw Error();
   } catch {
-    return NextResponse.json({ error: "The selected file is not a valid image." }, { status: 400 });
+    return NextResponse.json({ error: "Select a smaller JPEG, PNG or WebP image." }, { status: 400 });
   }
-
-  if (!hasCloudinary) {
-    return NextResponse.json(
-      { error: "Payment screenshot storage is not configured. Please contact the store." },
-      { status: 503 },
-    );
-  }
-
-  try {
-    return NextResponse.json({ url: await uploadToCloudinary(normalized) });
-  } catch (error) {
-    console.error("Payment proof upload failed", error);
-    return NextResponse.json({ error: "Could not upload the screenshot. Please try again." }, { status: 500 });
-  }
+  await db.delete(paymentProofs).where(lt(paymentProofs.expiresAt, new Date()));
+  const [proof] = await db
+    .insert(paymentProofs)
+    .values({ accountId: customer.id, image, expiresAt: new Date(Date.now() + 86400000) })
+    .returning({ id: paymentProofs.id });
+  return NextResponse.json({ id: proof!.id }, { status: 201 });
 }

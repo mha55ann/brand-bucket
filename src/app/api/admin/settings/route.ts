@@ -16,7 +16,7 @@ const schema = z.object({
   deliveryFee: z.coerce.number().int().min(0),
   freeDeliveryAbove: z.coerce.number().int().min(0).optional(),
   codEnabled: z.boolean(),
-  codAdvancePercent: z.coerce.number().int().min(1).max(100),
+  codAdvancePercent: z.coerce.number().int().min(0).max(100),
   instagramUrl: z.string().trim().max(300).optional().or(z.literal("")),
   facebookUrl: z.string().trim().max(300).optional().or(z.literal("")),
 });

@@ -42,6 +42,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ id });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update product";
+    if(message.startsWith("Inventory changed")) return NextResponse.json({error:message},{status:409});
     const isConflict = message.toLowerCase().includes("unique");
     return NextResponse.json(
       { error: isConflict ? "Slug, SKU, or a variant SKU is already in use" : "Failed to update product" },

@@ -81,7 +81,7 @@ export function buildWhatsappMessage(p: WhatsappOrderPayload): string {
 
   lines.push("");
   lines.push("Please confirm my order.");
-  lines.push("(Payment will be confirmed directly on WhatsApp — nothing has been charged yet.)");
+  lines.push("The store will confirm payment and fulfillment details.");
 
   return lines.join("\n");
 }

@@ -60,7 +60,7 @@ export function SettingsForm({ initial }: { initial: SettingsShape }) {
       </Field>
 
       <Field label="COD Advance Percent" hint="e.g. 50 for 50% advance">
-        <input type="number" min="1" max="100" value={form.codAdvancePercent} onChange={(e) => set("codAdvancePercent", Number(e.target.value))} className={inputClass} />
+        <input type="number" min="0" max="100" value={form.codAdvancePercent} onChange={(e) => set("codAdvancePercent", Number(e.target.value))} className={inputClass} />
       </Field>
       <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
         <input type="checkbox" checked={form.codEnabled} onChange={(e) => set("codEnabled", e.target.checked)} />

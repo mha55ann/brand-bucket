@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { quoteOrder } from "@/lib/order-pricing";
+import { expireReservations } from "./order-workflow";
 import { db } from "@/db/client";
 import {
   products,
@@ -6,8 +9,10 @@ import {
   orders,
   orderItems,
   orderCounters,
+  payments,
+  paymentProofs,
 } from "@/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, gt } from "drizzle-orm";
 import { effectivePrice } from "@/lib/money";
 import { formatOrderNumber } from "@/lib/order-number";
 import { buildWhatsappMessage } from "@/lib/whatsapp";
@@ -18,7 +23,7 @@ import { productIsAvailableInMarket, type MarketCode } from "@/lib/market";
 export class OrderError extends Error {
   constructor(
     message: string,
-    public code: "OUT_OF_STOCK" | "PRODUCT_UNAVAILABLE" | "EMPTY_CART" | "COD_DISABLED"
+    public code: "OUT_OF_STOCK" | "PRODUCT_UNAVAILABLE" | "EMPTY_CART" | "COD_DISABLED" | "CHECKOUT_CONFLICT",
   ) {
     super(message);
   }
@@ -31,7 +36,11 @@ export class OrderError extends Error {
  * This is what stands between "customer edits devtools" and a real
  * financial loss.
  */
-export async function createOrder(input: CreateOrderInput, market: MarketCode = "PK") {
+export async function createOrder(
+  input: CreateOrderInput,
+  market: MarketCode = "PK",
+  checkout?: { accountId: string; key: string },
+) {
   if (input.items.length === 0) throw new OrderError("Your bag is empty", "EMPTY_CART");
 
   const settings = await getSettings();
@@ -39,11 +48,53 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
     throw new OrderError("Cash on Delivery is currently unavailable", "COD_DISABLED");
   }
 
+  await expireReservations();
+  const merged = new Map<string, CreateOrderInput["items"][number]>();
+  for (const line of input.items) {
+    const previous = merged.get(line.variantId);
+    const quantity = line.quantity + (previous?.quantity ?? 0);
+    if ((previous && previous.productId !== line.productId) || quantity > 20)
+      throw new OrderError("Invalid variant or quantity", "CHECKOUT_CONFLICT");
+    merged.set(line.variantId, { ...line, quantity });
+  }
+  const checkoutKey = checkout ? checkout.accountId + ":" + checkout.key : null;
+  const fingerprint = createHash("sha256").update(JSON.stringify(input)).digest("hex");
   const variantIds = input.items.map((i) => i.variantId);
   const productIds = [...new Set(input.items.map((i) => i.productId))];
 
   const result = await db.transaction(async (tx) => {
-    const variantRows = await tx.select().from(productVariants).where(inArray(productVariants.id, variantIds));
+    if (checkoutKey) {
+      const [existing] = await tx.select().from(orders).where(eq(orders.checkoutKey, checkoutKey));
+      if (existing) {
+        if (existing.requestHash !== fingerprint)
+          throw new OrderError("Checkout reference already used for a different order.", "CHECKOUT_CONFLICT");
+        return {
+          order: existing,
+          whatsappMessage: existing.whatsappMessage,
+          whatsappNumber: settings.whatsappNumber,
+        };
+      }
+    }
+    if (input.orderType === "STANDARD") {
+      if (!checkout || !input.paymentProofId || !input.paymentMethod)
+        throw new OrderError("Upload your payment receipt.", "CHECKOUT_CONFLICT");
+      const [proof] = await tx
+        .update(paymentProofs)
+        .set({ expiresAt: null })
+        .where(
+          and(
+            eq(paymentProofs.id, input.paymentProofId),
+            eq(paymentProofs.accountId, checkout.accountId),
+            gt(paymentProofs.expiresAt, new Date()),
+          ),
+        )
+        .returning({ id: paymentProofs.id });
+      if (!proof) throw new OrderError("Receipt unavailable. Upload a new receipt.", "CHECKOUT_CONFLICT");
+    }
+    const variantRows = await tx
+      .select()
+      .from(productVariants)
+      .where(inArray(productVariants.id, variantIds));
     const productRows = await tx.select().from(products).where(inArray(products.id, productIds));
 
     const variantById = new Map(variantRows.map((v) => [v.id, v]));
@@ -62,22 +113,25 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       lineTotal: number;
     }[] = [];
 
-    for (const line of input.items) {
+    for (const line of merged.values()) {
       const variant = variantById.get(line.variantId);
       const product = variant ? productById.get(variant.productId) : undefined;
 
-      if (!variant || !product || variant.productId !== line.productId) {
+      if (!variant || variant.archived || !product || variant.productId !== line.productId) {
         throw new OrderError(`One of the items in your bag is no longer available`, "PRODUCT_UNAVAILABLE");
       }
       if (!product.isPublished || !productIsAvailableInMarket(product.markets, market)) {
-        throw new OrderError(`"${product.name}" is not available in your selected market`, "PRODUCT_UNAVAILABLE");
+        throw new OrderError(
+          `"${product.name}" is not available in your selected market`,
+          "PRODUCT_UNAVAILABLE",
+        );
       }
       if (variant.stock < line.quantity) {
         throw new OrderError(
           `Only ${variant.stock} left in stock for "${product.name}"${
             variant.size ? ` (Size ${variant.size})` : ""
           }`,
-          "OUT_OF_STOCK"
+          "OUT_OF_STOCK",
         );
       }
 
@@ -106,21 +160,24 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
         .set({ stock: variant.stock - line.quantity })
         .where(and(eq(productVariants.id, variant.id), eq(productVariants.stock, variant.stock)));
       if (update.rowsAffected === 0) {
-        throw new OrderError(`"${product.name}" just went out of stock — please refresh your bag`, "OUT_OF_STOCK");
+        throw new OrderError(
+          `"${product.name}" just went out of stock — please refresh your bag`,
+          "OUT_OF_STOCK",
+        );
       }
     }
 
-    const deliveryFee = 17500 + (input.orderType === "COD" ? 12000 : 0);
-    const total = subtotal + deliveryFee;
-
-    let codAdvancePercent: number | null = null;
-    let advanceAmount: number | null = null;
-    let remainingAmount: number | null = null;
-    if (input.orderType === "COD") {
-      codAdvancePercent = 0;
-      advanceAmount = 0;
-      remainingAmount = total;
-    }
+    const quote = quoteOrder(subtotal, input.orderType, settings);
+    const deliveryFee = quote.shipping + quote.codFee;
+    const { total } = quote;
+    if (input.expectedTotal != null && input.expectedTotal !== total)
+      throw new OrderError(
+        "Prices or delivery charges changed. Refresh your bag before paying.",
+        "CHECKOUT_CONFLICT",
+      );
+    const codAdvancePercent = input.orderType === "COD" ? settings.codAdvancePercent : null;
+    const advanceAmount = input.orderType === "COD" ? quote.advanceAmount : null;
+    const remainingAmount = input.orderType === "COD" ? quote.remainingAmount : null;
 
     // Atomic, gap-free order number for the current year.
     const year = new Date().getFullYear();
@@ -136,6 +193,7 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
     const [customer] = await tx
       .insert(customers)
       .values({
+        accountId: checkout?.accountId ?? null,
         name: input.customer.fullName,
         phone: input.customer.mobile,
         whatsapp: input.customer.whatsapp,
@@ -179,20 +237,25 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       remainingAmount,
       currency: settings.currency,
     });
-    const paymentDetails = input.orderType === "COD"
-      ? `\nPayment: Cash on Delivery\nCOD fee: Rs. 120 (plus Rs. 175 delivery). Full amount due on delivery.`
-      : `\nPayment method: ${input.paymentMethod}\nPayment proof: ${input.paymentProofUrl}\nPayment status: Awaiting manual verification. Full amount is payable in advance.`;
+    const paymentDetails =
+      input.orderType === "COD"
+        ? "\nPayment method: Cash on Delivery"
+        : "\nPayment method: " + input.paymentMethod + "\nReceipt submitted for manual verification.";
     const completeWhatsappMessage = whatsappMessage + paymentDetails;
 
     const [order] = await tx
       .insert(orders)
       .values({
         orderNumber,
+        checkoutKey,
+        requestHash: fingerprint,
+        reservedUntil: new Date(Date.now() + 24 * 60 * 60 * 1000),
         customerId: customer!.id,
         deliveryInstructions: input.customer.deliveryInstructions || null,
         orderType: input.orderType,
         status: "PENDING",
-        paymentStatus: input.orderType === "STANDARD" ? "ADVANCE_PENDING" : "UNPAID",
+        paymentStatus:
+          input.orderType === "STANDARD" || quote.advanceAmount > 0 ? "ADVANCE_PENDING" : "UNPAID",
         subtotal,
         deliveryFee,
         discountTotal,
@@ -204,11 +267,20 @@ export async function createOrder(input: CreateOrderInput, market: MarketCode = 
       })
       .returning();
 
+    await tx.insert(payments).values({
+      orderId: order!.id,
+      method: input.paymentMethod ?? "COD",
+      proofId: input.paymentProofId ?? null,
+    });
     for (const item of preparedItems) {
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
-    return { order: order!, whatsappMessage: completeWhatsappMessage, whatsappNumber: settings.whatsappNumber };
+    return {
+      order: order!,
+      whatsappMessage: completeWhatsappMessage,
+      whatsappNumber: settings.whatsappNumber,
+    };
   });
 
   return result;

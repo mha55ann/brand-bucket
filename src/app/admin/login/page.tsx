@@ -39,7 +39,8 @@ function AdminLoginForm() {
       );
       return;
     }
-    router.push(searchParams.get("callbackUrl") || "/admin");
+    const destination = searchParams.get("callbackUrl") ?? "";
+    router.push(/^\/admin(?:\/[a-zA-Z0-9_-]+)*$/.test(destination) ? destination : "/admin");
     router.refresh();
   }
 

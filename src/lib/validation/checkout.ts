@@ -31,21 +31,22 @@ export const customerInfoSchema = z.object({
   city: z.string().trim().min(2).max(100),
   district: z.string().trim().max(100).optional().or(z.literal("")).default(""),
   state: z.string().trim().min(2).max(100),
-  pincode: z.string().trim().optional().or(z.literal("")).default(""),
+  pincode: z.string().trim().max(16).optional().or(z.literal("")).default(""),
   deliveryInstructions: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
 export const createOrderSchema = z.object({
   customer: customerInfoSchema,
-  items: z.array(cartItemSchema).min(1, "Your bag is empty"),
+  items: z.array(cartItemSchema).min(1, "Your bag is empty").max(50),
   orderType: z.enum(["STANDARD", "COD"]),
   paymentMethod: z.enum(["EASYPAISA", "JAZZCASH", "SADAPAY"]).optional(),
-  paymentProofUrl: z.string().url().refine((url) => url.startsWith("https://res.cloudinary.com/"), "Payment screenshot must be uploaded to the store").optional(),
+  expectedTotal: z.number().int().nonnegative().optional(),
+  paymentProofId: z.string().min(1).max(128).optional(),
 }).superRefine((data, ctx) => {
-  if (data.orderType === "STANDARD" && (!data.paymentMethod || !data.paymentProofUrl)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Full advance payment and screenshot are required", path: ["paymentProofUrl"] });
+  if (data.orderType === "STANDARD" && (!data.paymentMethod || !data.paymentProofId)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Full advance payment and screenshot are required", path: ["paymentProofId"] });
   }
-  if (data.orderType === "COD" && (data.paymentMethod || data.paymentProofUrl)) {
+  if (data.orderType === "COD" && (data.paymentMethod || data.paymentProofId)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "COD orders do not require advance payment", path: ["paymentMethod"] });
   }
 
