@@ -21,27 +21,27 @@ export function HeroSection({
   fallbackImage: string;
   fallbackAlt: string;
 }) {
-  const [photo, setPhoto] = useState(Boolean(banner?.desktopImageUrl));
+  const [photo, setPhoto] = useState(false);
   const image = banner?.desktopImageUrl || fallbackImage;
   const hasPhoto = Boolean(image && image !== "/placeholder-product.svg");
   return (
     <section className="studio-hero" aria-labelledby="studio-title">
       <div className="studio-shell">
         <div className="studio-copy">
-          <p className="studio-kicker">{banner?.badgeText || "The accessories edit"}</p>
+          <p className="studio-kicker">{photo ? banner?.badgeText || "The collection" : "The handbag studio"}</p>
           <h1 id="studio-title">
-            {banner?.title || (
+            {photo ? banner?.title || fallbackAlt : (
               <>
-                A study in <em>form.</em>
+                Catch every <em>curve.</em>
               </>
             )}
           </h1>
           <p className="studio-intro">
-            {banner?.subtitle ||
-              "Explore handbags, footwear and accessories through shape, texture and the details that bring a look together."}
+            {photo ? banner?.subtitle || "Explore this piece and the rest of the collection." :
+              "Follow the pleats from the gathered base to the brass handles. Explore the shape, then find the bag you’ll carry next."}
           </p>
-          <Link className="studio-shop" href={banner?.ctaLink || "/shop"}>
-            {banner?.ctaText || "Shop the collection"} <ArrowUpRight size={19} />
+          <Link className="studio-shop" href={(photo && banner?.ctaLink) || "/shop"}>
+            {(photo && banner?.ctaText) || "Explore the collection"} <ArrowUpRight size={19} />
           </Link>
         </div>
         <div className="studio-display">

@@ -117,7 +117,7 @@ export function mountBag(canvas: HTMLCanvasElement) {
   return {
     rotate(angle: number) {
       bag.rotation.y += angle;
-      draw();
+      renderer.render(scene, camera);
     },
     dispose() {
       resize.disconnect();

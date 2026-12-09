@@ -130,7 +130,8 @@
   min-height: clamp(460px, 46vw, 720px);
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 40% 28%, theme('colors.parchment') 0%, var(--paper) 55%, #cbb59e 100%);
+  background-color: var(--accent);
+  background-image: radial-gradient(ellipse at 32% 24%, rgb(234 219 203 / .50), transparent 62%);
 }
 .studio-stage,.studio-photo,.studio-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .studio-photo img { object-fit: cover; }
@@ -150,8 +151,9 @@
 .studio-tabs button { font-size: .75rem; padding: .55rem .85rem; border-radius: 20px; }
 .studio-tabs button[aria-pressed=true] { background: var(--ink); color: white; }
 .studio-controls { bottom: 1rem; left: 50%; transform: translateX(-50%); }
-.studio-controls span { font-size: .72rem; }
+
 .studio-controls button { width: 44px; height: 44px; display: grid; place-items: center; }
+.studio-controls .studio-playback { width: auto; min-width: 80px; display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: .78rem; }
 .studio-controls button:hover { background: var(--accent); }
 .studio-display button:focus-visible { outline-offset: -4px; outline-color: theme('colors.lagoon'); }
 @media(max-width: 740px) {
