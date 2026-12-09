@@ -35,9 +35,9 @@ export function MarketSwitcher({ market }: { market: MarketCode }) {
     }
   }
   return (
-    <label className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#563c46]">
+    <label className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-espresso">
       <span className="hidden sm:inline">Ship to</span>
-      <select aria-label="Shopping country" value={market} disabled={busy} onChange={(e) => changeMarket(e.target.value as MarketCode)} className="max-w-[118px] rounded-sm border border-[#745360]/30 bg-transparent px-2 py-1.5 text-[10px] text-[#38232b] focus:border-[#745360]">
+      <select aria-label="Shopping country" value={market} disabled={busy} onChange={(e) => changeMarket(e.target.value as MarketCode)} className="max-w-[118px] rounded-sm border border-espresso/30 bg-transparent px-2 py-1.5 text-[10px] text-cocoa focus:border-espresso">
         {options.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
       </select>
     </label>

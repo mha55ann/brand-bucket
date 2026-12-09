@@ -23,7 +23,7 @@ export function CartDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-charcoal/50 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-cocoa/50 backdrop-blur-sm"
             onClick={closeDrawer}
             aria-hidden="true"
           />
@@ -32,29 +32,29 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-ivory shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-parchment shadow-2xl"
             ref={dialog} aria-modal="true" role="dialog"
             aria-label="Shopping bag"
           >
-            <div className="flex items-center justify-between border-b border-charcoal/10 px-6 py-5">
+            <div className="flex items-center justify-between border-b border-cocoa/10 px-6 py-5">
               <h2 className="font-display text-2xl">Your Bag ({count})</h2>
               <button
                 onClick={closeDrawer}
                 aria-label="Close bag"
-                className="rounded-full p-2 hover:bg-charcoal/5"
+                className="rounded-full p-2 hover:bg-cocoa/5"
               >
                 <X size={20} />
               </button>
             </div>
 
             {lines.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-charcoal/60">
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-cocoa/60">
                 <ShoppingBag size={40} strokeWidth={1} />
                 <p>Your bag is empty.</p>
                 <Link
                   href="/shop"
                   onClick={closeDrawer}
-                  className="mt-2 rounded-full bg-charcoal px-6 py-2.5 text-sm text-ivory transition hover:bg-forest"
+                  className="mt-2 rounded-full bg-cocoa px-6 py-2.5 text-sm text-parchment transition hover:bg-lagoon"
                 >
                   Continue Shopping
                 </Link>
@@ -65,7 +65,7 @@ export function CartDrawer() {
                   <ul className="flex flex-col gap-5">
                     {lines.map((line) => (
                       <li key={line.variantId} className="flex gap-4">
-                        <div className="relative h-24 w-20 flex-shrink-0 overflow-hidden rounded-md bg-cream">
+                        <div className="relative h-24 w-20 flex-shrink-0 overflow-hidden rounded-md bg-sand">
                           <Image src={line.image} alt={line.name} fill className="object-cover" sizes="80px" />
                         </div>
                         <div className="flex flex-1 flex-col justify-between">
@@ -77,16 +77,16 @@ export function CartDrawer() {
                             >
                               {line.name}
                             </Link>
-                            <p className="text-xs text-charcoal/60">
+                            <p className="text-xs text-cocoa/60">
                               {[line.size, line.color].filter(Boolean).join(" · ")}
                             </p>
                           </div>
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 rounded-full border border-charcoal/15 px-2 py-1">
+                            <div className="flex items-center gap-2 rounded-full border border-cocoa/15 px-2 py-1">
                               <button
                                 aria-label="Decrease quantity"
                                 onClick={() => setQuantity(line.variantId, line.quantity - 1)}
-                                className="rounded-full p-0.5 hover:bg-charcoal/5 disabled:opacity-30"
+                                className="rounded-full p-0.5 hover:bg-cocoa/5 disabled:opacity-30"
                                 disabled={line.quantity <= 1}
                               >
                                 <Minus size={13} />
@@ -95,7 +95,7 @@ export function CartDrawer() {
                               <button
                                 aria-label="Increase quantity"
                                 onClick={() => setQuantity(line.variantId, line.quantity + 1)}
-                                className="rounded-full p-0.5 hover:bg-charcoal/5 disabled:opacity-30"
+                                className="rounded-full p-0.5 hover:bg-cocoa/5 disabled:opacity-30"
                                 disabled={line.quantity >= line.maxStock}
                               >
                                 <Plus size={13} />
@@ -107,7 +107,7 @@ export function CartDrawer() {
                         <button
                           aria-label={`Remove ${line.name} from bag`}
                           onClick={() => removeLine(line.variantId)}
-                          className="self-start p-1 text-charcoal/40 hover:text-burgundy"
+                          className="self-start p-1 text-cocoa/40 hover:text-lagoon"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -116,18 +116,18 @@ export function CartDrawer() {
                   </ul>
                 </div>
 
-                <div className="border-t border-charcoal/10 px-6 py-5">
-                  <div className="mb-4 flex items-center justify-between text-sm text-charcoal/70">
+                <div className="border-t border-cocoa/10 px-6 py-5">
+                  <div className="mb-4 flex items-center justify-between text-sm text-cocoa/70">
                     <span>Subtotal</span>
-                    <span className="font-medium text-charcoal">{formatPaise(subtotal, currency)}</span>
+                    <span className="font-medium text-cocoa">{formatPaise(subtotal, currency)}</span>
                   </div>
-                  <p className="mb-4 text-xs text-charcoal/50">
+                  <p className="mb-4 text-xs text-cocoa/50">
                     Delivery charges & COD advance are calculated at checkout.
                   </p>
                   <Link
                     href="/checkout"
                     onClick={closeDrawer}
-                    className="block w-full rounded-full bg-charcoal py-3.5 text-center text-sm tracking-wide text-ivory transition hover:bg-forest"
+                    className="block w-full rounded-full bg-cocoa py-3.5 text-center text-sm tracking-wide text-parchment transition hover:bg-lagoon"
                   >
                     Proceed to Checkout
                   </Link>

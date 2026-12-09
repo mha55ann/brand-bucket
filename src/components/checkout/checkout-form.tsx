@@ -223,7 +223,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
 
   if (authState === "loading") {
     return (
-      <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-charcoal/10 bg-cream/30 text-sm text-charcoal/60">
+      <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-cocoa/10 bg-sand/30 text-sm text-cocoa/60">
         Loading your secure checkout…
       </div>
     );
@@ -231,7 +231,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
 
   if (authState === "needs-login") {
     return (
-      <div className="mx-auto max-w-lg rounded-[24px] border border-charcoal/10 bg-[#111111] p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
+      <div className="mx-auto max-w-lg rounded-[24px] border border-cocoa/10 bg-cocoa p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
         <h2 className="mb-4 font-display text-2xl uppercase tracking-[-0.04em]">Sign in to continue</h2>
         <p className="mb-6 text-sm text-white/70">Use your Brand Bucket account to manage this checkout.</p>
         <div className="grid gap-4">
@@ -251,7 +251,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
           <Field label={action==="register"?"Create password":"Password"} dark>
             <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={authInputClass} autoComplete={action==="register"?"new-password":"current-password"} placeholder={action==="register"?"At least 12 characters":"Password"} />
           </Field>
-          <button type="button" onClick={signInCustomer} className="rounded-full bg-[#F7C767] px-5 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#ffd77d]">
+          <button type="button" onClick={signInCustomer} className="rounded-full bg-turquoise px-5 py-3 text-sm font-semibold text-cocoa transition hover:bg-sand">
             {action==="register"?"Create account":"Sign in"}
           </button>
         </div>
@@ -261,10 +261,10 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 py-20 text-center text-charcoal/60">
-        <ShoppingBag size={40} strokeWidth={1} className="text-[#D39A2B]" />
+      <div className="flex flex-col items-center gap-4 py-20 text-center text-cocoa/60">
+        <ShoppingBag size={40} strokeWidth={1} className="text-lagoon" />
         <p>Your bag is empty — add something beautiful first.</p>
-        <Link href="/shop" className="rounded-full bg-[#111111] px-6 py-2.5 text-sm text-white hover:bg-[#B71D2A]">
+        <Link href="/shop" className="rounded-full bg-cocoa px-6 py-2.5 text-sm text-white hover:bg-lagoon">
           Continue Shopping
         </Link>
       </div>
@@ -275,7 +275,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr]">
       <div className="flex flex-col gap-8">
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Customer Information</legend>
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Customer Information</legend>
           <button type="button" className="self-end text-sm underline" onClick={async()=>{
             const response=await fetch("/api/customer/session",{method:"DELETE"});
             if(response.ok){window.dispatchEvent(new Event("bb-account-logout"));setForm(initialForm);setAccountId("");receipt.current=null;setAuthState("needs-login");}
@@ -295,10 +295,10 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
                   disabled={form.sameAsMobile}
                   value={form.sameAsMobile ? form.mobile : form.whatsapp}
                   onChange={(e) => update("whatsapp", e.target.value)}
-                  className={`${inputClass} disabled:bg-charcoal/5`}
+                  className={`${inputClass} disabled:bg-cocoa/5`}
                 />
               </div>
-              <label className="mt-1 flex items-center gap-1.5 text-xs text-charcoal/50">
+              <label className="mt-1 flex items-center gap-1.5 text-xs text-cocoa/50">
                 <input type="checkbox" checked={form.sameAsMobile} onChange={(e) => setForm((f) => ({ ...f, sameAsMobile: e.target.checked }))} />
                 Same as mobile number
               </label>
@@ -310,7 +310,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         </fieldset>
 
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Delivery Address</legend>
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Delivery Address</legend>
           <Field label="Address" error={fieldErrors.addressLine}>
             <textarea required rows={2} value={form.addressLine} onChange={(e) => update("addressLine", e.target.value)} className={inputClass} />
           </Field>
@@ -328,7 +328,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         </fieldset>
 
         <fieldset>
-          <legend className="mb-3 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Order Type</legend>
+          <legend className="mb-3 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Order Type</legend>
           <div className="flex flex-col gap-3 sm:flex-row">
             <OrderTypeOption
               label="Online payment"
@@ -345,12 +345,12 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
             />
           </div>
           {orderType === "STANDARD" ? (
-            <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
+            <div className="mt-4 rounded-lg border border-lagoon/40 bg-lagoon/5 p-4 text-sm">
               <p className="mb-3 font-medium">Choose a payment method. Account title: Muhammad Hassan.</p>
               <div className="grid gap-2 sm:grid-cols-3">
                 {(["EASYPAISA", "JAZZCASH", "SADAPAY"] as const).map((method) => (
                   <button key={method} type="button" onClick={() => setPaymentMethod(method)}
-                    className={`rounded-md border px-3 py-2 text-xs font-medium ${paymentMethod === method ? "border-charcoal bg-charcoal text-white" : "border-charcoal/20"}`}>
+                    className={`rounded-md border px-3 py-2 text-xs font-medium ${paymentMethod === method ? "border-cocoa bg-cocoa text-white" : "border-cocoa/20"}`}>
                     {method === "EASYPAISA" ? "Easypaisa" : method === "JAZZCASH" ? "JazzCash" : "SadaPay"}
                   </button>
                 ))}
@@ -362,15 +362,15 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
               </label>
             </div>
           ) : (
-            <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm">
+            <div className="mt-4 rounded-lg border border-lagoon/40 bg-lagoon/5 p-4 text-sm">
               <p className="font-medium">Advance due: {formatPaise(quote.advanceAmount,currency)}. Pay {formatPaise(quote.remainingAmount,currency)} on delivery.</p>
-              <p className="mt-2 text-charcoal/70">Cash on Delivery includes an extra Rs. 120 fee. Choose Online payment to save Rs. 120.</p>
+              <p className="mt-2 text-cocoa/70">Cash on Delivery includes an extra Rs. 120 fee. Choose Online payment to save Rs. 120.</p>
             </div>
           )}
         </fieldset>
       </div>
 
-      <div className="h-fit rounded-[24px] border border-charcoal/10 bg-[#111111] p-6 text-white shadow-[0_18px_45px_rgba(0,0,0,0.14)]">
+      <div className="h-fit rounded-[24px] border border-cocoa/10 bg-cocoa p-6 text-white shadow-[0_18px_45px_rgba(0,0,0,0.14)]">
         <h2 className="mb-4 font-display text-xl uppercase tracking-[-0.04em]">Order Summary</h2>
         <label className="block mb-3">Coupon <input className="rounded p-1 text-black" value={couponText} onChange={e=>{setCouponText(e.target.value);setCoupon({code:"",percent:0})}}/></label>
         <button type="button" className="mb-3 underline" onClick={async()=>{
@@ -381,7 +381,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         <ul className="flex flex-col gap-4">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-3">
-              <div className="relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-md bg-cream">
+              <div className="relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-md bg-sand">
                 <Image src={l.image} alt={l.name} fill className="object-cover" sizes="56px" />
               </div>
               <div className="flex-1">
@@ -394,7 +394,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex flex-col gap-1.5 border-t border-charcoal/10 pt-4 text-sm">
+        <div className="mt-5 flex flex-col gap-1.5 border-t border-cocoa/10 pt-4 text-sm">
           <div className="flex justify-between text-white/70">
             <span>Subtotal</span><span>{formatPaise(subtotal, currency)}</span>
           </div>
@@ -402,7 +402,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
             <span>Delivery</span><span>{formatPaise(quote.shipping, currency)}</span>
           </div>
           {orderType === "COD" && <div className="flex justify-between text-white/70"><span>COD fee</span><span>{formatPaise(quote.codFee, currency)}</span></div>}
-          <div className="mt-1 flex justify-between border-t border-charcoal/10 pt-2 text-base font-medium">
+          <div className="mt-1 flex justify-between border-t border-cocoa/10 pt-2 text-base font-medium">
             <span>Total</span><span>{formatPaise(total, currency)}</span>
           </div>
         </div>
@@ -412,7 +412,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         <button
           type="submit"
           disabled={submitting || uploadingProof}
-          className="mt-6 w-full rounded-full bg-[#F7C767] py-3.5 text-sm font-semibold text-[#111111] transition hover:bg-[#ffd77d] disabled:opacity-50"
+          className="mt-6 w-full rounded-full bg-turquoise py-3.5 text-sm font-semibold text-cocoa transition hover:bg-sand disabled:opacity-50"
         >
           {uploadingProof ? "Uploading screenshot…" : submitting ? "Placing Order…" : "Place Order"}
         </button>
@@ -428,12 +428,12 @@ function OrderSuccess({ result }: { result: OrderResult }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
-      <CheckCircle2 size={48} className="text-forest" strokeWidth={1.2} />
+      <CheckCircle2 size={48} className="text-lagoon" strokeWidth={1.2} />
       <h2 className="font-display text-2xl">Your order has been created</h2>
-      <p className="text-charcoal/60">
-        Order <span className="font-medium text-charcoal">{result.orderNumber}</span> · Total {formatPaise(result.total)}
+      <p className="text-cocoa/60">
+        Order <span className="font-medium text-cocoa">{result.orderNumber}</span> · Total {formatPaise(result.total)}
       </p>
-      <p className="text-sm text-charcoal/60">
+      <p className="text-sm text-cocoa/60">
         Opening WhatsApp to complete your order — nothing has been charged yet. We&apos;ll confirm payment and delivery details with you directly.
       </p>
       <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row">
@@ -452,12 +452,12 @@ function OrderSuccess({ result }: { result: OrderResult }) {
             toast("Order details copied", "success");
             setTimeout(() => setCopied(false), 2000);
           }}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full border border-charcoal/20 py-3.5 text-sm transition hover:border-charcoal"
+          className="flex flex-1 items-center justify-center gap-2 rounded-full border border-cocoa/20 py-3.5 text-sm transition hover:border-cocoa"
         >
           <Copy size={16} /> {copied ? "Copied!" : "Copy Order Details"}
         </button>
       </div>
-      <Link href="/shop" className="mt-4 text-sm text-gold hover:underline">Continue Shopping</Link>
+      <Link href="/shop" className="mt-4 text-sm text-lagoon hover:underline">Continue Shopping</Link>
     </div>
   );
 }
@@ -465,9 +465,9 @@ function OrderSuccess({ result }: { result: OrderResult }) {
 function Field({ label, error, dark = false, children }: { label: string; error?: string[]; dark?: boolean; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className={dark ? "text-white/80" : "text-charcoal/70"}>{label}</span>
+      <span className={dark ? "text-white/80" : "text-cocoa/70"}>{label}</span>
       {children}
-      {error?.[0] && <span className="text-xs text-burgundy">{error[0]}</span>}
+      {error?.[0] && <span className="text-xs text-red-800">{error[0]}</span>}
     </label>
   );
 }
@@ -481,14 +481,14 @@ function OrderTypeOption({
       onClick={onClick}
       disabled={disabled}
       className={`flex-1 rounded-lg border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
-        selected ? "border-charcoal bg-charcoal text-ivory" : "border-charcoal/15 hover:border-charcoal/40"
+        selected ? "border-cocoa bg-cocoa text-parchment" : "border-cocoa/15 hover:border-cocoa/40"
       }`}
     >
       <p className="text-sm font-medium">{label}</p>
-      <p className={`mt-1 text-xs ${selected ? "text-ivory/70" : "text-charcoal/55"}`}>{description}</p>
+      <p className={`mt-1 text-xs ${selected ? "text-parchment/70" : "text-cocoa/55"}`}>{description}</p>
     </button>
   );
 }
 
-const inputClass = "rounded-md border border-charcoal/20 bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal/40 outline-none focus:border-[#F7C767]";
-const authInputClass = "rounded-md border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-[#F7C767]";
+const inputClass = "rounded-md border border-cocoa/20 bg-parchment px-3.5 py-2.5 text-sm text-cocoa placeholder:text-cocoa/40 outline-none focus:border-lagoon";
+const authInputClass = "rounded-md border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-lagoon";

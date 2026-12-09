@@ -4,7 +4,7 @@ export const metadata: Metadata = { title: "Shipping Information" };
 export default function ShippingPage() {
   return (
     <div className="container-luxe max-w-3xl py-14">
-      <div className="rounded-[24px] bg-[#111111] p-6 text-white shadow-[0_20px_45px_rgba(0,0,0,0.12)] sm:p-8">
+      <div className="rounded-[24px] bg-cocoa p-6 text-white shadow-[0_20px_45px_rgba(0,0,0,0.12)] sm:p-8">
         <h1 className="section-heading mb-6 text-white">Shipping Information</h1>
         <div className="flex flex-col gap-4 text-sm leading-relaxed text-white/75">
           <p>We currently ship within Pakistan.</p>

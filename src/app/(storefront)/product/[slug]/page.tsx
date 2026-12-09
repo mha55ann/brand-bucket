@@ -63,10 +63,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="container-luxe py-8 sm:py-12">
       {/* Breadcrumb */}
-      <nav className="mb-6 text-xs text-charcoal/50" aria-label="Breadcrumb">
-        <a href="/" className="hover:text-[#D39A2B]">Home</a> / <a href="/shop" className="hover:text-[#D39A2B]">Shop</a> /{" "}
-        <a href={`/shop?category=${product.category.slug}`} className="hover:text-[#D39A2B]">{product.category.name}</a> /{" "}
-        <span className="text-charcoal">{product.name}</span>
+      <nav className="mb-6 text-xs text-cocoa/50" aria-label="Breadcrumb">
+        <a href="/" className="hover:text-lagoon">Home</a> / <a href="/shop" className="hover:text-lagoon">Shop</a> /{" "}
+        <a href={`/shop?category=${product.category.slug}`} className="hover:text-lagoon">{product.category.name}</a> /{" "}
+        <span className="text-cocoa">{product.name}</span>
       </nav>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <ReviewsSection reviews={product.reviews} avgRating={avgRating} />
 
       {related.length > 0 && (
-        <section className="mt-16 rounded-[24px] border border-charcoal/10 bg-[#111111] px-5 py-8 text-white sm:px-8">
+        <section className="mt-16 rounded-[24px] border border-cocoa/10 bg-cocoa px-5 py-8 text-white sm:px-8">
           <h2 className="section-heading mb-8 text-white">You May Also Like</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
             {related.map((p, i) => (

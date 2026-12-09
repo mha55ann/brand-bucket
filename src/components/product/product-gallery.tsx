@@ -24,7 +24,7 @@ export function ProductGallery({ images, productName }: { images: GalleryImage[]
   return (
     <div className="flex flex-col gap-3 sm:flex-row-reverse">
       <div
-        className="relative aspect-[3/4] flex-1 overflow-hidden rounded-lg bg-cream"
+        className="relative aspect-[3/4] flex-1 overflow-hidden rounded-lg bg-sand"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setZoom((z) => ({ ...z, active: false }))}
       >
@@ -49,7 +49,7 @@ export function ProductGallery({ images, productName }: { images: GalleryImage[]
               key={img.id}
               onClick={() => setActive(i)}
               className={`relative aspect-[3/4] w-16 flex-shrink-0 overflow-hidden rounded-md border-2 sm:w-full ${
-                i === active ? "border-gold" : "border-transparent"
+                i === active ? "border-lagoon" : "border-transparent"
               }`}
               aria-label={`View image ${i + 1}`}
             >

@@ -90,10 +90,10 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       <h1 className="font-display text-3xl uppercase tracking-[-0.04em] sm:text-4xl">{product.name}</h1>
 
       {product.avgRating != null && (
-        <div className="mt-2 flex items-center gap-1.5 text-sm text-charcoal/60">
+        <div className="mt-2 flex items-center gap-1.5 text-sm text-cocoa/60">
           <div className="flex gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={14} className={i < Math.round(product.avgRating!) ? "fill-gold text-gold" : "text-charcoal/20"} />
+              <Star key={i} size={14} className={i < Math.round(product.avgRating!) ? "fill-lagoon text-lagoon" : "text-cocoa/20"} />
             ))}
           </div>
           <span>{product.avgRating.toFixed(1)} ({product.reviewCount} reviews)</span>
@@ -101,28 +101,28 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       )}
 
       <div className="mt-4 flex items-center gap-3">
-        <span className="text-2xl font-black text-[#111111]">{formatPaise(eff, product.currency)}</span>
+        <span className="text-2xl font-black text-cocoa">{formatPaise(eff, product.currency)}</span>
         {discount > 0 && (
           <>
-            <span className="text-charcoal/40 line-through">{formatPaise(product.price, product.currency)}</span>
-            <span className="rounded-full bg-[#B71D2A]/10 px-2 py-1 text-xs font-semibold text-[#B71D2A]">-{discount}%</span>
+            <span className="text-cocoa/40 line-through">{formatPaise(product.price, product.currency)}</span>
+            <span className="rounded-full bg-lagoon/10 px-2 py-1 text-xs font-semibold text-lagoon">-{discount}%</span>
           </>
         )}
       </div>
 
-      {product.fabric && <p className="mt-4 text-sm text-charcoal/60">Fabric: {product.fabric}</p>}
-      <p className="mt-3 text-sm leading-relaxed text-charcoal/70">{product.description}</p>
+      {product.fabric && <p className="mt-4 text-sm text-cocoa/60">Fabric: {product.fabric}</p>}
+      <p className="mt-3 text-sm leading-relaxed text-cocoa/70">{product.description}</p>
 
       {sizes.length > 0 && (
         <div className="mt-6">
-          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Size</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Size</p>
           <div className="flex flex-wrap gap-2">
             {sizes.map((s) => (
               <button
                 key={s}
                 onClick={() => setSize(s)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  size === s ? "border-[#F7C767] bg-[#F7C767] text-[#111111]" : "border-charcoal/20 bg-white/70 hover:border-charcoal"
+                  size === s ? "border-turquoise bg-turquoise text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {s}
@@ -134,14 +134,14 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
 
       {colors.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Color</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Color</p>
           <div className="flex flex-wrap gap-2">
             {colors.map((c) => (
               <button
                 key={c}
                 onClick={() => setColor(c)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  color === c ? "border-[#F7C767] bg-[#F7C767] text-[#111111]" : "border-charcoal/20 bg-white/70 hover:border-charcoal"
+                  color === c ? "border-turquoise bg-turquoise text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {c}
@@ -152,8 +152,8 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       )}
 
       <div className="mt-5 flex items-center gap-2">
-        <p className="mr-2 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Qty</p>
-        <div className="flex items-center gap-3 rounded-full border border-charcoal/20 bg-white/70 px-3 py-1.5">
+        <p className="mr-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Qty</p>
+        <div className="flex items-center gap-3 rounded-full border border-cocoa/20 bg-white/70 px-3 py-1.5">
           <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>
             <Minus size={14} />
           </button>
@@ -167,23 +167,23 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
           </button>
         </div>
         {selectedVariant && selectedVariant.stock <= 5 && selectedVariant.stock > 0 && (
-          <span className="text-xs text-burgundy">Only {selectedVariant.stock} left</span>
+          <span className="text-xs text-lagoon">Only {selectedVariant.stock} left</span>
         )}
-        {!inStock && <span className="text-xs text-charcoal/50">Out of stock</span>}
+        {!inStock && <span className="text-xs text-cocoa/50">Out of stock</span>}
       </div>
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
         <button
           onClick={() => handleAddToCart(false)}
           disabled={!inStock}
-          className="flex-1 rounded-full border border-[#111111] bg-white py-3.5 text-sm font-medium text-[#111111] transition hover:bg-[#111111] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex-1 rounded-full border border-cocoa bg-white py-3.5 text-sm font-medium text-cocoa transition hover:bg-cocoa hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           Add to Cart
         </button>
         <button
           onClick={() => handleAddToCart(true)}
           disabled={!inStock}
-          className="flex-1 rounded-full bg-[#111111] py-3.5 text-sm font-medium text-white transition hover:bg-[#B71D2A] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex-1 rounded-full bg-cocoa py-3.5 text-sm font-medium text-white transition hover:bg-lagoon disabled:cursor-not-allowed disabled:opacity-40"
         >
           Buy Now
         </button>
@@ -193,9 +193,9 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
             toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
           }}
           aria-label="Toggle wishlist"
-          className="flex items-center justify-center rounded-full border border-charcoal/20 p-3.5 hover:border-charcoal"
+          className="flex items-center justify-center rounded-full border border-cocoa/20 p-3.5 hover:border-cocoa"
         >
-          <Heart size={18} className={wished ? "fill-burgundy text-burgundy" : ""} />
+          <Heart size={18} className={wished ? "fill-lagoon text-lagoon" : ""} />
         </button>
         <button
           onClick={async () => {
@@ -208,21 +208,21 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
             }
           }}
           aria-label="Share product"
-          className="flex items-center justify-center rounded-full border border-charcoal/20 p-3.5 hover:border-charcoal"
+          className="flex items-center justify-center rounded-full border border-cocoa/20 p-3.5 hover:border-cocoa"
         >
           <Share2 size={18} />
         </button>
       </div>
 
-      <div className="mt-8 flex flex-col gap-2 border-t border-charcoal/10 pt-6 text-xs text-charcoal/60">
+      <div className="mt-8 flex flex-col gap-2 border-t border-cocoa/10 pt-6 text-xs text-cocoa/60">
         <div className="flex items-center gap-2"><Truck size={14} /> Shipping availability depends on your selected market</div>
         <div className="flex items-center gap-2"><ShieldCheck size={14} /> Order confirmed personally over WhatsApp</div>
       </div>
 
       {product.careInstructions && (
-        <details className="mt-6 border-t border-charcoal/10 pt-4 text-sm">
+        <details className="mt-6 border-t border-cocoa/10 pt-4 text-sm">
           <summary className="cursor-pointer font-medium">Care Instructions</summary>
-          <p className="mt-2 text-charcoal/65">{product.careInstructions}</p>
+          <p className="mt-2 text-cocoa/65">{product.careInstructions}</p>
         </details>
       )}
     </div>

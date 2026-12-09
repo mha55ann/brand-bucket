@@ -17,7 +17,7 @@ export function ShopSortAndCount({ total, sort }: { total: number; sort: string 
 
   return (
     <div className="mb-6 flex items-center justify-between">
-      <p className="text-sm text-charcoal/60">{total} product{total === 1 ? "" : "s"}</p>
+      <p className="text-sm text-cocoa/60">{total} product{total === 1 ? "" : "s"}</p>
       <select
         value={sort}
         onChange={(e) => {
@@ -25,7 +25,7 @@ export function ShopSortAndCount({ total, sort }: { total: number; sort: string 
           params.set("sort", e.target.value);
           router.push(`${pathname}?${params.toString()}`);
         }}
-        className="rounded-full border border-charcoal/15 bg-ivory px-3 py-2 text-sm text-charcoal shadow-sm outline-none focus:border-[#F7C767]"
+        className="rounded-full border border-cocoa/15 bg-parchment px-3 py-2 text-sm text-cocoa shadow-sm outline-none focus:border-lagoon"
         aria-label="Sort products"
       >
         {sortOptions.map((o) => (

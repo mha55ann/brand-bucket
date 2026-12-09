@@ -52,7 +52,7 @@ export function WishlistPage({ market }: { market: MarketCode }) {
       <h1 className="section-heading mt-2 mb-8 uppercase">Your Wishlist</h1>
 
       {loaded && products.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-20 text-center text-charcoal/60">
+        <div className="flex flex-col items-center gap-3 py-20 text-center text-cocoa/60">
           <Heart size={36} strokeWidth={1} />
           <p>You haven&apos;t saved anything yet.</p>
         </div>

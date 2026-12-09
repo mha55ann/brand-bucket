@@ -113,7 +113,7 @@ export function AccountPanel() {
               minLength={register ? 12 : 1}
             />
           </label>
-          <button disabled={busy} className="bg-charcoal text-white p-3 rounded-full">
+          <button disabled={busy} className="bg-cocoa text-white p-3 rounded-full">
             {register ? "Create account" : "Sign in"}
           </button>
           <button type="button" className="underline" onClick={() => setRegister(!register)}>

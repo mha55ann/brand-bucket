@@ -27,10 +27,10 @@ export interface ProductCardData {
 }
 
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
-  if (p.isBestseller) return { label: "Bestseller", className: "bg-[#AC8887] text-white" };
-  if (p.isTrending) return { label: "Trending", className: "bg-burgundy text-ivory" };
-  if (p.isNewArrival) return { label: "New", className: "bg-[#E07A5F] text-white" };
-  if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-[#AC8887] text-white" };
+  if (p.isBestseller) return { label: "Bestseller", className: "bg-espresso text-white" };
+  if (p.isTrending) return { label: "Trending", className: "bg-lagoon text-parchment" };
+  if (p.isNewArrival) return { label: "New", className: "bg-turquoise text-cocoa" };
+  if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-espresso text-white" };
   return null;
 }
 
@@ -74,7 +74,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
       style={{ animationDelay: `${Math.min(index, 6) * 0.05}s` }}
     >
       <div>
-        <div className="product-media relative aspect-[3/4] overflow-hidden rounded-sm bg-[#F1EAE4]">
+        <div className="product-media relative aspect-[3/4] overflow-hidden rounded-sm bg-parchment">
           <Link href={`/product/${product.slug}`} aria-label={product.name}><Image
             src={product.thumbnail}
             alt={product.name}
@@ -88,7 +88,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             </span>
           )}
           {discount > 0 && (
-            <span className="absolute right-3 top-3 rounded-sm bg-[#E07A5F] px-2.5 py-1 text-[10px] font-semibold text-white">
+            <span className="absolute right-3 top-3 rounded-sm bg-turquoise px-2.5 py-1 text-[10px] font-semibold text-cocoa">
               -{discount}%
             </span>
           )}
@@ -99,36 +99,36 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
               toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
             }}
             aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished}
-            className="absolute right-3 top-12 grid h-10 w-10 place-items-center rounded-full bg-[#FEFAF5]/95 shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
+            className="absolute right-3 top-12 grid h-10 w-10 place-items-center rounded-full bg-sand/95 shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
           >
-            <Heart size={15} className={wished ? "fill-burgundy text-burgundy" : "text-charcoal"} />
+            <Heart size={15} className={wished ? "fill-lagoon text-lagoon" : "text-cocoa"} />
           </button>
 
           {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs">Choose options</Link> : product.inStock ? (
             <button
               onClick={quickAdd}
-              className="absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-[#2B2323]/95 py-2.5 text-xs font-medium tracking-wide text-white opacity-100 transition-colors duration-200 hover:bg-[#AC8887]"
+              className="absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-cocoa/95 py-2.5 text-xs font-medium tracking-wide text-white opacity-100 transition-colors duration-200 hover:bg-espresso"
             >
               <Plus size={13} /> Quick Add
             </button>
           ) : (
-            <span className="absolute inset-x-3 bottom-3 rounded-full bg-charcoal/70 py-2.5 text-center text-xs text-ivory">
+            <span className="absolute inset-x-3 bottom-3 rounded-full bg-cocoa/70 py-2.5 text-center text-xs text-parchment">
               Out of Stock
             </span>
           )}
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <h3 className="line-clamp-2 font-display text-lg leading-tight text-[#2B2323] sm:text-xl"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
+          <h3 className="line-clamp-2 font-display text-lg leading-tight text-cocoa sm:text-xl"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#2B2323]">{formatPaise(eff, product.currency ?? "PKR")}</span>
+            <span className="text-sm font-bold text-cocoa">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
-              <span className="text-xs text-charcoal/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
+              <span className="text-xs text-cocoa/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
             )}
           </div>
           {product.rating != null && product.reviewCount != null && product.reviewCount > 0 && (
-            <div className="flex items-center gap-1 text-xs text-charcoal/50">
-              <Star size={11} className="fill-gold text-gold" />
+            <div className="flex items-center gap-1 text-xs text-cocoa/50">
+              <Star size={11} className="fill-lagoon text-lagoon" />
               <span>{product.rating.toFixed(1)}</span>
               <span>({product.reviewCount})</span>
             </div>

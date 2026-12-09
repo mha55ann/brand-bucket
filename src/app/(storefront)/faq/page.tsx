@@ -13,7 +13,7 @@ const faqs = [
 export default function FaqPage() {
   return (
     <div className="container-luxe max-w-3xl py-14">
-      <div className="rounded-[24px] bg-[#111111] p-6 text-white shadow-[0_20px_45px_rgba(0,0,0,0.12)] sm:p-8">
+      <div className="rounded-[24px] bg-cocoa p-6 text-white shadow-[0_20px_45px_rgba(0,0,0,0.12)] sm:p-8">
         <h1 className="section-heading mb-6 text-white">Frequently Asked Questions</h1>
         <div className="flex flex-col divide-y divide-white/10">
           {faqs.map((f) => (

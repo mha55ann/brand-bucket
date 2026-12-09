@@ -51,7 +51,7 @@ export function CardCheckout({ currency, shipping }: { currency: string; shippin
       </Link>
       <button
         type="button"
-        className="bg-charcoal text-white rounded-full p-3"
+        className="bg-cocoa text-white rounded-full p-3"
         disabled={busy || !lines.length || lines.some((l) => (l.currency ?? "PKR") !== currency)}
         onClick={pay}
       >
