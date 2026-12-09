@@ -99,7 +99,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
               toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
             }}
             aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished}
-            className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-[#FEFAF5]/95 shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
+            className="absolute right-3 top-12 grid h-10 w-10 place-items-center rounded-full bg-[#FEFAF5]/95 shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
           >
             <Heart size={15} className={wished ? "fill-burgundy text-burgundy" : "text-charcoal"} />
           </button>
