@@ -14,7 +14,7 @@
  * `drizzle-orm/node-postgres` + `pgTable`, keep every column name and shape
  * identical, and point DATABASE_URL at Postgres.
  */
-import { sqliteTable, blob, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { primaryKey, sqliteTable, blob, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 import { createId } from "@/lib/id";
 
@@ -172,6 +172,11 @@ export const paymentProofs = sqliteTable("payment_proofs", {
   image: blob("image", { mode: "buffer" }).notNull(),
   expiresAt: integer("expires_at", { mode: "timestamp" }),
 });
+export const savedBags=sqliteTable("saved_bags",{
+ accountId:text("account_id").notNull().references(()=>accounts.id,{onDelete:"cascade"}),
+ market:text("market").notNull(),items:text("items").notNull(),
+ updatedAt:integer("updated_at",{mode:"timestamp"}).notNull(),
+}, t=>({pk:primaryKey({columns:[t.accountId,t.market]})}));
 export const customers = sqliteTable("customers", {
   id: id(),
   name: text("name").notNull(),
@@ -193,6 +198,12 @@ export const customers = sqliteTable("customers", {
 
 export const orders = sqliteTable("orders", {
   id: id(),
+  currency:text("currency").notNull().default("PKR"),
+  market:text("market").notNull().default("PK"),
+  couponCode:text("coupon_code"),
+  couponDiscount:integer("coupon_discount").notNull().default(0),
+  tax:integer("tax").notNull().default(0),
+  gatewaySession:text("gateway_session").unique(),
   checkoutKey: text("checkout_key").unique(),
   requestHash: text("request_hash"),
   reservedUntil: integer("reserved_until", { mode: "timestamp" }),

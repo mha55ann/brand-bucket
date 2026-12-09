@@ -17,6 +17,7 @@ export function MarketSwitcher({ market }: { market: MarketCode }) {
   const clearCart = useCartStore((state) => state.clear);
   async function changeMarket(nextMarket: MarketCode) {
     if (nextMarket === market || busy) return;
+    if (useCartStore.getState().lines.length && !window.confirm("Switching shopping country clears your current bag. Continue?")) return;
     setBusy(true);
     try {
       const response = await fetch("/api/market", {

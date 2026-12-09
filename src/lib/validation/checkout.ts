@@ -40,6 +40,7 @@ export const createOrderSchema = z.object({
   items: z.array(cartItemSchema).min(1, "Your bag is empty").max(50),
   orderType: z.enum(["STANDARD", "COD"]),
   paymentMethod: z.enum(["EASYPAISA", "JAZZCASH", "SADAPAY"]).optional(),
+  couponCode:z.string().trim().max(32).optional(),
   expectedTotal: z.number().int().nonnegative().optional(),
   paymentProofId: z.string().min(1).max(128).optional(),
 }).superRefine((data, ctx) => {

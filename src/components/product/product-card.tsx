@@ -23,7 +23,7 @@ export interface ProductCardData {
   isFeatured?: boolean;
   rating?: number;
   reviewCount?: number;
-  firstVariantId?: string;
+  quickVariant?: {id:string;stock:number;size:string|null;color:string|null};
 }
 
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
@@ -44,19 +44,19 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
 
   function quickAdd(e: React.MouseEvent) {
     e.preventDefault();
-    if (!product.inStock) return;
+    if (!product.quickVariant) return;
     addLine({
       productId: product.id,
-      variantId: product.firstVariantId ?? product.id,
+      variantId: product.quickVariant.id,
       slug: product.slug,
       name: product.name,
-      size: null,
-      color: null,
+      size: product.quickVariant.size,
+      color: product.quickVariant.color,
       unitPrice: eff,
       currency: product.currency ?? "PKR",
       image: product.thumbnail,
       quantity: 1,
-      maxStock: 99,
+      maxStock: Math.min(20,product.quickVariant.stock),
     });
     toast("Added to your bag", "success");
   }
@@ -73,15 +73,15 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
       className="animate-fade-up group relative"
       style={{ animationDelay: `${Math.min(index, 6) * 0.05}s` }}
     >
-      <Link href={`/product/${product.slug}`} className="block">
+      <div>
         <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] border border-black/5 bg-[#f7f3ee] shadow-[0_16px_40px_rgba(0,0,0,0.08)] transition-shadow duration-500 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
-          <Image
+          <Link href={`/product/${product.slug}`} aria-label={product.name}><Image
             src={product.thumbnail}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover transition duration-500 ease-out group-hover:scale-105"
-          />
+          /></Link>
           {badge && (
             <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest ${badge.className}`}>
               {badge.label}
@@ -99,15 +99,15 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
               toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
             }}
             aria-label="Toggle wishlist"
-            className="absolute bottom-3 right-3 rounded-full bg-ivory/90 p-2 opacity-0 shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:opacity-100 focus-visible:opacity-100"
+            className="absolute top-12 right-3 rounded-full bg-ivory/90 p-2 opacity-100 shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:opacity-100 focus-visible:opacity-100"
           >
             <Heart size={15} className={wished ? "fill-burgundy text-burgundy" : "text-charcoal"} />
           </button>
 
-          {product.inStock ? (
+          {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs">Choose options</Link> : product.inStock ? (
             <button
               onClick={quickAdd}
-              className="absolute inset-x-3 bottom-3 flex translate-y-10 items-center justify-center gap-1.5 rounded-full bg-[#111111] py-2.5 text-xs font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+              className="absolute inset-x-3 bottom-3 flex translate-y-0 items-center justify-center gap-1.5 rounded-full bg-[#111111] py-2.5 text-xs font-medium text-white opacity-100 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
             >
               <Plus size={13} /> Quick Add
             </button>
@@ -119,7 +119,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90">{product.name}</h3>
+          <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-[#2B2323]">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
@@ -134,7 +134,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             </div>
           )}
         </div>
-      </Link>
+      </div>
     </div>
   );
 }

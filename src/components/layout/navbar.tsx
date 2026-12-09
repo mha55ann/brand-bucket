@@ -1,5 +1,6 @@
 "use client";
 
+import {useDialogFocus} from "./use-dialog-focus";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
@@ -12,13 +13,14 @@ import type { MarketCode } from "@/lib/market";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
-  { href: "/shop?category=handbags", label: "Handbags" },
-  { href: "/shop?category=shoes", label: "Shoes" },
+  { href: "/account", label: "My account" },
+  { href: "/wishlist", label: "Wishlist" },
   { href: "/shop?sort=newest", label: "New Arrivals" },
 ];
 
 export function Navbar({ storeName, market }: { storeName: string; market: MarketCode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menu=useDialogFocus(mobileOpen,()=>setMobileOpen(false));
   const openDrawer = useCartStore((s) => s.openDrawer);
   const count = useCartStore((s) => cartCount(s.lines));
 
@@ -48,7 +50,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
       <AnimatePresence>
         {mobileOpen && <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-[#2B2323]/45" onClick={() => setMobileOpen(false)} />
-          <motion.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "tween", duration: 0.28 }} className="fixed left-0 top-0 z-50 h-full w-80 bg-[#FEFAF5] p-6 text-[#2B2323] shadow-2xl">
+          <motion.nav ref={menu} aria-modal="true" role="dialog" aria-label="Shop navigation" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "tween", duration: 0.28 }} className="fixed left-0 top-0 z-50 h-full w-80 bg-[#FEFAF5] p-6 text-[#2B2323] shadow-2xl">
             <div className="mb-8 flex items-center justify-between">
               <span className="font-display text-lg uppercase tracking-[0.1em]">{storeName}</span>
               <button onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={22} /></button>
@@ -56,7 +58,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
             <nav className="flex flex-col gap-5 text-[#514B45]">
               {navLinks.map((l) => <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="text-base font-medium transition hover:text-[#8F6E6D]">{l.label}</Link>)}
             </nav>
-          </motion.div>
+          </motion.nav>
         </>}
       </AnimatePresence>
     </header>

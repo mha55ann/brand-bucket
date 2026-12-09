@@ -84,7 +84,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 </td>
                 <td className="px-4 py-3">{o.customer.name}<br /><span className="text-xs text-charcoal/50">{o.customer.phone}</span></td>
                 <td className="px-4 py-3 text-charcoal/60">{new Date(o.createdAt).toLocaleDateString("en-IN")}</td>
-                <td className="px-4 py-3">{formatPaise(o.total)}</td>
+                <td className="px-4 py-3">{formatPaise(o.total,o.currency)}</td>
                 <td className="px-4 py-3">{o.orderType === "COD" ? `Yes (${formatPaise(o.advanceAmount ?? 0)} adv.)` : "—"}</td>
                 <td className="px-4 py-3"><StatusBadge value={o.status} /></td>
                 <td className="px-4 py-3"><StatusBadge value={o.paymentStatus} /></td>

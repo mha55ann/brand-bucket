@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import {useDialogFocus} from "@/components/layout/use-dialog-focus";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore, cartSubtotal, cartCount } from "@/lib/cart-store";
@@ -9,6 +10,7 @@ import { formatPaise } from "@/lib/money";
 
 export function CartDrawer() {
   const { lines, isDrawerOpen, closeDrawer, removeLine, setQuantity } = useCartStore();
+  const dialog=useDialogFocus(isDrawerOpen,closeDrawer);
   const subtotal = cartSubtotal(lines);
   const count = cartCount(lines);
   const currency = lines[0]?.currency ?? "PKR";
@@ -31,7 +33,7 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-ivory shadow-2xl"
-            role="dialog"
+            ref={dialog} aria-modal="true" role="dialog"
             aria-label="Shopping bag"
           >
             <div className="flex items-center justify-between border-b border-charcoal/10 px-6 py-5">

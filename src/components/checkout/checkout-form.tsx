@@ -106,6 +106,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
       }
 
       setAuthState("ready");
+      window.dispatchEvent(new Event("bb-account-login"));
       setAccountId(data.customer.id);
       setAuthForm(f => ({...f,password:""}));
       setForm((current) => ({
@@ -121,7 +122,10 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
   }
 
   const subtotal = cartSubtotal(lines);
-  const quote = quoteOrder(subtotal, orderType, {deliveryFee, freeDeliveryAbove, codAdvancePercent});
+  const [coupon,setCoupon]=useState({code:"",percent:0});
+  const [couponText,setCouponText]=useState("");
+  const couponDiscount=Math.round(subtotal*coupon.percent/100);
+  const quote = quoteOrder(subtotal-couponDiscount, orderType, {deliveryFee, freeDeliveryAbove, codAdvancePercent});
   const total = quote.total;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -167,6 +171,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
       const payload = {
           orderType,
           paymentMethod: orderType === "STANDARD" ? paymentMethod : undefined,
+          couponCode:coupon.code || undefined,
           expectedTotal:total,
           paymentProofId:orderType === "STANDARD" ? paymentProofId : undefined,
           customer: {
@@ -273,7 +278,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
           <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-charcoal/50">Customer Information</legend>
           <button type="button" className="self-end text-sm underline" onClick={async()=>{
             const response=await fetch("/api/customer/session",{method:"DELETE"});
-            if(response.ok){setForm(initialForm);setAccountId("");receipt.current=null;setAuthState("needs-login");}
+            if(response.ok){window.dispatchEvent(new Event("bb-account-logout"));setForm(initialForm);setAccountId("");receipt.current=null;setAuthState("needs-login");}
           }}>Switch account</button>
           <Field label="Full Name" error={fieldErrors.fullName}>
             <input required value={form.fullName} onChange={(e) => update("fullName", e.target.value)} className={inputClass} />
@@ -367,6 +372,12 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
 
       <div className="h-fit rounded-[24px] border border-charcoal/10 bg-[#111111] p-6 text-white shadow-[0_18px_45px_rgba(0,0,0,0.14)]">
         <h2 className="mb-4 font-display text-xl uppercase tracking-[-0.04em]">Order Summary</h2>
+        <label className="block mb-3">Coupon <input className="rounded p-1 text-black" value={couponText} onChange={e=>{setCouponText(e.target.value);setCoupon({code:"",percent:0})}}/></label>
+        <button type="button" className="mb-3 underline" onClick={async()=>{
+          try{const res=await fetch("/api/coupons",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:couponText})});const data=await res.json();
+          if(res.ok)setCoupon({code:data.code,percent:data.percent});else toast(data.error,"error");}catch{toast("Unable to check coupon.","error");}
+        }}>Apply coupon</button>
+        {coupon.code && <p>{coupon.code}: −{formatPaise(couponDiscount,currency)}</p>}
         <ul className="flex flex-col gap-4">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-3">

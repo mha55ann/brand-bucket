@@ -78,7 +78,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       currency: product.currency,
       image: product.thumbnail,
       quantity: qty,
-      maxStock: selectedVariant.stock,
+      maxStock: Math.min(20,selectedVariant.stock),
     });
     toast(goToCheckout ? "Redirecting to checkout" : "Added to your bag", "success");
     if (goToCheckout) router.push("/checkout");
@@ -160,7 +160,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
           <span className="w-5 text-center tabular-nums">{qty}</span>
           <button
             aria-label="Increase quantity"
-            onClick={() => setQty((q) => Math.min(q + 1, selectedVariant?.stock ?? 1))}
+            onClick={() => setQty((q) => Math.min(20,q + 1, selectedVariant?.stock ?? 1))}
             disabled={!inStock || qty >= (selectedVariant?.stock ?? 1)}
           >
             <Plus size={14} />

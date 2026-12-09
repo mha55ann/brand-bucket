@@ -1,3 +1,4 @@
+import {siteUrl} from "@/lib/site-url";
 import type { Metadata } from "next";
 import "./globals.css";
 import { getSettings } from "@/lib/settings";
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${storeName} — ${tagline}`, template: `%s | ${storeName}` },
     description: "The Brand Bucket brings together handbags, shoes and fashion accessories in a refined boutique shopping experience.",
-    metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+    metadataBase: new URL(siteUrl()),
     icons: { icon: "/brand-bucket-logo.svg", shortcut: "/brand-bucket-logo.svg", apple: "/brand-bucket-logo.svg" },
     openGraph: {
       title: `${storeName} — ${tagline}`,

@@ -25,6 +25,7 @@ export interface WhatsappOrderPayload {
   subtotal: number;
   deliveryFee: number;
   discountTotal: number;
+  couponDiscount?: number;
   total: number;
   orderType: "STANDARD" | "COD";
   codAdvancePercent?: number | null;
@@ -67,7 +68,8 @@ export function buildWhatsappMessage(p: WhatsappOrderPayload): string {
   });
   lines.push("");
   lines.push(`Subtotal: ${fmt(p.subtotal)}`);
-  if (p.discountTotal > 0) lines.push(`Discount: -${fmt(p.discountTotal)}`);
+  if (p.discountTotal > 0) lines.push(`Sale savings included in subtotal: ${fmt(p.discountTotal)}`);
+  if (p.couponDiscount) lines.push(`Coupon: -${fmt(p.couponDiscount)}`);
   lines.push(`Delivery: ${p.deliveryFee > 0 ? fmt(p.deliveryFee) : "Free"}`);
   lines.push(`Total: ${fmt(p.total)}`);
   lines.push("");

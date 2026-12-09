@@ -32,7 +32,7 @@ const input = z.discriminatedUnion("action", [
   credentials.extend({
     action: z.literal("register"),
     fullName: z.string().trim().min(2).max(120),
-    mobile: phoneSchema,
+    mobile: z.union([phoneSchema,z.string().regex(/^\+[1-9]\d{7,14}$/)]),
   }),
 ]);
 export async function GET(req: Request) {

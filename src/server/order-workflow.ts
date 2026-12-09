@@ -17,11 +17,21 @@ async function restoreStock(tx: Tx, orderId: string) {
 }
 export async function expireReservations() {
   const due = await db
-    .select({ id: orders.id })
+    .select({ id: orders.id, gatewaySession:orders.gatewaySession })
     .from(orders)
     .where(lt(orders.reservedUntil, new Date()))
     .limit(100);
-  for (const { id } of due) {
+  for (const { id,gatewaySession } of due) {
+    if(gatewaySession){
+      const {gateway,settleSession}=await import("./gateway");
+      try {
+        const session = await gateway().checkout.sessions.retrieve(gatewaySession);
+        await settleSession(session, session.status === "expired");
+      } catch {
+        console.error("Reservation reconciliation deferred for order", id);
+      }
+      continue;
+    }
     await db.transaction(async (tx) => {
       const [expired] = await tx
         .update(orders)
@@ -42,6 +52,10 @@ export async function updateOrder(
   return db.transaction(async (tx) => {
     const [prev] = await tx.select().from(orders).where(eq(orders.id, id));
     if (!prev) return null;
+    const [paymentRecord]=await tx.select({method:payments.method}).from(payments).where(eq(payments.orderId,id));
+    if(paymentRecord?.method==="STRIPE" && prev.paymentStatus!=="FULLY_PAID" && prev.paymentStatus!=="REFUNDED" &&
+      ((patch.status && patch.status!==prev.status)||(patch.paymentStatus && patch.paymentStatus!==prev.paymentStatus)))
+      throw new WorkflowError("Await the payment provider's confirmation or expiry.");
     const status = patch.status ?? prev.status;
     const payment = patch.paymentStatus ?? prev.paymentStatus;
     if (status !== prev.status && !nextOrderStatuses[prev.status]?.includes(status))

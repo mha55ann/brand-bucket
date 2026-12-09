@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { eq } from "drizzle-orm";
 import { POST as account, DELETE as logout } from "@/app/api/customer/session/route";
 import { POST as upload } from "@/app/api/payment-proof/route";
@@ -13,12 +13,17 @@ import {
   paymentProofs,
   products,
   productVariants,
+  savedBags,
   settings,
 } from "@/db/schema";
 import { createOrder } from "../orders";
 import { expireReservations, updateOrder } from "../order-workflow";
 import { quoteOrder } from "@/lib/order-pricing";
 import sharp from "sharp";
+import { gateway } from "../gateway";
+import { POST as webhook } from "@/app/api/card/webhook/route";
+import { accountOrders, recoverBag } from "../customer-account";
+import { cardInventory } from "@/lib/product-card-data";
 
 async function fixture() {
   const key = crypto.randomUUID();
@@ -152,5 +157,82 @@ describe("checkout lifecycle", () => {
       advanceAmount: 11000,
       remainingAmount: 11000,
     });
+  });
+});
+
+describe("regional storefront and checkout", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("requires selection for multiple variants and ignores archived stock", () => {
+    const v = { id: "one", stock: 3, size: "M", color: null, archived: false };
+    expect(cardInventory([v]).quickVariant?.id).toBe("one");
+    expect(cardInventory([v, { ...v, id: "two", stock: 0 }]).quickVariant).toBeUndefined();
+    expect(cardInventory([{ ...v, archived: true }]).inStock).toBe(false);
+  });
+  it.each(["completed", "expired"])("processes signed %s callbacks exactly once", async (status) => {
+    const { input, checkout, stock } = await fixture();
+    for (const [key, value] of Object.entries({
+      STRIPE_CHECKOUT_MARKETS: "UK",
+      STRIPE_SECRET_KEY: "sk_test_fixture",
+      STRIPE_WEBHOOK_SECRET: "whsec_fixture",
+      NEXT_PUBLIC_SITE_URL: "https://store.example",
+      SHIPPING_UK_MINOR: "400",
+      STORE_COUPONS_JSON: '{"TEST":10}',
+    }))
+      vi.stubEnv(key, value);
+    await db
+      .update(products)
+      .set({ markets: '["UK"]', regionalPrices: '{"UK":{"price":2000,"salePrice":1500}}' })
+      .where(eq(products.id, input.items[0]!.productId));
+    await db
+      .insert(savedBags)
+      .values({ accountId: checkout.accountId, market: "UK", updatedAt: new Date(), items: JSON.stringify(input.items) });
+    expect(await recoverBag(checkout.accountId, "UK")).toMatchObject([
+      { unitPrice: 1500, currency: "GBP", quantity: 2 },
+    ]);
+    expect(await recoverBag(checkout.accountId, "US")).toEqual([]);
+    const { order } = await createOrder(
+      { ...input, paymentMethod: undefined, paymentProofId: undefined, couponCode: "TEST" },
+      "UK",
+      { ...checkout, hosted: true },
+    );
+    expect(order).toMatchObject({ subtotal: 3000, couponDiscount: 300, currency: "GBP", total: 3100 });
+    const data = {
+      id: "cs_" + order.id,
+      client_reference_id: order.id,
+      metadata: { orderId: order.id },
+      status: status === "completed" ? "complete" : "expired",
+      payment_status: status === "completed" ? "paid" : "unpaid",
+      currency: "gbp",
+      amount_subtotal: 2700,
+      amount_total: 3200,
+      total_details: { amount_tax: 100 },
+      collected_information: {
+        shipping_details: {
+          name: "Buyer",
+          address: { country: "GB", line1: "1 High Street", city: "London" },
+        },
+      },
+    };
+    const payload = JSON.stringify({ type: "checkout.session." + status, data: { object: data } });
+    const signature = gateway().webhooks.generateTestHeaderString({ payload, secret: "whsec_fixture" });
+    const send = (sig: string) =>
+      webhook(
+        new Request("https://store.example/api/card/webhook", {
+          method: "POST",
+          headers: { "stripe-signature": sig },
+          body: payload,
+        }),
+      );
+    expect((await send("")).status).toBe(400);
+    expect((await send(signature)).status).toBe(200);
+    expect((await send(signature)).status).toBe(200);
+    expect(await stock()).toBe(status === "completed" ? 2 : 4);
+    expect((await accountOrders(checkout.accountId))[0]).toMatchObject(
+      status === "completed"
+        ? { payment: "FULLY_PAID", total: 3200, status: "CONFIRMED" }
+        : { status: "CANCELLED" },
+    );
+    expect(await accountOrders("other")).toEqual([]);
+    expect(await recoverBag(checkout.accountId, "UK")).toHaveLength(status === "completed" ? 0 : 1);
   });
 });

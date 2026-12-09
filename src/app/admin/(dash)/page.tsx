@@ -21,7 +21,7 @@ export default async function AdminDashboardPage() {
     { label: "Confirmed Orders", value: stats.confirmed },
     { label: "Delivered Orders", value: stats.delivered },
     { label: "Cancelled Orders", value: stats.cancelled },
-    { label: "Payments received (net of refunds)", value: formatPaise(stats.revenue) },
+    { label: "Payments received (PKR)", value: formatPaise(stats.revenue) },
     { label: "Pending Advances", value: formatPaise(stats.pendingAdvance) },
     { label: "Products", value: stats.totalProducts },
     { label: "Low Stock Items", value: stats.lowStock },
@@ -83,7 +83,7 @@ export default async function AdminDashboardPage() {
                     <Link href={`/admin/orders/${o.id}`} className="text-gold hover:underline">{o.orderNumber}</Link>
                   </td>
                   <td className="py-2.5 pr-4">{o.customer.name}</td>
-                  <td className="py-2.5 pr-4">{formatPaise(o.total)}</td>
+                  <td className="py-2.5 pr-4">{formatPaise(o.total,o.currency)}</td>
                   <td className="py-2.5 pr-4">{o.status}</td>
                   <td className="py-2.5 pr-4">{o.paymentStatus}</td>
                 </tr>

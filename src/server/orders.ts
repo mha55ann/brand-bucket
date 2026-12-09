@@ -1,3 +1,8 @@
+import {clearPurchasedBag} from "./customer-account";
+import {couponPercent} from "./promotions";
+import {cardShipping} from "./card-market";
+import {getMarketPricing} from "@/lib/regional-pricing";
+import {MARKETS} from "@/lib/market-types";
 import { createHash } from "node:crypto";
 import { quoteOrder } from "@/lib/order-pricing";
 import { expireReservations } from "./order-workflow";
@@ -39,10 +44,14 @@ export class OrderError extends Error {
 export async function createOrder(
   input: CreateOrderInput,
   market: MarketCode = "PK",
-  checkout?: { accountId: string; key: string },
+  checkout?: { accountId: string; key: string; hosted?:boolean },
 ) {
   if (input.items.length === 0) throw new OrderError("Your bag is empty", "EMPTY_CART");
 
+  const hosted=checkout?.hosted===true;
+  const shipping=hosted?cardShipping(market):null;
+  if ((hosted && (shipping===null || input.orderType!=="STANDARD")) || (!hosted && market!=="PK"))
+    throw new OrderError("Checkout is unavailable for this market.","CHECKOUT_CONFLICT");
   const settings = await getSettings();
   if (input.orderType === "COD" && !settings.codEnabled) {
     throw new OrderError("Cash on Delivery is currently unavailable", "COD_DISABLED");
@@ -58,7 +67,7 @@ export async function createOrder(
     merged.set(line.variantId, { ...line, quantity });
   }
   const checkoutKey = checkout ? checkout.accountId + ":" + checkout.key : null;
-  const fingerprint = createHash("sha256").update(JSON.stringify(input)).digest("hex");
+  const fingerprint = createHash("sha256").update(JSON.stringify([input,market,hosted])).digest("hex");
   const variantIds = input.items.map((i) => i.variantId);
   const productIds = [...new Set(input.items.map((i) => i.productId))];
 
@@ -75,7 +84,7 @@ export async function createOrder(
         };
       }
     }
-    if (input.orderType === "STANDARD") {
+    if (input.orderType === "STANDARD" && !hosted) {
       if (!checkout || !input.paymentProofId || !input.paymentMethod)
         throw new OrderError("Upload your payment receipt.", "CHECKOUT_CONFLICT");
       const [proof] = await tx
@@ -135,10 +144,12 @@ export async function createOrder(
         );
       }
 
-      const unitPrice = effectivePrice(product.price, product.salePrice);
+      const pricing=getMarketPricing(product,market);
+      if(!pricing)throw new OrderError("Item unavailable in this market.","PRODUCT_UNAVAILABLE");
+      const unitPrice = effectivePrice(pricing.price, pricing.salePrice);
       const lineTotal = unitPrice * line.quantity;
       subtotal += lineTotal;
-      discountTotal += (product.price - unitPrice) * line.quantity;
+      discountTotal += (pricing.price - unitPrice) * line.quantity;
 
       preparedItems.push({
         productId: product.id,
@@ -167,7 +178,10 @@ export async function createOrder(
       }
     }
 
-    const quote = quoteOrder(subtotal, input.orderType, settings);
+    const percent=couponPercent(input.couponCode);
+    if(percent===null)throw new OrderError("Coupon is unavailable.","CHECKOUT_CONFLICT");
+    const couponDiscount=Math.round(subtotal*percent/100);
+    const quote = quoteOrder(subtotal-couponDiscount, input.orderType, hosted ? {deliveryFee:shipping!,freeDeliveryAbove:null,codAdvancePercent:0} : settings);
     const deliveryFee = quote.shipping + quote.codFee;
     const { total } = quote;
     if (input.expectedTotal != null && input.expectedTotal !== total)
@@ -228,6 +242,7 @@ export async function createOrder(
         lineTotal: i.lineTotal,
       })),
       subtotal,
+      couponDiscount,
       deliveryFee,
       discountTotal,
       total,
@@ -235,18 +250,18 @@ export async function createOrder(
       codAdvancePercent,
       advanceAmount,
       remainingAmount,
-      currency: settings.currency,
+      currency: MARKETS[market].currency,
     });
     const paymentDetails =
       input.orderType === "COD"
         ? "\nPayment method: Cash on Delivery"
-        : "\nPayment method: " + input.paymentMethod + "\nReceipt submitted for manual verification.";
+        : hosted ? "\nPayment method: Hosted card checkout" : "\nPayment method: " + input.paymentMethod + "\nReceipt submitted for manual verification.";
     const completeWhatsappMessage = whatsappMessage + paymentDetails;
 
     const [order] = await tx
       .insert(orders)
       .values({
-        orderNumber,
+        orderNumber, currency:MARKETS[market].currency,market,couponCode:input.couponCode?.toUpperCase(),couponDiscount,
         checkoutKey,
         requestHash: fingerprint,
         reservedUntil: new Date(Date.now() + 24 * 60 * 60 * 1000),
@@ -269,13 +284,14 @@ export async function createOrder(
 
     await tx.insert(payments).values({
       orderId: order!.id,
-      method: input.paymentMethod ?? "COD",
+      method: hosted?"STRIPE":input.paymentMethod ?? "COD",
       proofId: input.paymentProofId ?? null,
     });
     for (const item of preparedItems) {
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
+    if (!hosted && checkout) await clearPurchasedBag(tx,checkout.accountId,market,preparedItems);
     return {
       order: order!,
       whatsappMessage: completeWhatsappMessage,

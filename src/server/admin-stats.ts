@@ -18,7 +18,7 @@ export async function getDashboardStats() {
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "CANCELLED")).then((r) => r[0]?.c ?? 0),
     db
       .select({ total: sql<number>`coalesce(sum(CASE WHEN ${orders.paymentStatus} = 'FULLY_PAID' THEN ${orders.total} WHEN ${orders.paymentStatus} = 'ADVANCE_RECEIVED' THEN coalesce(${orders.advanceAmount},0) ELSE 0 END),0)` })
-      .from(orders)
+      .from(orders).where(eq(orders.currency,"PKR"))
 
       .then((r) => r[0]?.total ?? 0),
     db

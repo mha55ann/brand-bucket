@@ -139,7 +139,7 @@ npx drizzle-kit push  # Apply the current schema to the database
 
 Brand Bucket supports three storefront markets: Pakistan (PK), United Kingdom (UK), and United States (US). The storefront remembers the visitor's selected market in a secure, HTTP-only cookie. Products are shown only in markets selected in the admin product editor. Each product stores independent PKR, GBP and USD amounts in integer minor units. A UK or US market cannot be enabled unless that product has a valid local-currency price. Product cards, detail pages, discounts, shop price filters and sorting use the selected market price. The UK and US views now provide market-specific catalog visibility and GBP/USD product pricing. Their checkout remains disabled until local shipping, taxes, payment processing and address validation are configured. New products default to Pakistan only.
 
-After pulling schema changes, apply them to the database with `npx drizzle-kit push`. Review each product's market assignments in Admin → Products before opening the UK or US storefront. Product price fields currently use the store's base PKR amount; separate GBP and USD price lists and country-specific shipping/tax rules still need to be configured before accepting international orders.
+Review product market assignments and local prices in Admin → Products before opening each market.
 
 ## Product Management
 
@@ -341,3 +341,11 @@ mark an order returned only after accepting its items back into inventory.
 Set the trusted reverse proxy to overwrite client IP headers. Customer sign-in
 and upload limits use the shared database. Production admin sessions require
 a strong AUTH_SECRET. Resetting admin credentials revokes existing admin sessions.
+
+## Regional checkout and customer accounts
+
+For an existing store, back up the database and apply the outstanding migrations in order. After 0002, apply `drizzle/0003_storefront_growth.sql` before deploying the new application. It preserves existing orders as PK/PKR.
+
+Customers can sign in at `/account` to see fulfillment and payment status and recover a saved bag for the current market. Recovery checks current stock and prices. Recovery happens in the storefront. Set `STORE_COUPONS_JSON` to a JSON object mapping uppercase coupon codes to integer percentage discounts from 1 to 90. An empty object disables coupons.
+
+To enable hosted card checkout, set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin, configure `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, and set `STRIPE_CHECKOUT_MARKETS` to a comma-separated list such as `UK,US`. Set `SHIPPING_UK_MINOR` in pence and `SHIPPING_US_MINOR` in cents. Zero enables free shipping. Configure card payments, Stripe Tax registrations and the default product tax code for the merchandise. The hosted order uses one merchandise line and a separate shipping charge. Connect `/api/card/webhook` to the checkout.session.completed and checkout.session.expired events. Verify payment, tax, delivery country and expired-session stock release in Stripe test mode before enabling live checkout. Refund money through the provider before recording a refund in admin.

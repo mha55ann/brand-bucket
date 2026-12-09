@@ -15,8 +15,7 @@ type Point = { x: number; y: number; px: number; py: number; z: number; pz: numb
 
 // Explicit three-point tuples keep strict TypeScript builds safe in the triangle mapper.
 
-const COLS = 48;
-const ROWS = 32;
+
 
 function drawTexturedTriangle(
   ctx: CanvasRenderingContext2D,
@@ -71,6 +70,9 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
+    const small = window.matchMedia("(max-width: 767px)").matches;
+    const COLS=small?12:24, ROWS=small?8:16;
+    let visible=true;
     let frame = 0;
     let disposed = false;
     let image = new window.Image();
@@ -130,7 +132,8 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     };
 
     const render = (time: number) => {
-      if (disposed || !image.complete || !image.naturalWidth) return;
+      frame=0;
+      if (disposed || !visible || document.hidden || !image.complete || !image.naturalWidth) return;
       const dt = Math.min((time - (lastTime || time)) / 16.67, 1.5);
       lastTime = time;
       const restX = width / COLS;
@@ -241,7 +244,14 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     const down = () => { pointer.down = true; };
     const up = () => { pointer.down = false; };
 
-    image.onload = () => { if (!disposed) { setReady(true); resize(); frame = window.requestAnimationFrame(render); } };
+    const resume=()=>{
+      window.cancelAnimationFrame(frame); frame=0;lastTime=0;
+      if(visible && !document.hidden && image.complete && image.naturalWidth)frame=window.requestAnimationFrame(render);
+    };
+    const visibilityObserver=new IntersectionObserver(([entry])=>{visible=!!entry?.isIntersecting;resume()});
+    visibilityObserver.observe(canvas);
+    document.addEventListener("visibilitychange",resume);
+    image.onload = () => { if (!disposed) { setReady(true); resize(); resume(); } };
     image.onerror = () => setReady(false);
     image.src = activeUrl;
     canvas.addEventListener("pointermove", move, { passive: true });
@@ -253,11 +263,12 @@ export function HeroSilkCanvas({ desktopImageUrl, mobileImageUrl, alt, className
     mobile.addEventListener("change", loadImage);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    if (image.complete && image.naturalWidth) { setReady(true); resize(); frame = window.requestAnimationFrame(render); }
+    if (image.complete && image.naturalWidth) { setReady(true); resize(); resume(); }
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(frame);
+      visibilityObserver.disconnect(); document.removeEventListener("visibilitychange",resume);
       observer.disconnect();
       mobile.removeEventListener("change", loadImage);
       window.removeEventListener("hero-silk-trigger", triggerSilk);

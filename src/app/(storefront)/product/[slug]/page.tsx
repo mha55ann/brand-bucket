@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: product.seoTitle || product.name,
     description: product.seoDesc || product.shortDescription || undefined,
+    alternates:{canonical:"/product/"+encodeURIComponent(slug)},
     openGraph: { images: product.images[0]?.url ? [product.images[0].url] : [] },
   };
 }
@@ -97,7 +98,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <h2 className="section-heading mb-8 text-white">You May Also Like</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
             {related.map((p, i) => (
-              <ProductCard key={p.id} product={{ ...p, inStock: true, currency: product.currency }} index={i} />
+              <ProductCard key={p.id} product={{ ...p }} index={i} />
             ))}
           </div>
         </section>

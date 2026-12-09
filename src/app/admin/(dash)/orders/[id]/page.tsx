@@ -47,23 +47,25 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                     <td className="py-2.5">{item.nameSnapshot}</td>
                     <td className="py-2.5 text-charcoal/60">{[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" · ") || "—"}</td>
                     <td className="py-2.5">{item.quantity}</td>
-                    <td className="py-2.5">{formatPaise(item.unitPrice)}</td>
-                    <td className="py-2.5">{formatPaise(item.lineTotal)}</td>
+                    <td className="py-2.5">{formatPaise(item.unitPrice,order.currency)}</td>
+                    <td className="py-2.5">{formatPaise(item.lineTotal,order.currency)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <div className="mt-4 flex flex-col items-end gap-1 text-sm">
-              <div className="flex w-48 justify-between text-charcoal/70"><span>Subtotal</span><span>{formatPaise(order.subtotal)}</span></div>
+              <div className="flex w-48 justify-between text-charcoal/70"><span>Subtotal</span><span>{formatPaise(order.subtotal,order.currency)}</span></div>
               {order.discountTotal > 0 && (
-                <div className="flex w-48 justify-between text-charcoal/70"><span>Discount</span><span>-{formatPaise(order.discountTotal)}</span></div>
+                <div className="flex w-48 justify-between text-charcoal/70"><span>Discount</span><span>-{formatPaise(order.discountTotal,order.currency)}</span></div>
               )}
-              <div className="flex w-48 justify-between text-charcoal/70"><span>Delivery</span><span>{formatPaise(order.deliveryFee)}</span></div>
-              <div className="flex w-48 justify-between border-t border-charcoal/10 pt-1 font-medium"><span>Total</span><span>{formatPaise(order.total)}</span></div>
+              <div className="flex w-48 justify-between text-charcoal/70"><span>Delivery</span><span>{formatPaise(order.deliveryFee,order.currency)}</span></div>
+              {order.couponDiscount>0 && <p>Coupon {order.couponCode}: −{formatPaise(order.couponDiscount,order.currency)}</p>}
+              {order.tax>0 && <p>Tax: {formatPaise(order.tax,order.currency)}</p>}
+              <div className="flex w-48 justify-between border-t border-charcoal/10 pt-1 font-medium"><span>Total</span><span>{formatPaise(order.total,order.currency)}</span></div>
               {order.orderType === "COD" && (
                 <>
                   <div className="mt-2 flex w-48 justify-between text-charcoal/70"><span>COD fee (included in delivery)</span><span>Rs. 120</span></div>
-                  <div className="flex w-48 justify-between text-charcoal/70"><span>Pay on delivery</span><span>{formatPaise(order.remainingAmount ?? order.total)}</span></div>
+                  <div className="flex w-48 justify-between text-charcoal/70"><span>Pay on delivery</span><span>{formatPaise(order.remainingAmount ?? order.total,order.currency)}</span></div>
                 </>
               )}
             </div>
@@ -92,11 +94,11 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </a>
           </section>
 
-          {order.orderType === "COD" ? (
+          {paymentMethod==="STRIPE" ? <section className="border rounded-xl p-5">Card payment · {order.paymentStatus.replaceAll("_"," ")} · {order.market}</section> : order.orderType === "COD" ? (
             <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
               <h2 className="mb-3 font-medium">Payment</h2>
-              <p className="text-sm">Advance amount: {formatPaise(order.advanceAmount ?? 0)}.</p>
-              <p className="mt-2 text-sm font-medium">Amount due on delivery: {formatPaise(order.remainingAmount ?? order.total)}</p>
+              <p className="text-sm">Advance amount: {formatPaise(order.advanceAmount ?? 0,order.currency)}.</p>
+              <p className="mt-2 text-sm font-medium">Amount due on delivery: {formatPaise(order.remainingAmount ?? order.total,order.currency)}</p>
             </section>
           ) : (
             <section className="rounded-xl border border-charcoal/10 bg-ivory p-5">
