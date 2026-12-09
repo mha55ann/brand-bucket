@@ -26,7 +26,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#AC8887]/20 bg-[#FEFAF5]/95 text-[#2B2323] backdrop-blur-xl">
-      <div className="container-luxe flex gap-1 h-[4rem] items-center justify-between sm:h-20">
+      <div className="container-luxe flex h-[4.25rem] items-center justify-between gap-2 sm:h-[5rem]">
         <button className="p-2 text-[#2B2323] lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
           <Menu size={22} />
         </button>
@@ -34,8 +34,8 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
           <Image src="/brand-bucket-logo.svg" alt="" width={48} height={48} priority className="h-8 w-8 shrink-0 object-contain sm:h-11 sm:w-11 transition-transform duration-500 group-hover:scale-105" />
           <span className="truncate font-display text-sm leading-tight text-[#38232b] sm:text-xl">{storeName}</span>
         </Link>
-        <nav className="hidden gap-7 lg:flex">
-          {navLinks.map((l) => <Link key={l.href} href={l.href} className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#514B45] transition hover:text-[#8F6E6D]">{l.label}</Link>)}
+        <nav className="hidden items-center gap-8 lg:flex">
+          {navLinks.map((l) => <Link key={l.href} href={l.href} className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#514B45] transition-colors duration-200 hover:text-[#AC8887]">{l.label}</Link>)}
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
           <MarketSwitcher market={market} />
