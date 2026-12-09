@@ -10,9 +10,10 @@ const csp = [
   // <script>/<style> tag instead.
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://images.unsplash.com https://res.cloudinary.com",
+  "img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' blob: data: https://res.cloudinary.com",
+  "media-src 'self' https://res.cloudinary.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

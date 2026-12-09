@@ -5,7 +5,7 @@ import { heroBanners } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 const imageUrl=z.string().trim().min(1).max(1000).refine(v=>v.startsWith("/")||/^https?:\/\//i.test(v),"Enter a valid image URL");
-const schema=z.object({title:z.string().trim().min(2).max(140).optional(),subtitle:z.string().trim().min(2).max(500).optional(),ctaText:z.string().trim().min(1).max(40).optional(),ctaLink:z.string().trim().min(1).max(300).refine(v=>(v.startsWith("/")&&!v.startsWith("//"))||/^https?:\/\//i.test(v),"Enter an internal path or http(s) URL").optional(),badgeText:z.string().trim().max(60).nullable().optional(),desktopImageUrl:imageUrl.optional(),mobileImageUrl:imageUrl.nullable().optional(),displayOrder:z.coerce.number().int().min(0).max(10000).optional(),isActive:z.boolean().optional()});
+const schema=z.object({title:z.string().trim().min(2).max(140).optional(),subtitle:z.string().trim().max(500).optional(),ctaText:z.string().trim().min(1).max(40).optional(),ctaLink:z.string().trim().min(1).max(300).refine(v=>(v.startsWith("/")&&!v.startsWith("//"))||/^https?:\/\//i.test(v),"Enter an internal path or http(s) URL").optional(),badgeText:z.string().trim().max(60).nullable().optional(),desktopImageUrl:imageUrl.optional(),mobileImageUrl:imageUrl.nullable().optional(),displayOrder:z.coerce.number().int().min(0).max(10000).optional(),isActive:z.boolean().optional()});
 async function isSuperAdmin(){const s=await auth();return Boolean(s?.user&&(s.user as {role?:string}).role==="SUPER_ADMIN");}
 export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}) {
  if(!(await isSuperAdmin()))return NextResponse.json({error:"Only a super admin can manage hero banners"},{status:403});

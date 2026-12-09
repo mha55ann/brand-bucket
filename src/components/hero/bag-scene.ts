@@ -74,7 +74,7 @@ function makeBag() {
   return bag;
 }
 
-export function mountBag(canvas: HTMLCanvasElement) {
+export function mountBag(canvas: HTMLCanvasElement, model?: THREE.Group) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -90,7 +90,16 @@ export function mountBag(canvas: HTMLCanvasElement) {
   scene.environment = environment.texture;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
-  const bag = makeBag();
+  const bag = model ? new THREE.Group() : makeBag();
+  if (model) {
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const scale = 3 / Math.max(size.x, size.y, size.z, 0.001);
+    model.position.sub(bounds.getCenter(new THREE.Vector3()));
+    bag.add(model);
+    bag.scale.setScalar(scale);
+    bag.position.y = 0.28;
+  }
   bag.rotation.y = -0.38;
   scene.add(bag);
   const key = new THREE.DirectionalLight(0xffeddf, 3.4);
@@ -125,12 +134,29 @@ export function mountBag(canvas: HTMLCanvasElement) {
       bag.traverse((node) => {
         if (node instanceof THREE.Mesh) {
           node.geometry.dispose();
-          materials.add(node.material);
+          for (const material of [node.material].flat()) materials.add(material);
         }
       });
-      materials.forEach((material) => material.dispose());
+      materials.forEach((material) => {
+        for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+        material.dispose();
+      });
       environment.dispose();
       renderer.dispose();
     },
   };
+}
+
+export async function readStudioModel(url: string, signal: AbortSignal) {
+  const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error("Model unavailable");
+  const data = await response.arrayBuffer();
+  signal.throwIfAborted();
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((resource) => {
+    if (/^(blob:|data:)/.test(resource)) return resource;
+    throw new Error("Use a self-contained GLB");
+  });
+  return (await new GLTFLoader(manager).parseAsync(data, "")).scene;
 }

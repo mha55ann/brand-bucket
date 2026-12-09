@@ -10,11 +10,10 @@ export const revalidate = 60;
 export default async function HomePage({searchParams}:{searchParams:Promise<{subscribed?:string}>}) {
  const {subscribed}=await searchParams;const market=await getCurrentMarket();
  const [sections,categories,reviews,banner]=await Promise.all([getFeaturedSections(market),listCategories(),listFeaturedReviews(),getActiveHeroBanner().catch(()=>null)]);
- const fallback=sections.fallbackProduct??[...sections.bestsellers,...sections.newArrivals,...sections.featured,...sections.trending][0];
  return <div className="bg-sand">
   {subscribed==="1"&&<div className="bg-cocoa py-2.5 text-center text-xs text-white">Thanks for subscribing. You&apos;ll hear from us about new collections soon.</div>}
   {subscribed==="0"&&<div className="bg-espresso py-2.5 text-center text-xs text-white">Please enter a valid email address to subscribe.</div>}
-  <HeroSection banner={banner??null} fallbackImage={fallback?.thumbnail??"/placeholder-product.svg"} fallbackAlt={fallback?.name??"The Brand Bucket collection"}/>
+  <HeroSection banner={banner??null}/>
   {categories.length>0&&<section className="container-luxe py-14 sm:py-20">
    <Reveal><div className="mb-8 flex items-end justify-between"><div><h2 className="section-heading mt-2">Shop by collection</h2></div><Link href="/shop" className="text-xs font-semibold uppercase tracking-wider text-lagoon hover:text-cocoa">All collections ↗</Link></div></Reveal>
    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">{categories.slice(0,10).map((c,i)=><Reveal key={c.id} delay={i*.04}><Link href={`/shop?category=${c.slug}`} className="group block"><div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-white"><Image src={c.imageUrl||"/placeholder-product.svg"} alt={c.name} fill sizes="(max-width:640px) 50vw,20vw" className="object-cover transition duration-700 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-cocoa/60 to-transparent"/><span className="absolute bottom-4 left-4 right-4 text-sm font-medium tracking-wide text-white">{c.name}</span></div></Link></Reveal>)}</div>
