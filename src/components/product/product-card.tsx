@@ -29,7 +29,7 @@ export interface ProductCardData {
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
   if (p.isBestseller) return { label: "Bestseller", className: "bg-espresso text-white" };
   if (p.isTrending) return { label: "Trending", className: "bg-lagoon text-parchment" };
-  if (p.isNewArrival) return { label: "New", className: "bg-turquoise text-cocoa" };
+  if (p.isNewArrival) return { label: "New", className: "bg-sand text-cocoa" };
   if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-espresso text-white" };
   return null;
 }
@@ -88,7 +88,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             </span>
           )}
           {discount > 0 && (
-            <span className="absolute right-3 top-3 rounded-sm bg-turquoise px-2.5 py-1 text-[10px] font-semibold text-cocoa">
+            <span className="absolute right-3 top-3 rounded-sm bg-sand px-2.5 py-1 text-[10px] font-semibold text-cocoa">
               -{discount}%
             </span>
           )}

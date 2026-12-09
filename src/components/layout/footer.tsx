@@ -24,9 +24,9 @@ export function Footer({ settings }: { settings: SettingsLike }) {
           <p className="font-display text-lg uppercase tracking-[0.12em]">{storeName}</p>
           <p className="mt-2 max-w-xs text-sm text-espresso">{settings?.tagline ?? "Your Style. Your Statement."}</p>
           <div className="mt-5 flex gap-3">
-            {settings?.instagramUrl && <a href={settings.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="rounded-full border border-espresso/35 p-2 transition hover:border-turquoise hover:text-lagoon"><Instagram size={16} /></a>}
-            {settings?.facebookUrl && <a href={settings.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" className="rounded-full border border-espresso/35 p-2 transition hover:border-turquoise hover:text-lagoon"><Facebook size={16} /></a>}
-            {waLink && <a href={waLink} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded-full border border-espresso/35 p-2 transition hover:border-turquoise hover:text-lagoon"><MessageCircle size={16} /></a>}
+            {settings?.instagramUrl && <a href={settings.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="rounded-full border border-espresso/35 p-2 transition hover:border-espresso hover:text-lagoon"><Instagram size={16} /></a>}
+            {settings?.facebookUrl && <a href={settings.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" className="rounded-full border border-espresso/35 p-2 transition hover:border-espresso hover:text-lagoon"><Facebook size={16} /></a>}
+            {waLink && <a href={waLink} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded-full border border-espresso/35 p-2 transition hover:border-espresso hover:text-lagoon"><MessageCircle size={16} /></a>}
           </div>
         </div>
         <div>

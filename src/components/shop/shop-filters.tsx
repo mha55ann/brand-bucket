@@ -148,7 +148,7 @@ function FilterOption({ label, active, onClick }: { label: string; active: boole
   return (
     <button
       onClick={onClick}
-      className={`w-full rounded-lg border px-2.5 py-2 text-left text-sm transition ${active ? "border-turquoise bg-turquoise/20 font-medium text-cocoa shadow-sm" : "border-transparent bg-transparent text-cocoa/75 hover:border-cocoa/10 hover:bg-cocoa/5 hover:text-cocoa"}`}
+      className={`w-full rounded-lg border px-2.5 py-2 text-left text-sm transition ${active ? "border-espresso bg-sand font-medium text-cocoa shadow-sm" : "border-transparent bg-transparent text-cocoa/75 hover:border-cocoa/10 hover:bg-cocoa/5 hover:text-cocoa"}`}
     >
       {label}
     </button>

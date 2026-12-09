@@ -58,12 +58,12 @@
   --font-body: "DM Sans Variable", system-ui, sans-serif;
   --ink: theme('colors.cocoa');
   --paper: theme('colors.sand');
-  --accent: theme('colors.turquoise');
+  --accent: theme('colors.sand');
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font-body);
 }
-.studio-storefront ::selection { background: var(--accent); color: var(--ink); }
+.studio-storefront ::selection { background: var(--ink); color: var(--paper); }
 .studio-storefront :focus-visible { outline: 2px solid theme('colors.lagoon'); outline-offset: 3px; }
 .studio-storefront .section-heading { color: var(--ink); font-weight: 600; letter-spacing: -.045em; }
 .studio-storefront .eyebrow { color: theme('colors.lagoon'); }
@@ -124,7 +124,7 @@
   border-radius: 2px;
   font-weight: 600;
 }
-.studio-shop:hover { background: var(--paper); }
+.studio-shop:hover { background: theme('colors.parchment'); }
 .studio-display {
   position: relative;
   min-height: clamp(460px, 46vw, 720px);

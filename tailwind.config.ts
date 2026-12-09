@@ -7,7 +7,6 @@ const config: Config = {
       colors: {
         cocoa: "#2B1710",
         sand: "#EADBCB",
-        turquoise: "#19D3C5",
         espresso: "#60483D",
         lagoon: "#075F59",
         parchment: "#F7F0E8",

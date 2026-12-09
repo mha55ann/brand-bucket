@@ -73,7 +73,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                     key={p}
                     href={`/shop?${params.toString()}`}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm ${
-                      p === page ? "bg-cocoa text-sand" : "border border-espresso/30 bg-white text-cocoa hover:border-turquoise"
+                      p === page ? "bg-cocoa text-sand" : "border border-espresso/30 bg-white text-cocoa hover:border-espresso"
                     }`}
                   >
                     {p}

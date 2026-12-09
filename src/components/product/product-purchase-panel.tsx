@@ -122,7 +122,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
                 key={s}
                 onClick={() => setSize(s)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  size === s ? "border-turquoise bg-turquoise text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  size === s ? "border-espresso bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {s}
@@ -141,7 +141,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
                 key={c}
                 onClick={() => setColor(c)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  color === c ? "border-turquoise bg-turquoise text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  color === c ? "border-espresso bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {c}

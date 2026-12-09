@@ -251,7 +251,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
           <Field label={action==="register"?"Create password":"Password"} dark>
             <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={authInputClass} autoComplete={action==="register"?"new-password":"current-password"} placeholder={action==="register"?"At least 12 characters":"Password"} />
           </Field>
-          <button type="button" onClick={signInCustomer} className="rounded-full bg-turquoise px-5 py-3 text-sm font-semibold text-cocoa transition hover:bg-sand">
+          <button type="button" onClick={signInCustomer} className="rounded-full bg-sand px-5 py-3 text-sm font-semibold text-cocoa transition hover:bg-parchment">
             {action==="register"?"Create account":"Sign in"}
           </button>
         </div>
@@ -412,7 +412,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         <button
           type="submit"
           disabled={submitting || uploadingProof}
-          className="mt-6 w-full rounded-full bg-turquoise py-3.5 text-sm font-semibold text-cocoa transition hover:bg-sand disabled:opacity-50"
+          className="mt-6 w-full rounded-full bg-sand py-3.5 text-sm font-semibold text-cocoa transition hover:bg-parchment disabled:opacity-50"
         >
           {uploadingProof ? "Uploading screenshot…" : submitting ? "Placing Order…" : "Place Order"}
         </button>

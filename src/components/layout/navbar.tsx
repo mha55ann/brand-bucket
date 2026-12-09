@@ -43,7 +43,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
           <Link href="/wishlist" aria-label="Wishlist" className="hidden rounded-full p-2 text-cocoa transition hover:bg-sand hover:text-lagoon sm:inline-flex"><Heart size={20} /></Link>
           <button aria-label="Open bag" onClick={openDrawer} className="relative rounded-full p-2 text-cocoa transition hover:bg-sand hover:text-lagoon">
             <ShoppingBag size={20} />
-            {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-turquoise text-[10px] text-cocoa">{count}</span>}
+            {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sand text-[10px] text-cocoa">{count}</span>}
           </button>
         </div>
       </div>
