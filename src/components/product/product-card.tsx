@@ -34,7 +34,7 @@ function badgeFor(p: ProductCardData): { label: string; className: string } | nu
   return null;
 }
 
-export function ProductCard({ product, index = 0 }: { product: ProductCardData; index?: number }) {
+export function ProductCard({ product, index = 0, sizes }: { product: ProductCardData; index?: number; sizes?: string }) {
   const addLine = useCartStore((s) => s.addLine);
   const { has, toggle } = useWishlistStore();
   const badge = badgeFor(product);
@@ -79,7 +79,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             src={product.thumbnail}
             alt={product.name}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes={sizes ?? "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
             className="object-cover transition duration-500 ease-out group-hover:scale-105"
           /></Link>
           {badge && (
@@ -104,7 +104,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
             <Heart size={15} className={wished ? "fill-lagoon text-lagoon" : "text-cocoa"} />
           </button>
 
-          {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs">Choose options</Link> : product.inStock ? (
+          {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs text-cocoa">Choose options</Link> : product.inStock ? (
             <button
               onClick={quickAdd}
               className="absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-cocoa/95 py-2.5 text-xs font-medium tracking-wide text-white opacity-100 transition-colors duration-200 hover:bg-espresso"
@@ -120,14 +120,14 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
 
         <div className="mt-3 space-y-1.5">
           <h3 className="line-clamp-2 font-display text-lg leading-tight text-cocoa sm:text-xl"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-sm font-bold text-cocoa">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
-              <span className="text-xs text-cocoa/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
+              <span className="text-xs text-espresso line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
             )}
           </div>
           {product.rating != null && product.reviewCount != null && product.reviewCount > 0 && (
-            <div className="flex items-center gap-1 text-xs text-cocoa/50">
+            <div className="flex items-center gap-1 text-xs text-espresso">
               <Star size={11} className="fill-lagoon text-lagoon" />
               <span>{product.rating.toFixed(1)}</span>
               <span>({product.reviewCount})</span>
