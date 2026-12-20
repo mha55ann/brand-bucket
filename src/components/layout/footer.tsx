@@ -1,3 +1,4 @@
+import { whatsappDigits } from "@/lib/whatsapp";
 import Link from "next/link";
 import Image from "next/image";
 import { Instagram, Facebook, MessageCircle } from "lucide-react";
@@ -14,7 +15,7 @@ type SettingsLike = {
 
 export function Footer({ settings }: { settings: SettingsLike }) {
   const storeName = settings?.storeName ?? "The Brand Bucket";
-  const waLink = settings?.whatsappNumber ? `https://wa.me/${settings.whatsappNumber}` : null;
+  const waLink = settings?.whatsappNumber ? `https://wa.me/${whatsappDigits(settings.whatsappNumber)}` : null;
 
   return (
     <footer className="border-t border-espresso/25 bg-sand text-cocoa">

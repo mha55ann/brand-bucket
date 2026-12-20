@@ -80,8 +80,12 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       quantity: qty,
       maxStock: Math.min(20,selectedVariant.stock),
     });
-    toast(goToCheckout ? "Redirecting to checkout" : "Added to your bag", "success");
-    if (goToCheckout) router.push("/checkout");
+    if (goToCheckout) {
+      useCartStore.getState().closeDrawer();
+      router.push("/checkout");
+    } else {
+      toast("Added to your bag", "success");
+    }
   }
 
   return (
@@ -216,7 +220,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
 
       <div className="mt-8 flex flex-col gap-2 border-t border-cocoa/10 pt-6 text-xs text-espresso">
         <div className="flex items-center gap-2"><Truck size={14} /> Shipping availability depends on your selected market</div>
-        <div className="flex items-center gap-2"><ShieldCheck size={14} /> Order confirmed personally over WhatsApp</div>
+        <div className="flex items-center gap-2"><ShieldCheck size={14} /> Guest checkout or order on WhatsApp</div>
       </div>
 
       {product.careInstructions && (

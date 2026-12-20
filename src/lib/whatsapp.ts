@@ -88,8 +88,13 @@ export function buildWhatsappMessage(p: WhatsappOrderPayload): string {
   return lines.join("\n");
 }
 
+export function whatsappDigits(value: string) {
+  const digits = value.replace(/\D/g, "").replace(/^00/, "");
+  return /^0?3\d{9}$/.test(digits) ? "92" + digits.slice(-10) : digits;
+}
+
 /** Builds a wa.me click-to-chat URL. `phoneDigits` = country code + number, digits only. */
 export function buildWhatsappUrl(phoneDigits: string, message: string): string {
-  const cleanPhone = phoneDigits.replace(/[^\d]/g, "");
+  const cleanPhone = whatsappDigits(phoneDigits);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
