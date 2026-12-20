@@ -244,3 +244,107 @@ a.boutique-tile:hover .boutique-photo { transform:scale(1.05); }
   .boutique-wordmark { font-size:clamp(.85rem,4vw,1.25rem); letter-spacing:.04em; }
   .boutique-nav > .container-luxe { padding-inline:.5rem; gap:.2rem; }
 }
+
+/* Shared storefront surfaces and controls */
+.boutique-panel {
+  background: #fff2ef;
+  border: 1px solid #ebcfce;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.boutique-action {
+  border-radius: 3px;
+  background-color: var(--berry, #914155);
+  color: white;
+  font-weight: 600;
+  letter-spacing: .035em;
+  transition: background-color .2s;
+}
+.boutique-action:hover:not(:disabled) { background-color: #713045; }
+.boutique-input {
+  min-width: 0;
+  width: 100%;
+  border-radius: 4px;
+  border: 1px solid #bf999d;
+  background: white;
+  color: var(--ink);
+  padding: .7rem .85rem;
+  font-size: 1rem;
+}
+.boutique-input::placeholder { color: #805e65; }
+.boutique-input:focus { border-color: var(--berry); }
+.studio-storefront :is(input,select,textarea) { accent-color: var(--berry); }
+.studio-storefront :is(.border-lagoon,.focus\:border-lagoon:focus) { border-color: var(--berry); }
+.studio-storefront .fill-lagoon { fill: var(--berry); }
+.studio-storefront :is(.bg-lagoon\/5,.bg-lagoon\/10) { background-color: var(--blush); }
+.studio-storefront .border-lagoon\/40 { border-color: #d7a1a9; }
+.studio-storefront .hover\:bg-lagoon:hover { background-color: #713045; }
+.studio-storefront .text-cocoa\/50 { color: #75545b; }
+
+.boutique-shop-banner {
+  margin-bottom: 2rem;
+  padding: 2.2rem 38% 2.2rem 5%;
+  background: linear-gradient(90deg,#fff1ee 0%,#fff1eee8 40%,transparent 74%),
+    url("/boutique/hero.webp") center 53% / cover;
+  border-radius: 5px;
+}
+.boutique-shop-banner .script { font-size: clamp(2rem,3.25vw,3.25rem); color: var(--berry); }
+.boutique-shop-banner h1 {
+  font-size: clamp(2rem,4vw,4rem);
+  font-weight: 500;
+  line-height: 1.12;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+.boutique-shop-banner .boutique-heart { justify-content: start; margin-top: 1rem; }
+.boutique-purchase { min-width: 0; overflow-wrap: anywhere; }
+.boutique-purchase h1 { text-wrap: balance; }
+.boutique-purchase h1::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  margin-block: 1.25rem;
+  border-bottom: 1px solid #be7585;
+}
+.boutique-bag { background: var(--paper); color: var(--ink); }
+.boutique-bag > div:first-child { background: var(--blush); }
+.boutique-checkout legend { color: var(--berry); font-weight: 600; }
+.boutique-checkout :is(fieldset, input, textarea) { min-width: 0; max-width: 100%; }
+.boutique-checkout fieldset { border-top: 1px solid #eccdce; padding-top: 1rem; }
+.boutique-checkout legend { padding-right: .8rem; }
+.boutique-checkout .boutique-panel h2 { line-height: 1.1; }
+.boutique-loading, .boutique-loading-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  color: var(--berry);
+  font-size: .875rem;
+}
+.boutique-loading {
+  flex-direction: column;
+  min-height: 42vh;
+  background: radial-gradient(ellipse at center, var(--blush), transparent 72%);
+}
+.boutique-loading .script { color: var(--ink); font-size: 3rem; }
+.boutique-loading-strip { min-height: 6.5rem; background: var(--blush); }
+.boutique-loading::after, .boutique-loading-strip::before {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid #e5b6bb;
+  border-top-color: var(--berry);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boutique-loading::after, .boutique-loading-strip::before { animation: boutique-spin .9s linear infinite; }
+}
+@keyframes boutique-spin { to { transform: rotate(360deg); } }
+@media(max-width: 640px) {
+  .boutique-shop-banner { padding: 1.5rem 32% 1.5rem 1rem;
+    background-image: linear-gradient(90deg,#fff1ee 0%,#fff1eee8 55%,transparent 82%), url("/boutique/hero.webp");
+    background-position: center, 58% center; }
+  .boutique-shop-banner h1 { font-size: clamp(1.2rem, 6vw, 1.65rem); }
+  .boutique-shop-banner .script { font-size: 1.8rem; }
+}

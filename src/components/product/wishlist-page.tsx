@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutiqueLoading } from "@/components/ui/boutique-loading";
+
 import { useEffect, useState } from "react";
 import { useWishlistStore } from "@/lib/wishlist-store";
 import { ProductCard, type ProductCardData } from "@/components/product/product-card";
@@ -48,11 +50,12 @@ export function WishlistPage({ market }: { market: MarketCode }) {
 
   return (
     <div className="container-luxe py-10 sm:py-14">
-      <p className="eyebrow">Saved</p>
-      <h1 className="section-heading mt-2 mb-8 uppercase">Your Wishlist</h1>
+      <p className="eyebrow text-center">Saved</p>
+      <h1 className="script mt-2 mb-8 text-center">Your Wishlist</h1>
 
+      {!loaded && <BoutiqueLoading label="Loading your wishlist" />}
       {loaded && products.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-20 text-center text-cocoa/60">
+        <div className="flex flex-col items-center boutique-panel gap-3 py-20 text-center text-espresso">
           <Heart size={36} strokeWidth={1} />
           <p>You haven&apos;t saved anything yet.</p>
         </div>

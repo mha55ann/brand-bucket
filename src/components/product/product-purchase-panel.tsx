@@ -85,12 +85,12 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
   }
 
   return (
-    <div>
+    <div className="boutique-purchase">
       {product.brand && <p className="eyebrow mb-2">{product.brand}</p>}
-      <h1 className="font-display text-3xl uppercase tracking-[-0.04em] sm:text-4xl">{product.name}</h1>
+      <h1 className="font-display text-3xl leading-tight sm:text-4xl lg:text-5xl">{product.name}</h1>
 
       {product.avgRating != null && (
-        <div className="mt-2 flex items-center gap-1.5 text-sm text-cocoa/60">
+        <div className="mt-2 flex items-center gap-1.5 text-sm text-espresso">
           <div className="flex gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star key={i} size={14} className={i < Math.round(product.avgRating!) ? "fill-lagoon text-lagoon" : "text-cocoa/20"} />
@@ -101,16 +101,16 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       )}
 
       <div className="mt-4 flex items-center gap-3">
-        <span className="text-2xl font-black text-cocoa">{formatPaise(eff, product.currency)}</span>
+        <span className="text-2xl font-semibold text-lagoon">{formatPaise(eff, product.currency)}</span>
         {discount > 0 && (
           <>
-            <span className="text-cocoa/40 line-through">{formatPaise(product.price, product.currency)}</span>
+            <span className="text-espresso line-through">{formatPaise(product.price, product.currency)}</span>
             <span className="rounded-full bg-lagoon/10 px-2 py-1 text-xs font-semibold text-lagoon">-{discount}%</span>
           </>
         )}
       </div>
 
-      {product.fabric && <p className="mt-4 text-sm text-cocoa/60">Fabric: {product.fabric}</p>}
+      {product.fabric && <p className="mt-4 text-sm text-espresso">Fabric: {product.fabric}</p>}
       <p className="mt-3 text-sm leading-relaxed text-cocoa/70">{product.description}</p>
 
       {sizes.length > 0 && (
@@ -122,7 +122,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
                 key={s}
                 onClick={() => setSize(s)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  size === s ? "border-espresso bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  size === s ? "border-lagoon bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {s}
@@ -141,7 +141,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
                 key={c}
                 onClick={() => setColor(c)}
                 className={`rounded-full border px-4 py-2 text-sm transition ${
-                  color === c ? "border-espresso bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  color === c ? "border-lagoon bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
                 }`}
               >
                 {c}
@@ -172,18 +172,18 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
         {!inStock && <span className="text-xs text-cocoa/50">Out of stock</span>}
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-7 grid grid-cols-4 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
         <button
           onClick={() => handleAddToCart(false)}
           disabled={!inStock}
-          className="flex-1 rounded-full border border-cocoa bg-white py-3.5 text-sm font-medium text-cocoa transition hover:bg-cocoa hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="col-span-2 sm:col-span-1 rounded-sm border border-lagoon bg-white py-3.5 text-sm font-medium text-cocoa transition hover:bg-lagoon hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           Add to Cart
         </button>
         <button
           onClick={() => handleAddToCart(true)}
           disabled={!inStock}
-          className="flex-1 rounded-full bg-cocoa py-3.5 text-sm font-medium text-white transition hover:bg-lagoon disabled:cursor-not-allowed disabled:opacity-40"
+          className="col-span-2 sm:col-span-1 boutique-action py-3.5 text-sm font-medium text-white transition hover:bg-lagoon disabled:cursor-not-allowed disabled:opacity-40"
         >
           Buy Now
         </button>
@@ -193,7 +193,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
             toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
           }}
           aria-label="Toggle wishlist"
-          className="flex items-center justify-center rounded-full border border-cocoa/20 p-3.5 hover:border-cocoa"
+          className="col-span-2 sm:col-span-1 flex items-center justify-center rounded-sm border border-cocoa/20 p-3 hover:border-cocoa"
         >
           <Heart size={18} className={wished ? "fill-lagoon text-lagoon" : ""} />
         </button>
@@ -208,13 +208,13 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
             }
           }}
           aria-label="Share product"
-          className="flex items-center justify-center rounded-full border border-cocoa/20 p-3.5 hover:border-cocoa"
+          className="col-span-2 sm:col-span-1 flex items-center justify-center rounded-sm border border-cocoa/20 p-3 hover:border-cocoa"
         >
           <Share2 size={18} />
         </button>
       </div>
 
-      <div className="mt-8 flex flex-col gap-2 border-t border-cocoa/10 pt-6 text-xs text-cocoa/60">
+      <div className="mt-8 flex flex-col gap-2 border-t border-cocoa/10 pt-6 text-xs text-espresso">
         <div className="flex items-center gap-2"><Truck size={14} /> Shipping availability depends on your selected market</div>
         <div className="flex items-center gap-2"><ShieldCheck size={14} /> Order confirmed personally over WhatsApp</div>
       </div>

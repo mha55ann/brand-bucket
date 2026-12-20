@@ -32,21 +32,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   ]);
 
   return (
-    <div className="container-luxe py-10 sm:py-14">
-      <div className="relative mb-9 overflow-hidden border-y border-espresso/20 bg-parchment px-6 py-9 sm:px-10 sm:py-12">
-        <div className="pointer-events-none absolute -right-8 -top-16 h-64 w-64 rounded-full border border-espresso/20" />
-        <div className="pointer-events-none absolute -right-1 -top-9 h-48 w-48 rounded-full border border-espresso/20" />
-        <p className="eyebrow">The collection</p>
-        <h1 className="section-heading relative mt-3">
+    <div className="container-luxe py-6 sm:py-9">
+      <header className="boutique-shop-banner">
+        <p className="script">The collection</p>
+        <h1>
           {collection ? `${collection} Collection` : gender ? `${gender === "WOMEN" ? "Women's" : "Men's"} Collection` : "All Products"}
         </h1>
-        <p className="relative mt-3 max-w-xl text-sm leading-7 text-espresso">Considered pieces for everyday dressing. Find the bags and footwear that finish your look.</p>
-      </div>
+        <span className="boutique-heart" aria-hidden="true">♥</span>
+      </header>
 
       <div className="flex flex-col gap-8 lg:flex-row">
         <ShopFilters categories={categories} />
 
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <ShopSortAndCount total={total} sort={sort} />
 
           {items.length === 0 ? (
@@ -55,9 +53,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <p className="text-sm">Try adjusting or clearing your filters.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+            <div className={items.length === 1 ? "mx-auto w-full max-w-sm" : "grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4"}>
               {items.map((p, i) => (
-                <ProductCard key={p.id} product={{ ...p, reviewCount: 0, rating: 5 }} index={i} />
+                <ProductCard sizes={items.length === 1 ? "(max-width: 424px) calc(100vw - 40px), 384px" : undefined} key={p.id} product={{ ...p, reviewCount: 0, rating: 5 }} index={i} />
               ))}
             </div>
           )}
@@ -73,7 +71,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                     key={p}
                     href={`/shop?${params.toString()}`}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm ${
-                      p === page ? "bg-cocoa text-sand" : "border border-espresso/30 bg-white text-cocoa hover:border-espresso"
+                      p === page ? "bg-lagoon text-white" : "border border-espresso/30 bg-white text-cocoa hover:border-espresso"
                     }`}
                   >
                     {p}

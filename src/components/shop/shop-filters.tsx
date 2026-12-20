@@ -26,12 +26,12 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
   const activeCollection = searchParams.get("collection");
 
   const content = (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <FilterGroup title="Category">
         {categories.map((c) => (
           <FilterOption
             key={c.id}
-            label={c.name}
+            label={c.slug === "bages" ? "Handbags" : c.name}
             active={activeCategory === c.slug}
             onClick={() => updateParam("category", activeCategory === c.slug ? null : c.slug)}
           />
@@ -74,10 +74,10 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
             router.push(`${pathname}?${params.toString()}`);
           }}
         >
-          <input name="min" type="number" placeholder="Min" defaultValue={searchParams.get("min") ?? ""} className="w-20 rounded-md border border-cocoa/20 px-2 py-1.5 text-sm" />
+          <input name="min" type="number" placeholder="Min" defaultValue={searchParams.get("min") ?? ""} className="min-w-0 flex-1 rounded-sm border border-cocoa/20 px-2 py-1.5 text-sm" />
           <span className="text-cocoa/40">–</span>
-          <input name="max" type="number" placeholder="Max" defaultValue={searchParams.get("max") ?? ""} className="w-20 rounded-md border border-cocoa/20 px-2 py-1.5 text-sm" />
-          <button type="submit" className="rounded-md bg-cocoa px-3 py-1.5 text-xs text-parchment">Go</button>
+          <input name="max" type="number" placeholder="Max" defaultValue={searchParams.get("max") ?? ""} className="min-w-0 flex-1 rounded-sm border border-cocoa/20 px-2 py-1.5 text-sm" />
+          <button type="submit" className="boutique-action px-3 py-1.5 text-xs text-parchment">Go</button>
         </form>
       </FilterGroup>
 
@@ -120,7 +120,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.28 }}
-              className="fixed left-0 top-0 z-50 h-full w-80 overflow-y-auto border-r border-cocoa/10 bg-parchment p-6 shadow-xl lg:hidden"
+              className="fixed left-0 top-0 z-50 h-full w-80 max-w-full overflow-y-auto border-r border-cocoa/10 bg-parchment p-6 shadow-xl lg:hidden"
             >
               <div className="mb-6 flex items-center justify-between">
                 <span className="font-medium">Filters</span>
@@ -137,8 +137,8 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
 
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-cocoa/10 bg-white/70 p-3">
-      <h4 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-lagoon">{title}</h4>
+    <div className="boutique-panel p-4">
+      <h4 className="mb-3 font-body text-xs font-semibold uppercase tracking-[0.18em] text-lagoon">{title}</h4>
       <div className="flex flex-col gap-2.5">{children}</div>
     </div>
   );
@@ -148,7 +148,7 @@ function FilterOption({ label, active, onClick }: { label: string; active: boole
   return (
     <button
       onClick={onClick}
-      className={`w-full rounded-lg border px-2.5 py-2 text-left text-sm transition ${active ? "border-espresso bg-sand font-medium text-cocoa shadow-sm" : "border-transparent bg-transparent text-cocoa/75 hover:border-cocoa/10 hover:bg-cocoa/5 hover:text-cocoa"}`}
+      className={`w-full rounded-lg border px-2.5 py-2 text-left text-sm transition ${active ? "border-lagoon bg-white font-semibold text-lagoon" : "border-transparent bg-transparent text-cocoa/75 hover:border-cocoa/10 hover:bg-cocoa/5 hover:text-cocoa"}`}
     >
       {label}
     </button>

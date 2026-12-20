@@ -27,10 +27,10 @@ export interface ProductCardData {
 }
 
 function badgeFor(p: ProductCardData): { label: string; className: string } | null {
-  if (p.isBestseller) return { label: "Bestseller", className: "bg-espresso text-white" };
+  if (p.isBestseller) return { label: "Bestseller", className: "bg-lagoon text-white" };
   if (p.isTrending) return { label: "Trending", className: "bg-lagoon text-parchment" };
   if (p.isNewArrival) return { label: "New", className: "bg-sand text-cocoa" };
-  if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-espresso text-white" };
+  if (p.isFeatured) return { label: "Editor’s Pick", className: "bg-lagoon text-white" };
   return null;
 }
 
@@ -99,15 +99,15 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
               toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
             }}
             aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished}
-            className="absolute right-3 top-12 grid h-10 w-10 place-items-center rounded-full bg-sand/95 shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
+            className="absolute right-3 top-12 grid h-10 w-10 place-items-center rounded-full bg-ivory shadow-sm transition duration-200 hover:bg-white focus-visible:opacity-100"
           >
             <Heart size={15} className={wished ? "fill-lagoon text-lagoon" : "text-cocoa"} />
           </button>
 
-          {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 bg-white rounded-full p-2 text-center text-xs text-cocoa">Choose options</Link> : product.inStock ? (
+          {product.inStock && !product.quickVariant ? <Link href={`/product/${product.slug}`} className="absolute bottom-3 inset-x-3 boutique-action py-3 text-center text-xs">Choose options</Link> : product.inStock ? (
             <button
               onClick={quickAdd}
-              className="absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-cocoa/95 py-2.5 text-xs font-medium tracking-wide text-white opacity-100 transition-colors duration-200 hover:bg-espresso"
+              className="absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-1.5 boutique-action py-2.5 text-xs font-medium tracking-wide text-white opacity-100 transition-colors duration-200 hover:bg-espresso"
             >
               <Plus size={13} /> Quick Add
             </button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutiqueLoading } from "@/components/ui/boutique-loading";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -223,35 +225,33 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
 
   if (authState === "loading") {
     return (
-      <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-cocoa/10 bg-sand/30 text-sm text-cocoa/60">
-        Loading your secure checkout…
-      </div>
+      <BoutiqueLoading label="Preparing checkout" />
     );
   }
 
   if (authState === "needs-login") {
     return (
-      <div className="mx-auto max-w-lg rounded-[24px] border border-cocoa/10 bg-cocoa p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
-        <h2 className="mb-4 font-display text-2xl uppercase tracking-[-0.04em]">Sign in to continue</h2>
-        <p className="mb-6 text-sm text-white/70">Use your Brand Bucket account to manage this checkout.</p>
+      <div className="mx-auto max-w-lg boutique-panel p-5 sm:p-7">
+        <h2 className="mb-4 font-display text-3xl">Sign in to continue</h2>
+        <p className="mb-6 text-sm text-espresso">Use your Brand Bucket account to manage this checkout.</p>
         <div className="grid gap-4">
-          <button type="button" onClick={()=>setAction(action==="login"?"register":"login")}>{action==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>
-          {action==="register" && <Field label="Full name" dark>
-            <input value={authForm.fullName || form.fullName} onChange={(e) => setAuthForm((f) => ({ ...f, fullName: e.target.value }))} className={authInputClass} />
+          <button type="button" className="text-left text-sm font-medium text-lagoon underline underline-offset-4" onClick={()=>setAction(action==="login"?"register":"login")}>{action==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>
+          {action==="register" && <Field label="Full name">
+            <input value={authForm.fullName || form.fullName} onChange={(e) => setAuthForm((f) => ({ ...f, fullName: e.target.value }))} className={inputClass} />
           </Field>}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {action==="register" && <Field label="Mobile number" dark>
-              <input inputMode="tel" value={authForm.mobile || form.mobile} onChange={(e) => setAuthForm((f) => ({ ...f, mobile: e.target.value }))} className={authInputClass} placeholder="03XX XXXXXXX" />
-              <span className="text-xs text-white/60">Use a reachable Pakistani mobile number starting with 03. Repeated or placeholder numbers are rejected.</span>
+          <div className={action === "register" ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"}>
+            {action==="register" && <Field label="Mobile number">
+              <input inputMode="tel" value={authForm.mobile || form.mobile} onChange={(e) => setAuthForm((f) => ({ ...f, mobile: e.target.value }))} className={inputClass} placeholder="03XX XXXXXXX" />
+              <span className="text-xs text-espresso">Use a reachable Pakistani mobile number starting with 03. Repeated or placeholder numbers are rejected.</span>
             </Field>}
-            <Field label="Email address" dark>
-              <input type="email" value={authForm.email || form.email} onChange={(e) => setAuthForm((f) => ({ ...f, email: e.target.value }))} className={authInputClass} />
+            <Field label="Email address">
+              <input type="email" value={authForm.email || form.email} onChange={(e) => setAuthForm((f) => ({ ...f, email: e.target.value }))} className={inputClass} />
             </Field>
           </div>
-          <Field label={action==="register"?"Create password":"Password"} dark>
-            <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={authInputClass} autoComplete={action==="register"?"new-password":"current-password"} placeholder={action==="register"?"At least 12 characters":"Password"} />
+          <Field label={action==="register"?"Create password":"Password"}>
+            <input type="password" value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} className={inputClass} autoComplete={action==="register"?"new-password":"current-password"} placeholder={action==="register"?"At least 12 characters":"Password"} />
           </Field>
-          <button type="button" onClick={signInCustomer} className="rounded-full bg-sand px-5 py-3 text-sm font-semibold text-cocoa transition hover:bg-parchment">
+          <button type="button" onClick={signInCustomer} className="boutique-action px-5 py-3 text-sm font-semibold">
             {action==="register"?"Create account":"Sign in"}
           </button>
         </div>
@@ -264,7 +264,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
       <div className="flex flex-col items-center gap-4 py-20 text-center text-cocoa/60">
         <ShoppingBag size={40} strokeWidth={1} className="text-lagoon" />
         <p>Your bag is empty — add something beautiful first.</p>
-        <Link href="/shop" className="rounded-full bg-cocoa px-6 py-2.5 text-sm text-white hover:bg-lagoon">
+        <Link href="/shop" className="boutique-action px-6 py-2.5 text-sm text-white hover:bg-lagoon">
           Continue Shopping
         </Link>
       </div>
@@ -272,9 +272,9 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-10 lg:grid-cols-[1.3fr_1fr]">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-8">
-        <fieldset className="flex flex-col gap-4">
+        <fieldset className="flex min-w-0 flex-col gap-4">
           <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Customer Information</legend>
           <button type="button" className="self-end text-sm underline" onClick={async()=>{
             const response=await fetch("/api/customer/session",{method:"DELETE"});
@@ -309,7 +309,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
           </Field>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-4">
+        <fieldset className="flex min-w-0 flex-col gap-4">
           <legend className="mb-1 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Delivery Address</legend>
           <Field label="Address" error={fieldErrors.addressLine}>
             <textarea required rows={2} value={form.addressLine} onChange={(e) => update("addressLine", e.target.value)} className={inputClass} />
@@ -350,7 +350,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
               <div className="grid gap-2 sm:grid-cols-3">
                 {(["EASYPAISA", "JAZZCASH", "SADAPAY"] as const).map((method) => (
                   <button key={method} type="button" onClick={() => setPaymentMethod(method)}
-                    className={`rounded-md border px-3 py-2 text-xs font-medium ${paymentMethod === method ? "border-cocoa bg-cocoa text-white" : "border-cocoa/20"}`}>
+                    className={`rounded-md border px-3 py-2 text-xs font-medium ${paymentMethod === method ? "border-lagoon bg-lagoon text-white" : "border-cocoa/20"}`}>
                     {method === "EASYPAISA" ? "Easypaisa" : method === "JAZZCASH" ? "JazzCash" : "SadaPay"}
                   </button>
                 ))}
@@ -370,15 +370,15 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
         </fieldset>
       </div>
 
-      <div className="h-fit rounded-[24px] border border-cocoa/10 bg-cocoa p-6 text-white shadow-[0_18px_45px_rgba(0,0,0,0.14)]">
-        <h2 className="mb-4 font-display text-xl uppercase tracking-[-0.04em]">Order Summary</h2>
+      <div className="h-fit boutique-panel p-5 sm:p-7">
+        <h2 className="mb-4 font-display text-3xl">Order Summary</h2>
         <label className="block mb-3">Coupon <input className="rounded p-1 text-black" value={couponText} onChange={e=>{setCouponText(e.target.value);setCoupon({code:"",percent:0})}}/></label>
         <button type="button" className="mb-3 underline" onClick={async()=>{
           try{const res=await fetch("/api/coupons",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:couponText})});const data=await res.json();
           if(res.ok)setCoupon({code:data.code,percent:data.percent});else toast(data.error,"error");}catch{toast("Unable to check coupon.","error");}
         }}>Apply coupon</button>
         {coupon.code && <p>{coupon.code}: −{formatPaise(couponDiscount,currency)}</p>}
-        <ul className="flex flex-col gap-4">
+        <ul className="flex min-w-0 flex-col gap-4">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-3">
               <div className="relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-md bg-sand">
@@ -386,7 +386,7 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
               </div>
               <div className="flex-1">
                 <p className="line-clamp-1 text-sm">{l.name}</p>
-                <p className="text-xs text-white/60">
+                <p className="text-xs text-espresso">
                   {[l.size, l.color].filter(Boolean).join(" · ")} · Qty {l.quantity}
                 </p>
               </div>
@@ -395,28 +395,28 @@ export function CheckoutForm({ codEnabled, currency, deliveryFee, freeDeliveryAb
           ))}
         </ul>
         <div className="mt-5 flex flex-col gap-1.5 border-t border-cocoa/10 pt-4 text-sm">
-          <div className="flex justify-between text-white/70">
+          <div className="flex justify-between text-espresso">
             <span>Subtotal</span><span>{formatPaise(subtotal, currency)}</span>
           </div>
-          <div className="flex justify-between text-white/70">
+          <div className="flex justify-between text-espresso">
             <span>Delivery</span><span>{formatPaise(quote.shipping, currency)}</span>
           </div>
-          {orderType === "COD" && <div className="flex justify-between text-white/70"><span>COD fee</span><span>{formatPaise(quote.codFee, currency)}</span></div>}
+          {orderType === "COD" && <div className="flex justify-between text-espresso"><span>COD fee</span><span>{formatPaise(quote.codFee, currency)}</span></div>}
           <div className="mt-1 flex justify-between border-t border-cocoa/10 pt-2 text-base font-medium">
             <span>Total</span><span>{formatPaise(total, currency)}</span>
           </div>
         </div>
-        <a href="https://wa.me/923239560576?text=Hello%20The%20Brand%20Bucket%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noreferrer" className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/30 py-3 text-sm text-white hover:bg-white/10">
+        <a href="https://wa.me/923239560576?text=Hello%20The%20Brand%20Bucket%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noreferrer" className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm border border-rose py-3 text-sm text-cocoa hover:bg-white">
           <MessageCircle size={16} /> WhatsApp us with a question
         </a>
         <button
           type="submit"
           disabled={submitting || uploadingProof}
-          className="mt-6 w-full rounded-full bg-sand py-3.5 text-sm font-semibold text-cocoa transition hover:bg-parchment disabled:opacity-50"
+          className="mt-6 w-full boutique-action py-3.5 text-sm font-semibold disabled:opacity-50"
         >
           {uploadingProof ? "Uploading screenshot…" : submitting ? "Placing Order…" : "Place Order"}
         </button>
-        <p className="mt-3 text-center text-xs text-white/60">
+        <p className="mt-3 text-center text-xs text-espresso">
           {orderType === "COD" ? "The store will confirm your COD order on WhatsApp." : "Full advance payment is required. Your receipt is private to store administrators."}
         </p>
       </div>
@@ -441,7 +441,7 @@ function OrderSuccess({ result }: { result: OrderResult }) {
           href={result.whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-sm font-medium text-white transition hover:opacity-90"
+          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#166744] py-3.5 text-sm font-medium text-white transition hover:opacity-90"
         >
           <MessageCircle size={17} /> Continue on WhatsApp
         </a>
@@ -462,10 +462,10 @@ function OrderSuccess({ result }: { result: OrderResult }) {
   );
 }
 
-function Field({ label, error, dark = false, children }: { label: string; error?: string[]; dark?: boolean; children: React.ReactNode }) {
+function Field({ label, error, children }: { label: string; error?: string[]; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
-      <span className={dark ? "text-white/80" : "text-cocoa/70"}>{label}</span>
+    <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+      <span className="text-cocoa">{label}</span>
       {children}
       {error?.[0] && <span className="text-xs text-red-800">{error[0]}</span>}
     </label>
@@ -481,14 +481,13 @@ function OrderTypeOption({
       onClick={onClick}
       disabled={disabled}
       className={`flex-1 rounded-lg border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
-        selected ? "border-cocoa bg-cocoa text-parchment" : "border-cocoa/15 hover:border-cocoa/40"
+        selected ? "border-lagoon bg-lagoon text-parchment" : "border-cocoa/15 hover:border-cocoa/40"
       }`}
     >
       <p className="text-sm font-medium">{label}</p>
-      <p className={`mt-1 text-xs ${selected ? "text-parchment/70" : "text-cocoa/55"}`}>{description}</p>
+      <p className={`mt-1 text-xs ${selected ? "text-white" : "text-espresso"}`}>{description}</p>
     </button>
   );
 }
 
-const inputClass = "rounded-md border border-cocoa/20 bg-parchment px-3.5 py-2.5 text-sm text-cocoa placeholder:text-cocoa/40 outline-none focus:border-lagoon";
-const authInputClass = "rounded-md border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-lagoon";
+const inputClass = "boutique-input";

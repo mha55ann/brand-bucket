@@ -1,1 +1,25 @@
-export default function StorefrontLoading(){return <div className="container-luxe space-y-10 py-12" aria-label="Loading storefront"><div className="grid min-h-[420px] gap-8 lg:grid-cols-2"><div className="space-y-5 py-10"><div className="h-4 w-36 animate-pulse rounded bg-espresso/20"/><div className="h-16 w-4/5 animate-pulse rounded bg-espresso/15"/><div className="h-4 w-full animate-pulse rounded bg-espresso/15"/><div className="h-12 w-40 animate-pulse rounded-full bg-sand/20"/></div><div className="aspect-square animate-pulse rounded-[45%_45%_4px_4px] bg-espresso/15"/></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{Array.from({length:4}).map((_,i)=><div key={i} className="aspect-[3/4] animate-pulse rounded bg-espresso/10"/>)}</div></div>;}
+"use client";
+
+import { usePathname } from "next/navigation";
+import { BoutiqueHero } from "@/components/home/boutique-hero";
+import { BoutiqueLoading } from "@/components/ui/boutique-loading";
+
+export default function StorefrontLoading() {
+  const path = usePathname();
+  if (path === "/") {
+    return (
+      <>
+        <BoutiqueHero />
+        <div className="boutique-loading-strip" role="status">Loading collections…</div>
+      </>
+    );
+  }
+
+  const label = path === "/shop" ? "Loading the collection"
+    : path?.startsWith("/product/") ? "Loading product details"
+    : path === "/checkout" ? "Preparing checkout"
+    : path === "/wishlist" ? "Loading your wishlist"
+    : path === "/account" ? "Loading your account"
+    : "Loading Brand Bucket";
+  return <BoutiqueLoading label={label} />;
+}

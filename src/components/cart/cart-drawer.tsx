@@ -32,12 +32,12 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-parchment shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col boutique-bag shadow-2xl"
             ref={dialog} aria-modal="true" role="dialog"
             aria-label="Shopping bag"
           >
             <div className="flex items-center justify-between border-b border-cocoa/10 px-6 py-5">
-              <h2 className="font-display text-2xl">Your Bag ({count})</h2>
+              <h2 className="font-display text-3xl">Your Bag ({count})</h2>
               <button
                 onClick={closeDrawer}
                 aria-label="Close bag"
@@ -54,7 +54,7 @@ export function CartDrawer() {
                 <Link
                   href="/shop"
                   onClick={closeDrawer}
-                  className="mt-2 rounded-full bg-cocoa px-6 py-2.5 text-sm text-parchment transition hover:bg-lagoon"
+                  className="mt-2 boutique-action px-6 py-2.5 text-sm text-parchment transition hover:bg-lagoon"
                 >
                   Continue Shopping
                 </Link>
@@ -116,18 +116,18 @@ export function CartDrawer() {
                   </ul>
                 </div>
 
-                <div className="border-t border-cocoa/10 px-6 py-5">
+                <div className="border-t border-cocoa/10 bg-sand px-6 py-5">
                   <div className="mb-4 flex items-center justify-between text-sm text-cocoa/70">
                     <span>Subtotal</span>
                     <span className="font-medium text-cocoa">{formatPaise(subtotal, currency)}</span>
                   </div>
-                  <p className="mb-4 text-xs text-cocoa/50">
+                  <p className="mb-4 text-xs text-espresso">
                     Delivery charges & COD advance are calculated at checkout.
                   </p>
                   <Link
                     href="/checkout"
                     onClick={closeDrawer}
-                    className="block w-full rounded-full bg-cocoa py-3.5 text-center text-sm tracking-wide text-parchment transition hover:bg-lagoon"
+                    className="block w-full boutique-action py-3.5 text-center text-sm tracking-wide text-parchment transition hover:bg-lagoon"
                   >
                     Proceed to Checkout
                   </Link>

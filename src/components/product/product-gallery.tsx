@@ -24,7 +24,7 @@ export function ProductGallery({ images, productName }: { images: GalleryImage[]
   return (
     <div className="flex flex-col gap-3 sm:flex-row-reverse">
       <div
-        className="relative aspect-[3/4] flex-1 overflow-hidden rounded-lg bg-sand"
+        className="relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-sand sm:w-auto sm:flex-1"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setZoom((z) => ({ ...z, active: false }))}
       >

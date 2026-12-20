@@ -63,9 +63,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="container-luxe py-8 sm:py-12">
       {/* Breadcrumb */}
-      <nav className="mb-6 text-xs text-cocoa/50" aria-label="Breadcrumb">
+      <nav className="mb-6 text-sm text-espresso break-words" aria-label="Breadcrumb">
         <a href="/" className="hover:text-lagoon">Home</a> / <a href="/shop" className="hover:text-lagoon">Shop</a> /{" "}
-        <a href={`/shop?category=${product.category.slug}`} className="hover:text-lagoon">{product.category.name}</a> /{" "}
+        <a href={`/shop?category=${product.category.slug}`} className="hover:text-lagoon">{product.category.slug === "bages" ? "Handbags" : product.category.name}</a> /{" "}
         <span className="text-cocoa">{product.name}</span>
       </nav>
 
@@ -94,8 +94,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <ReviewsSection reviews={product.reviews} avgRating={avgRating} />
 
       {related.length > 0 && (
-        <section className="mt-16 rounded-[24px] border border-cocoa/10 bg-cocoa px-5 py-8 text-white sm:px-8">
-          <h2 className="section-heading mb-8 text-white">You May Also Like</h2>
+        <section className="mt-16 boutique-panel px-5 py-8 sm:px-8">
+          <h2 className="script mb-8 text-center">You May Also Like</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
             {related.map((p, i) => (
               <ProductCard key={p.id} product={{ ...p }} index={i} />

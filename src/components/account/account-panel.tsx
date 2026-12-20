@@ -1,4 +1,6 @@
 "use client";
+
+import { BoutiqueLoading } from "@/components/ui/boutique-loading";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPaise } from "@/lib/money";
@@ -78,13 +80,13 @@ export function AccountPanel() {
       setBusy(false);
     }
   }
-  const field = "block w-full mt-1 p-2 border rounded";
+  const field = "boutique-input block w-full mt-1";
   return (
     <div className="grid gap-5">
       {!ready ? (
-        <p>Loading account…</p>
+        <BoutiqueLoading label="Loading your account" />
       ) : !data ? (
-        <form className="grid gap-4 max-w-md" onSubmit={sign}>
+        <form className="boutique-panel mx-auto grid w-full gap-4 max-w-md p-6 sm:p-8" onSubmit={sign}>
           <h2 className="text-xl">{register ? "Create account" : "Sign in"}</h2>
           {register && (
             <>
@@ -113,7 +115,7 @@ export function AccountPanel() {
               minLength={register ? 12 : 1}
             />
           </label>
-          <button disabled={busy} className="bg-cocoa text-white p-3 rounded-full">
+          <button disabled={busy} className="boutique-action p-3">
             {register ? "Create account" : "Sign in"}
           </button>
           <button type="button" className="underline" onClick={() => setRegister(!register)}>
@@ -140,7 +142,7 @@ export function AccountPanel() {
               Sign out
             </button>
           </div>
-          <section className="rounded-xl border p-4">
+          <section className="boutique-panel p-5">
             <h2 className="text-xl">Saved bag · {data.market}</h2>
             {data.bag.length ? (
               <>
