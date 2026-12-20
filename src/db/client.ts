@@ -13,11 +13,18 @@ import path from "path";
  * for free".
  */
 function resolveConnection() {
-  if (process.env.TURSO_DATABASE_URL) {
+  const url = process.env.TURSO_DATABASE_URL?.trim() ||
+    (process.env.DATABASE_URL?.startsWith("libsql://") ? process.env.DATABASE_URL : undefined);
+  if (url) {
     return {
-      url: process.env.TURSO_DATABASE_URL,
+      url,
       authToken: process.env.TURSO_AUTH_TOKEN,
     };
+  }
+  if (process.env.VERCEL === "1") {
+    throw Object.assign(new Error("Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for this Vercel environment."), {
+      code: "MISSING_TURSO_URL",
+    });
   }
   const DB_PATH = process.env.DATABASE_URL?.replace(/^file:/, "") ?? "./dev.db";
   const resolvedPath = path.isAbsolute(DB_PATH) ? DB_PATH : path.join(process.cwd(), DB_PATH);
@@ -29,10 +36,19 @@ declare global {
   var __pakeezaLibsql: ReturnType<typeof createClient> | undefined;
 }
 
-const client = global.__pakeezaLibsql ?? createClient(resolveConnection());
-
-if (process.env.NODE_ENV !== "production") {
-  global.__pakeezaLibsql = client;
+function connect() {
+  const client = global.__pakeezaLibsql ?? createClient(resolveConnection());
+  if (process.env.NODE_ENV !== "production") global.__pakeezaLibsql = client;
+  return drizzle(client, { schema });
 }
 
-export const db = drizzle(client, { schema });
+// Defer connection errors until a query runs, so optional reads can recover.
+type Database = ReturnType<typeof connect>;
+let connection: Database | undefined;
+export const db = new Proxy({} as Database, {
+  get(_target, key) {
+    const database = connection ??= connect();
+    const value = Reflect.get(database, key);
+    return typeof value === "function" ? value.bind(database) : value;
+  },
+});

@@ -9,11 +9,28 @@ import { Star, Sparkles, ShieldCheck, MessageCircle, Truck, Gem } from "lucide-r
 
 export const revalidate = 60;
 
+function catalogError(section: string) {
+  return (error: unknown) => {
+    // Keep credentials, SQL and query parameters out of deployment logs.
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+    console.error("Homepage query failed", { section, code, tursoConfigured: Boolean(process.env.TURSO_DATABASE_URL) });
+    return null;
+  };
+}
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ subscribed?: string }> }) {
   const { subscribed } = await searchParams;
   const market = await getCurrentMarket();
-  const [{ featured, trending, newArrivals, kashmiri, pakistani }, categories, testimonials, settings] =
-    await Promise.all([getFeaturedSections(market), listCategories(), listFeaturedReviews(), getSettings().catch(() => null)]);
+  const [sections, categories, testimonials, settings] = await Promise.all([
+    getFeaturedSections(market).catch(catalogError("products")),
+    listCategories().catch(catalogError("categories")),
+    listFeaturedReviews().catch(catalogError("reviews")),
+    getSettings().catch(() => null),
+  ]);
+  const { featured, trending, newArrivals, kashmiri, pakistani } = sections ?? {
+    featured: [], trending: [], newArrivals: [], kashmiri: [], pakistani: [],
+  };
 
   return (
     <div>
@@ -27,13 +44,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           Please enter a valid email address to subscribe.
         </div>
       )}
+      {!sections && (
+        <p role="status" className="bg-cream px-5 py-4 text-center text-charcoal">
+          Products are temporarily unavailable. <a className="underline" href="/">Try again</a>
+        </p>
+      )}
       <HeroSection
         products={[...featured, ...newArrivals.filter((product) => !featured.some((featuredProduct) => featuredProduct.id === product.id))]}
         storeName={settings?.storeName ?? "Brand Bucket"}
       />
 
       {/* Featured Categories */}
-      <section className="container-luxe py-16 sm:py-24">
+      {categories && categories.length > 0 && <section className="container-luxe py-16 sm:py-24">
         <div className="mb-10 text-center">
           <p className="eyebrow">Shop by Category</p>
           <h2 className="section-heading mt-2">Curated Fashion Collections</h2>
@@ -57,7 +79,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Trending Products */}
       {trending.length > 0 && (
@@ -155,7 +177,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>
 
       {/* Reviews */}
-      {testimonials.length > 0 && (
+      {testimonials && testimonials.length > 0 && (
         <section className="container-luxe py-16 sm:py-24">
           <div className="mb-10 text-center">
             <p className="eyebrow">Loved By Customers</p>
