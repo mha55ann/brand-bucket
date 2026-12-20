@@ -4,17 +4,25 @@ import { guestBag } from "@/lib/guest-client";
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
-import { formatPaise } from "@/lib/money";
-import { buildWhatsappUrl } from "@/lib/whatsapp";
+import { quoteOrder } from "@/lib/order-pricing";
+import { buildWhatsappUrl, whatsappBagSummary } from "@/lib/whatsapp";
 
 export function CheckoutChoice({
   number,
   currency,
   children,
+  pricing,
+  codEnabled = false,
+  coupon,
+  international = false,
 }: {
   number: string;
   currency: string;
   children: React.ReactNode;
+  pricing: Parameters<typeof quoteOrder>[2];
+  codEnabled?: boolean;
+  coupon?: { code: string; discount: number };
+  international?: boolean;
 }) {
   const lines = useCartStore((state) => state.lines);
   const [web, setWeb] = useState(false);
@@ -42,13 +50,16 @@ export function CheckoutChoice({
   const items = lines.map((line) =>
     [line.quantity + " × " + line.name, line.size, line.color].filter(Boolean).join(" · "),
   );
-  const subtotal = formatPaise(cartSubtotal(lines), currency);
-  const message = [
-    "Hi Brand Bucket! I’d like to order these items:",
-    ...items,
-    "Bag subtotal: " + subtotal,
-    "Could you confirm availability and the total with delivery?",
-  ].join("\n");
+  const net = cartSubtotal(lines) - (coupon?.discount ?? 0);
+  const { message, charges } = whatsappBagSummary(
+    lines,
+    typeof window === "undefined" ? "https://brand-bucket-orcin.vercel.app" : window.location.origin,
+    currency,
+    quoteOrder(net, "STANDARD", pricing),
+    codEnabled ? quoteOrder(net, "COD", pricing) : undefined,
+    coupon,
+    international,
+  );
 
   return (
     <>
@@ -59,9 +70,17 @@ export function CheckoutChoice({
             <li key={lines[i]!.variantId}>{item}</li>
           ))}
         </ul>
-        <p className="flex justify-between border-t border-cocoa/15 pt-3">
-          Subtotal <strong>{subtotal}</strong>
-        </p>
+        <dl className="grid gap-1.5 border-t border-cocoa/15 pt-3 text-sm">
+          {charges.map(([label, value]) => (
+            <div
+              key={label}
+              className={`flex justify-between gap-3 ${/total/i.test(label) && label !== "Subtotal" ? "font-semibold text-cocoa" : "text-espresso"}`}
+            >
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
         <a
           onClick={() => void guestBag("whatsapp", lines, currency)}

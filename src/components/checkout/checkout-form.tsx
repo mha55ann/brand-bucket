@@ -271,7 +271,13 @@ export function CheckoutForm({
   }
 
   return (
-    <CheckoutChoice number={whatsappNumber} currency={currency}>
+    <CheckoutChoice
+      pricing={{ deliveryFee, freeDeliveryAbove, codAdvancePercent }}
+      codEnabled={codEnabled}
+      coupon={{ code: coupon.code, discount: couponDiscount }}
+      number={whatsappNumber}
+      currency={currency}
+    >
       <form
         onSubmit={handleSubmit}
         className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"

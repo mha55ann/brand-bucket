@@ -22,7 +22,8 @@ import {
 import { eq, and, inArray, gt, sql } from "drizzle-orm";
 import { effectivePrice } from "@/lib/money";
 import { formatOrderNumber } from "@/lib/order-number";
-import { buildWhatsappMessage } from "@/lib/whatsapp";
+import { siteUrl } from "@/lib/site-url";
+import { productLink, buildWhatsappMessage } from "@/lib/whatsapp";
 import type { CreateOrderInput } from "@/lib/validation/checkout";
 import { getSettings } from "@/lib/settings";
 import { productIsAvailableInMarket, type MarketCode } from "@/lib/market";
@@ -243,6 +244,7 @@ export async function createOrder(
       deliveryInstructions: input.customer.deliveryInstructions || null,
       items: preparedItems.map((i) => ({
         name: i.nameSnapshot,
+        productUrl: productLink(siteUrl(), productById.get(i.productId)!.slug),
         size: i.sizeSnapshot,
         color: i.colorSnapshot,
         quantity: i.quantity,
@@ -251,7 +253,8 @@ export async function createOrder(
       })),
       subtotal,
       couponDiscount,
-      deliveryFee,
+      deliveryFee: quote.shipping,
+      codFee: quote.codFee,
       discountTotal,
       total,
       orderType: input.orderType,

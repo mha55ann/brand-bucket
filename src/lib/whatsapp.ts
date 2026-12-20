@@ -1,7 +1,10 @@
+import type { CartLine } from "./cart-store";
+import type { quoteOrder } from "./order-pricing";
 import { formatPaise } from "./money";
 
 export interface WhatsappOrderItem {
   name: string;
+  productUrl?: string;
   size?: string | null;
   color?: string | null;
   quantity: number;
@@ -24,6 +27,7 @@ export interface WhatsappOrderPayload {
   items: WhatsappOrderItem[];
   subtotal: number;
   deliveryFee: number;
+  codFee?: number;
   discountTotal: number;
   couponDiscount?: number;
   total: number;
@@ -62,15 +66,19 @@ export function buildWhatsappMessage(p: WhatsappOrderPayload): string {
       .filter(Boolean)
       .join(", ");
     lines.push(`${i + 1}. ${item.name}`);
+    if (item.productUrl) lines.push(item.productUrl);
     if (variant) lines.push(`   ${variant}`);
     lines.push(`   Qty: ${item.quantity}`);
-    lines.push(`   Price: ${fmt(item.unitPrice)}${item.quantity > 1 ? ` (Line total: ${fmt(item.lineTotal)})` : ""}`);
+    lines.push(
+      `   Price: ${fmt(item.unitPrice)}${item.quantity > 1 ? ` (Line total: ${fmt(item.lineTotal)})` : ""}`,
+    );
   });
   lines.push("");
   lines.push(`Subtotal: ${fmt(p.subtotal)}`);
   if (p.discountTotal > 0) lines.push(`Sale savings included in subtotal: ${fmt(p.discountTotal)}`);
   if (p.couponDiscount) lines.push(`Coupon: -${fmt(p.couponDiscount)}`);
   lines.push(`Delivery: ${p.deliveryFee > 0 ? fmt(p.deliveryFee) : "Free"}`);
+  if (p.codFee) lines.push(`COD fee: ${fmt(p.codFee)}`);
   lines.push(`Total: ${fmt(p.total)}`);
   lines.push("");
   lines.push(`Order Type: ${p.orderType === "COD" ? "Cash on Delivery" : "Standard Order"}`);
@@ -97,4 +105,58 @@ export function whatsappDigits(value: string) {
 export function buildWhatsappUrl(phoneDigits: string, message: string): string {
   const cleanPhone = whatsappDigits(phoneDigits);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+export function productLink(origin: string, slug: string) {
+  return new URL("/product/" + encodeURIComponent(slug), origin).href;
+}
+
+type Quote = ReturnType<typeof quoteOrder>;
+export function whatsappBagSummary(
+  items: Pick<CartLine, "name" | "slug" | "size" | "color" | "quantity" | "unitPrice">[],
+  origin: string,
+  currency: string,
+  standard: Quote,
+  cod?: Quote,
+  coupon?: { code: string; discount: number },
+  international = false,
+) {
+  const money = (amount: number) => formatPaise(amount, currency);
+  const subtotal = items.reduce((total, l) => total + l.unitPrice * l.quantity, 0);
+  const charges = [
+    ["Subtotal", money(subtotal)],
+    ...(coupon?.discount ? [["Coupon (" + coupon.code + ")", "-" + money(coupon.discount)]] : []),
+    ["Delivery", standard.shipping ? money(standard.shipping) : "Free"],
+    [international ? "Total before tax" : cod ? "Online payment total" : "Total", money(standard.total)],
+    ...(cod
+      ? [
+          ["COD fee", money(cod.codFee)],
+          ["Cash on delivery total", money(cod.total)],
+          ...(cod.advanceAmount
+            ? [
+                ["Advance for COD", money(cod.advanceAmount)],
+                ["Balance on delivery", money(cod.remainingAmount)],
+              ]
+            : []),
+        ]
+      : []),
+  ] as [string, string][];
+  const message = [
+    "Hi Brand Bucket! I’d like to order the following:",
+    "",
+    ...items.flatMap((line, index) =>
+      [
+        index + 1 + ". " + line.name,
+        [line.size && "Size: " + line.size, line.color && "Color: " + line.color].filter(Boolean).join(" · "),
+        line.quantity + " × " + money(line.unitPrice) + " = " + money(line.quantity * line.unitPrice),
+        productLink(origin, line.slug),
+      ]
+        .filter(Boolean)
+        .concat(""),
+    ),
+    ...charges.map(([label, value]) => label + ": " + value),
+    "",
+    "Please confirm availability, the final amount and how to pay. Thank you!",
+  ].join("\n");
+  return { message, charges };
 }

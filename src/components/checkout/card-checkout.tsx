@@ -46,7 +46,12 @@ export function CardCheckout({
     }
   }
   return (
-    <CheckoutChoice number={whatsappNumber} currency={currency}>
+    <CheckoutChoice
+      pricing={{ deliveryFee: shipping, freeDeliveryAbove: null, codAdvancePercent: 0 }}
+      international
+      number={whatsappNumber}
+      currency={currency}
+    >
       <section className="my-6 grid gap-3 rounded-xl border p-5">
         <h2 className="text-xl">Pay by card</h2>
         <p>

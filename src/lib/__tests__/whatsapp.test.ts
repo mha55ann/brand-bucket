@@ -1,6 +1,53 @@
 import { expect, it } from "vitest";
 import { buildWhatsappUrl } from "../whatsapp";
 
-it.each(["0300 1234567", "+92 300 1234567", "00923001234567", "923001234567"])("formats %s for WhatsApp", number => {
-  expect(buildWhatsappUrl(number, "Bag & shoes")).toBe("https://wa.me/923001234567?text=Bag%20%26%20shoes");
+it.each(["0300 1234567", "+92 300 1234567", "00923001234567", "923001234567"])(
+  "formats %s for WhatsApp",
+  (number) => {
+    expect(buildWhatsappUrl(number, "Bag & shoes")).toBe("https://wa.me/923001234567?text=Bag%20%26%20shoes");
+  },
+);
+
+import { whatsappBagSummary } from "../whatsapp";
+import { quoteOrder } from "../order-pricing";
+
+const settings = { deliveryFee: 20000, freeDeliveryAbove: 500000, codAdvancePercent: 20 };
+const items = [
+  { name: "Bag & Pouch", slug: "bag-blue", quantity: 2, color: "Blue", size: null, unitPrice: 150000 },
+  { name: "Shoes", slug: "rose shoes", quantity: 1, size: "39", color: null, unitPrice: 100000 },
+];
+it("links each item and separates standard and COD charges", () => {
+  const { message } = whatsappBagSummary(
+    items,
+    "https://shop.example",
+    "PKR",
+    quoteOrder(400000, "STANDARD", settings),
+    quoteOrder(400000, "COD", settings),
+  );
+  const draft = new URL(buildWhatsappUrl("03001234567", message)).searchParams
+    .get("text")!
+    .replaceAll("\u00a0", " ");
+  expect(draft).toContain("https://shop.example/product/bag-blue");
+  expect(draft).toContain("https://shop.example/product/rose%20shoes");
+  expect(draft).toContain("2 × Rs 1,500 = Rs 3,000");
+  expect(draft).toContain("Delivery: Rs 200");
+  expect(draft).toContain("Online payment total: Rs 4,200");
+  expect(draft).toContain("COD fee: Rs 120");
+  expect(draft).toContain("Cash on delivery total: Rs 4,320");
+  expect(draft).toContain("Advance for COD: Rs 864");
+  expect(draft).toContain("Balance on delivery: Rs 3,456");
+});
+it("shows free delivery and discounts without unavailable COD fees", () => {
+  const { message } = whatsappBagSummary(
+    [{ ...items[0]!, quantity: 4 }],
+    "https://shop.example",
+    "PKR",
+    quoteOrder(540000, "STANDARD", settings),
+    undefined,
+    { code: "SAVE", discount: 60000 },
+  );
+  expect(message).toContain("Delivery: Free");
+  expect(message).toContain("Coupon (SAVE)");
+  expect(message).toContain("5,400");
+  expect(message).not.toContain("COD");
 });
