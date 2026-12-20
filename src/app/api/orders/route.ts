@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { decodeReceipt } from "@/server/receipt";
+import { guestSession } from "@/server/guest";
 import { NextResponse } from "next/server";
 import { createOrderSchema } from "@/lib/validation/checkout";
 import { createOrder, OrderError } from "@/server/orders";
@@ -72,17 +73,20 @@ export async function POST(req: Request) {
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(key)
     )
       return NextResponse.json({ error: "Invalid checkout reference." }, { status: 400 });
+    const guest = customerSession ? null : guestSession(req);
     const { order, whatsappMessage, whatsappNumber } = await createOrder(parsed.data, market, {
       accountId: customerSession?.id ?? null,
       key,
       guestReceipt,
+      guestOwner: guest?.owner,
     });
-    return NextResponse.json({
+    const response = NextResponse.json({
       orderNumber: order.orderNumber,
       total: order.total,
       whatsappMessage,
       whatsappUrl: buildWhatsappUrl(whatsappNumber, whatsappMessage),
     });
+    return guest ? guest.attach(response) : response;
   } catch (err) {
     if (err instanceof OrderError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: 409 });

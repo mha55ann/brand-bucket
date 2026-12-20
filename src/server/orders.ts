@@ -1,3 +1,4 @@
+import { linkGuestOrder,prepareGuests } from "./guest";
 import {clearPurchasedBag} from "./customer-account";
 import {couponPercent} from "./promotions";
 import {cardShipping} from "./card-market";
@@ -45,7 +46,7 @@ export class OrderError extends Error {
 export async function createOrder(
   input: CreateOrderInput,
   market: MarketCode = "PK",
-  checkout?: { accountId: string | null; key: string; hosted?:boolean; guestReceipt?: Buffer },
+  checkout?: { accountId: string | null; key: string; hosted?:boolean; guestReceipt?: Buffer; guestOwner?: string },
 ) {
   if (input.items.length === 0) throw new OrderError("Your bag is empty", "EMPTY_CART");
 
@@ -58,6 +59,7 @@ export async function createOrder(
     throw new OrderError("Cash on Delivery is currently unavailable", "COD_DISABLED");
   }
 
+  if(checkout?.guestOwner && !checkout.accountId) await prepareGuests();
   await expireReservations();
   const merged = new Map<string, CreateOrderInput["items"][number]>();
   for (const line of input.items) {
@@ -306,6 +308,7 @@ export async function createOrder(
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
+    if(checkout?.guestOwner && !checkout.accountId) await linkGuestOrder(tx,checkout.guestOwner,market,order!.id,hosted);
     if (!hosted && checkout?.accountId) await clearPurchasedBag(tx,checkout.accountId,market,preparedItems);
     return {
       order: order!,
@@ -316,3 +319,4 @@ export async function createOrder(
 
   return result;
 }
+

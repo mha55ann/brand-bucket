@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { guestBag } from "@/lib/guest-client";
+import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
 import { formatPaise } from "@/lib/money";
@@ -17,6 +18,9 @@ export function CheckoutChoice({
 }) {
   const lines = useCartStore((state) => state.lines);
   const [web, setWeb] = useState(false);
+  useEffect(() => {
+    if (lines.length) void guestBag("checkout", lines, currency);
+  }, [lines, currency]);
   const phone = number.replace(/\D/g, "");
   if (!/^\d{7,15}$/.test(phone) || !lines.length) return <>{children}</>;
   if (web)
@@ -60,6 +64,7 @@ export function CheckoutChoice({
         </p>
 
         <a
+          onClick={() => void guestBag("whatsapp", lines, currency)}
           href={buildWhatsappUrl(phone, message)}
           target="_blank"
           rel="noopener noreferrer"
@@ -72,7 +77,10 @@ export function CheckoutChoice({
         </p>
         <button
           type="button"
-          onClick={() => setWeb(true)}
+          onClick={() => {
+            void guestBag("checkout", lines, currency);
+            setWeb(true);
+          }}
           className="boutique-action px-4 py-3.5 text-sm font-semibold"
         >
           Checkout on website

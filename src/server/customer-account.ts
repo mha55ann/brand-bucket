@@ -30,7 +30,10 @@ export async function recoverBag(accountId: string, market: MarketCode) {
     .from(savedBags)
     .where(and(eq(savedBags.accountId, accountId), eq(savedBags.market, market)));
   if (!bag) return [];
-  const items = cartItemSchema.array().max(50).parse(JSON.parse(bag.items));
+  return recoverItems(bag.items, market);
+}
+export async function recoverItems(raw: string, market: MarketCode) {
+  const items = cartItemSchema.array().max(50).parse(JSON.parse(raw));
   if (!items.length) return [];
   const rows = await db.query.productVariants.findMany({
     where: inArray(

@@ -375,3 +375,19 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
 export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   actor: one(adminUsers, { fields: [auditLogs.actorId], references: [adminUsers.id] }),
 }));
+
+
+// Short-lived guest recovery records. Only hashed cookie values are stored.
+export const guestActivity = sqliteTable("guest_activity", {
+  id: text("id").primaryKey(),
+  owner: text("owner").notNull(),
+  market: text("market").notNull(),
+  kind: text("kind").notNull(),
+  payload: text("payload").notNull(),
+  updated: integer("updated").notNull(),
+  expires: integer("expires").notNull(),
+}, t => ({
+  ownerIdx: index("guest_owner_idx").on(t.owner),
+  expiryIdx: index("guest_expiry_idx").on(t.expires),
+  kindIdx: index("guest_kind_idx").on(t.kind, t.updated),
+}));

@@ -1,5 +1,6 @@
 "use client";
 
+import { finishGuestSync, guestRequest, guestBag } from "@/lib/guest-client";
 import { BoutiqueLoading } from "@/components/ui/boutique-loading";
 
 import { useEffect, useRef, useState } from "react";
@@ -56,6 +57,11 @@ export function CheckoutForm({
   codAdvancePercent,
 }: Props) {
   const { lines, clear } = useCartStore();
+  const edited = useRef(false);
+  const lastActivity = useRef(0);
+  const [remember, setRemember] = useState(false);
+  const [draftMessage, setDraftMessage] = useState("");
+  const [guestReady, setGuestReady] = useState(false);
   const [form, setForm] = useState<FormState>(initialForm);
   const [ready, setReady] = useState(false);
   const [accountId, setAccountId] = useState("");
@@ -82,6 +88,17 @@ export function CheckoutForm({
             mobile: current.mobile || data.customer.mobile || "",
             email: current.email || data.customer.email || "",
           }));
+        } else {
+          const saved = await guestRequest("details");
+          if (saved.details && !saved.signed) {
+            setRemember(true);
+            setForm((current) => ({
+              ...saved.details,
+              ...Object.fromEntries(Object.entries(current).filter(([, v]) => v)),
+              deliveryInstructions: current.deliveryInstructions,
+            }));
+          }
+          setGuestReady(!saved.signed);
         }
       } catch {
         // Prefill is optional for guests.
@@ -90,6 +107,16 @@ export function CheckoutForm({
 
     void loadSession();
   }, []);
+  useEffect(() => {
+    if (!edited.current || !guestReady || !remember || accountId || submitting || result) return;
+    const timer = setTimeout(() => {
+      const { fullName, mobile, email, addressLine, city, state } = form;
+      guestRequest("draft", { consent: true, details: { fullName, mobile, email, addressLine, city, state } })
+        .then((res) => setDraftMessage(res.ok ? "Delivery details saved." : "Unable to save details."))
+        .catch(() => setDraftMessage("Unable to save details. You can still check out."));
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [guestReady, remember, accountId, submitting, result, form]);
   const subtotal = cartSubtotal(lines);
   const [coupon, setCoupon] = useState({ code: "", percent: 0 });
   const [couponText, setCouponText] = useState("");
@@ -102,6 +129,11 @@ export function CheckoutForm({
   const total = quote.total;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    edited.current = true;
+    if (guestReady && Date.now() - lastActivity.current > 60000) {
+      lastActivity.current = Date.now();
+      void guestBag("checkout", lines, currency);
+    }
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -188,6 +220,7 @@ export function CheckoutForm({
       } else {
         headers["Content-Type"] = "application/json";
       }
+      if (!accountId) await finishGuestSync();
       const res = await fetch("/api/orders", { method: "POST", headers, body });
 
       const data = await res.json();
@@ -325,6 +358,40 @@ export function CheckoutForm({
             </Field>
           </fieldset>
 
+          {guestReady && !accountId && (
+            <div className="text-sm text-espresso">
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={remember}
+                  onChange={async (e) => {
+                    const enabled = e.target.checked;
+                    edited.current = enabled;
+                    setRemember(enabled);
+                    setDraftMessage("");
+                    if (!enabled) {
+                      try {
+                        await guestRequest("removeDraft");
+                        setDraftMessage("Saved details removed.");
+                      } catch {
+                        edited.current = false;
+                        setRemember(true);
+                        setDraftMessage("Could not remove saved details. Please retry.");
+                      }
+                    }
+                  }}
+                />
+                <span>
+                  Remember my contact and delivery details on this browser for up to 7 days or until I order.
+                  Leave unchecked on shared devices.
+                </span>
+              </label>
+              <p role="status" className="mt-2">
+                {draftMessage}
+              </p>
+            </div>
+          )}
           <fieldset>
             <legend className="mb-3 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">
               Order Type
@@ -492,6 +559,9 @@ function OrderSuccess({ result }: { result: OrderResult }) {
       <p className="text-sm text-cocoa/60">
         We’ve received your order. Keep your order number for reference.
       </p>
+      <Link href="/account" className="text-lagoon underline">
+        Track my orders
+      </Link>
       <Link href="/shop" className="mt-4 text-sm text-lagoon hover:underline">
         Continue Shopping
       </Link>

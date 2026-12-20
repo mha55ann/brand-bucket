@@ -1,3 +1,5 @@
+import { POST as guestApi } from "@/app/api/guest/route";
+import { checkoutActivity, abandonedAfter } from "../guest";
 import { POST as placeOrder } from "@/app/api/orders/route";
 import * as market from "@/lib/market";
 import { guestReceipts, customers } from "@/db/schema";
@@ -108,6 +110,91 @@ describe("checkout lifecycle", () => {
     await logout(req);
     expect(await getCustomerSessionFromRequest(req)).toBeNull();
   });
+  it("refuses cross-site guest requests", async () => {
+    const response = await guestApi(
+      new Request("https://shop.example/api/guest", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "https://elsewhere.example" },
+        body: '{"action":"forget"}',
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+  it("isolates guest carts, remembers only opted-in delivery details and removes them on request", async () => {
+    const { input } = await fixture();
+    const current = vi.spyOn(market, "getCurrentMarket").mockResolvedValue("PK");
+    const send = (body: object, cookie = "") =>
+      guestApi(
+        new Request("http://localhost/api/guest", {
+          method: "POST",
+          headers: { "content-type": "application/json", cookie },
+          body: JSON.stringify(body),
+        }),
+      );
+    try {
+      const bag = { items: input.items, currency: "PKR" };
+      const response = await send({ ...bag, action: "bag" });
+      expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+      const cookie = response.headers.get("set-cookie")!.split(";")[0]!;
+      expect((await (await send({ action: "restore" }, cookie)).json()).bag[0].quantity).toBe(2);
+      expect(await (await send({ action: "restore" })).json()).toEqual({});
+      const details = {
+        fullName: "Buyer",
+        mobile: "03001234567",
+        email: "",
+        city: "Karachi",
+        state: "Sindh",
+        addressLine: "Street",
+      };
+      expect((await send({ action: "draft", details }, cookie)).status).toBe(400);
+      await send({ action: "draft", details, consent: true }, cookie);
+      expect((await (await send({ action: "details" }, cookie)).json()).details).toEqual(details);
+      expect(await (await send({ action: "details" })).json()).toEqual({});
+      const future = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 8 * 86400000);
+      try {
+        expect(await (await send({ action: "details" }, cookie)).json()).toEqual({});
+        expect((await (await send({ action: "restore" }, cookie)).json()).bag).toHaveLength(1);
+      } finally {
+        future.mockRestore();
+      }
+      await send({ action: "removeDraft" }, cookie);
+      expect(await (await send({ action: "details" }, cookie)).json()).toEqual({});
+      await send({ action: "forget" }, cookie);
+      expect(await (await send({ action: "restore" }, cookie)).json()).toEqual({});
+    } finally {
+      current.mockRestore();
+    }
+  });
+
+  it("distinguishes inactive checkouts from WhatsApp clicks and real orders", async () => {
+    const { input } = await fixture();
+    const current = vi.spyOn(market, "getCurrentMarket").mockResolvedValue("PK");
+    const send = (action: string, cookie = "") =>
+      guestApi(
+        new Request("http://localhost/api/guest", {
+          method: "POST",
+          headers: { "content-type": "application/json", cookie },
+          body: JSON.stringify({ action, currency: "PKR", items: input.items }),
+        }),
+      );
+    try {
+      const response = await send("checkout");
+      const cookie = response.headers.get("set-cookie")!.split(";")[0]!;
+      expect(await checkoutActivity("checkout")).toHaveLength(0);
+      const later = vi.spyOn(Date, "now").mockReturnValue(Date.now() + abandonedAfter + 1);
+      try {
+        expect(await checkoutActivity("checkout")).toHaveLength(1);
+        await send("whatsapp", cookie);
+        expect(await checkoutActivity("checkout")).toHaveLength(0);
+        expect(await checkoutActivity("whatsapp")).toHaveLength(1);
+        expect((await (await send("orders", cookie)).json()).orders).toHaveLength(0);
+      } finally {
+        later.mockRestore();
+      }
+    } finally {
+      current.mockRestore();
+    }
+  });
   it("allows guest COD without an email and keeps retries idempotent", async () => {
     const { input, stock } = await fixture();
     const currentMarket = vi.spyOn(market, "getCurrentMarket").mockResolvedValue("PK");
@@ -123,7 +210,17 @@ describe("checkout lifecycle", () => {
     try {
       const response = await send();
       expect(response.status).toBe(200);
-      expect(await (await send()).json()).toEqual(await response.json());
+      const result = await response.json();
+      expect(await (await send()).json()).toEqual(result);
+      const cookie = response.headers.get("set-cookie")!.split(";")[0]!;
+      const history = await guestApi(
+        new Request("http://localhost/api/guest", {
+          method: "POST",
+          headers: { cookie, "content-type": "application/json" },
+          body: JSON.stringify({ action: "orders" }),
+        }),
+      );
+      expect((await history.json()).orders).toMatchObject([{ number: result.orderNumber }]);
       expect(await stock()).toBe(2);
     } finally {
       currentMarket.mockRestore();
@@ -237,14 +334,12 @@ describe("regional storefront and checkout", () => {
       .update(products)
       .set({ markets: '["UK"]', regionalPrices: '{"UK":{"price":2000,"salePrice":1500}}' })
       .where(eq(products.id, input.items[0]!.productId));
-    await db
-      .insert(savedBags)
-      .values({
-        accountId: checkout.accountId,
-        market: "UK",
-        updatedAt: new Date(),
-        items: JSON.stringify(input.items),
-      });
+    await db.insert(savedBags).values({
+      accountId: checkout.accountId,
+      market: "UK",
+      updatedAt: new Date(),
+      items: JSON.stringify(input.items),
+    });
     expect(await recoverBag(checkout.accountId, "UK")).toMatchObject([
       { unitPrice: 1500, currency: "GBP", quantity: 2 },
     ]);

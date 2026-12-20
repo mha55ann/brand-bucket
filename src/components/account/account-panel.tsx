@@ -1,5 +1,6 @@
 "use client";
 
+import { GuestOrders } from "./guest-orders";
 import { BoutiqueLoading } from "@/components/ui/boutique-loading";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -87,48 +88,51 @@ export function AccountPanel() {
       {!ready ? (
         <BoutiqueLoading label="Loading your account" />
       ) : !data ? (
-        <form className="boutique-panel mx-auto grid w-full gap-4 max-w-md p-6 sm:p-8" onSubmit={sign}>
-          <Link
-            href={hasBag ? "/checkout" : "/shop"}
-            className="text-center text-lagoon underline underline-offset-4"
-          >
-            {hasBag ? "Checkout as a guest" : "Shop without an account"}
-          </Link>
-          <h2 className="text-xl">{register ? "Create account" : "Sign in"}</h2>
-          {register && (
-            <>
-              <label>
-                Full name
-                <input className={field} autoComplete="name" name="fullName" required minLength={2} />
-              </label>
-              <label>
-                Mobile number
-                <input className={field} autoComplete="tel" name="mobile" type="tel" required />
-              </label>
-            </>
-          )}
-          <label>
-            Email
-            <input className={field} required name="email" type="email" autoComplete="email" />
-          </label>
-          <label>
-            Password {register && "(at least 12 characters)"}
-            <input
-              className={field}
-              required
-              name="password"
-              type="password"
-              autoComplete={register ? "new-password" : "current-password"}
-              minLength={register ? 12 : 1}
-            />
-          </label>
-          <button disabled={busy} className="boutique-action p-3">
-            {register ? "Create account" : "Sign in"}
-          </button>
-          <button type="button" className="underline" onClick={() => setRegister(!register)}>
-            {register ? "Already registered? Sign in" : "Create an account"}
-          </button>
-        </form>
+        <>
+          <GuestOrders />
+          <form className="boutique-panel mx-auto grid w-full gap-4 max-w-md p-6 sm:p-8" onSubmit={sign}>
+            <Link
+              href={hasBag ? "/checkout" : "/shop"}
+              className="text-center text-lagoon underline underline-offset-4"
+            >
+              {hasBag ? "Checkout as a guest" : "Shop without an account"}
+            </Link>
+            <h2 className="text-xl">{register ? "Create account" : "Sign in"}</h2>
+            {register && (
+              <>
+                <label>
+                  Full name
+                  <input className={field} autoComplete="name" name="fullName" required minLength={2} />
+                </label>
+                <label>
+                  Mobile number
+                  <input className={field} autoComplete="tel" name="mobile" type="tel" required />
+                </label>
+              </>
+            )}
+            <label>
+              Email
+              <input className={field} required name="email" type="email" autoComplete="email" />
+            </label>
+            <label>
+              Password {register && "(at least 12 characters)"}
+              <input
+                className={field}
+                required
+                name="password"
+                type="password"
+                autoComplete={register ? "new-password" : "current-password"}
+                minLength={register ? 12 : 1}
+              />
+            </label>
+            <button disabled={busy} className="boutique-action p-3">
+              {register ? "Create account" : "Sign in"}
+            </button>
+            <button type="button" className="underline" onClick={() => setRegister(!register)}>
+              {register ? "Already registered? Sign in" : "Create an account"}
+            </button>
+          </form>
+        </>
       ) : (
         <>
           <div className="flex gap-4 items-center flex-wrap">

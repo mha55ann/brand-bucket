@@ -1,4 +1,5 @@
 "use client";
+import { finishGuestSync } from "@/lib/guest-client";
 import { useState } from "react";
 import { CheckoutChoice } from "./checkout-choice";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
@@ -29,6 +30,7 @@ export function CardCheckout({
         "card-attempt",
         JSON.stringify({ key, signature, time: old?.key === key ? old.time : Date.now() }),
       );
+      await finishGuestSync();
       const res = await fetch("/api/card", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

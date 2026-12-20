@@ -1,3 +1,4 @@
+import { guestSession } from "@/server/guest";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCustomerSessionFromRequest } from "@/lib/customer-session";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
     .safeParse(await req.json().catch(() => null));
   if (!input.success) return NextResponse.json({ error: "Invalid shopping bag." }, { status: 400 });
   try {
+    const guest = account ? null : guestSession(req);
     const { order } = await createOrder(
       {
         orderType: "STANDARD",
@@ -43,10 +45,11 @@ export async function POST(req: Request) {
         couponCode: input.data.couponCode,
       },
       market,
-      { accountId: account?.id ?? null, key: input.data.key, hosted: true },
+      { accountId: account?.id ?? null, key: input.data.key, hosted: true, guestOwner: guest?.owner },
     );
     const url = await openCardSession(order, account?.email);
-    return NextResponse.json({ url, number: order.orderNumber });
+    const response = NextResponse.json({ url, number: order.orderNumber });
+    return guest ? guest.attach(response) : response;
   } catch (error) {
     return NextResponse.json(
       {
