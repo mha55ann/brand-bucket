@@ -5,21 +5,57 @@ import { HeroSection } from "@/components/home/hero-section";
 import { ProductSection } from "@/components/home/product-section";
 import { Reveal } from "@/components/ui/reveal";
 import { getCurrentMarket } from "@/lib/market";
-import { Star, Sparkles, ShieldCheck, MessageCircle, Truck, Gem } from "lucide-react";
+import { Star, Heart, ShieldCheck, MessageCircle, Truck } from "lucide-react";
 export const revalidate = 60;
 export default async function HomePage({searchParams}:{searchParams:Promise<{subscribed?:string}>}) {
  const {subscribed}=await searchParams;const market=await getCurrentMarket();
  const [sections,categories,reviews,banner]=await Promise.all([getFeaturedSections(market),listCategories(),listFeaturedReviews(),getActiveHeroBanner().catch(()=>null)]);
  const showLatest = !sections.featured.length && !sections.trending.length &&
    !sections.newArrivals.length && !sections.bestsellers.length && sections.fallbackProduct != null;
- return <div className="bg-sand">
+ const edits = [
+   { name: "Handbags", match: /bag|purse|clutch/i },
+   { name: "Shoes", match: /shoe|footwear|heel|sandal/i },
+   { name: "Jewelry", match: /jewel|earring|necklace|bracelet/i },
+   { name: "Women's clothing", match: /cloth|dress|apparel|women|kurta/i },
+ ].map(({name, match}) => ({ name, category: categories.find(c => match.test(c.name + " " + c.slug)) }));
+ const others = categories.filter(c => !edits.some(edit => edit.category?.id === c.id));
+ return <div className="boutique-home">
   {subscribed==="1"&&<div className="bg-cocoa py-2.5 text-center text-xs text-white">Thanks for subscribing. You&apos;ll hear from us about new collections soon.</div>}
   {subscribed==="0"&&<div className="bg-espresso py-2.5 text-center text-xs text-white">Please enter a valid email address to subscribe.</div>}
   <HeroSection banner={banner??null}/>
-  {categories.length>0&&<section className="container-luxe py-14 sm:py-20">
-   <Reveal><div className="mb-8 flex items-end justify-between"><div><h2 className="section-heading mt-2">Shop by collection</h2></div><Link href="/shop" className="text-xs font-semibold uppercase tracking-wider text-lagoon hover:text-cocoa">All collections ↗</Link></div></Reveal>
-   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">{categories.slice(0,10).map((c,i)=><Reveal key={c.id} delay={i*.04}><Link href={`/shop?category=${c.slug}`} className="group block"><div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-white"><Image src={c.imageUrl||"/placeholder-product.svg"} alt={c.name} fill sizes="(max-width:640px) 50vw,20vw" className="object-cover transition duration-700 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-cocoa/60 to-transparent"/><span className="absolute bottom-4 left-4 right-4 text-sm font-medium tracking-wide text-white">{c.name}</span></div></Link></Reveal>)}</div>
-  </section>}
+  <div className="boutique-benefits">
+    {[
+      {icon:Truck, title:"Delivery", detail:"Straight to your door"},
+      {icon:Heart, title:"Wishlist", detail:"Save the pieces you love"},
+      {icon:ShieldCheck, title:"Secure checkout", detail:"Order with confidence"},
+      {icon:MessageCircle, title:"Personal support", detail:"Chat on WhatsApp"},
+    ].map(({icon:Icon,title,detail}) => (
+      <div key={title}><Icon aria-hidden="true" size={32} strokeWidth={1.35}/>
+        <div><strong>{title}</strong><span>{detail}</span></div>
+      </div>
+    ))}
+  </div>
+  <section className="container-luxe boutique-collections" id="collections">
+    <h2 className="script">Shop by Category</h2>
+    <span className="boutique-heart" aria-hidden="true">♥</span>
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+      {edits.map(({name,category},i) => {
+        const tile = <>
+          <span className="boutique-photo" style={{ backgroundPosition: (i % 2 ? "right" : "left") + (i < 2 ? " top" : " bottom") }}/>
+          <span className="boutique-label">{name}</span>
+        </>;
+        return category
+          ? <Link className="boutique-tile" key={name} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{tile}</Link>
+          : <div className="boutique-tile" key={name}>{tile}<span className="boutique-soon">Coming soon</span></div>;
+      })}
+      {others.map(c => (
+        <Link key={c.id} href={`/shop?category=${encodeURIComponent(c.slug)}`} className="boutique-tile">
+          <Image src={c.imageUrl || "/placeholder-product.svg"} alt="" fill sizes="(max-width:768px) 50vw,25vw" className="object-cover"/>
+          <span className="boutique-label">{c.name}</span>
+        </Link>
+      ))}
+    </div>
+  </section>
   <ProductSection title="Bestsellers" eyebrow="The most loved" viewAllHref="/shop?merchandising=bestsellers&sort=popular" products={sections.bestsellers} badge="Bestseller"/>
   <ProductSection title="New Arrivals" eyebrow="Just landed" viewAllHref="/shop?merchandising=new-arrivals&sort=newest" products={sections.newArrivals} badge="New"/>
   <ProductSection title="Trending" eyebrow="In the spotlight" viewAllHref="/shop?merchandising=trending&sort=trending" products={sections.trending} badge="Trending"/>
@@ -30,8 +66,7 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
     products={showLatest && sections.fallbackProduct ? [sections.fallbackProduct] : sections.featured}
     badge={showLatest ? "Latest" : "Featured"}
   />
-  <section className="border-y border-espresso/20 bg-white py-14 sm:py-16"><div className="container-luxe"><Reveal><div className="mb-10 text-center"><p className="eyebrow">The Brand Bucket promise</p><h2 className="section-heading mt-2">A considered finish to every look</h2></div></Reveal><div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">{[{icon:Gem,label:"Curated Style"},{icon:Sparkles,label:"New Season Finds"},{icon:ShieldCheck,label:"Quality Checked"},{icon:ShieldCheck,label:"Secure Ordering"},{icon:MessageCircle,label:"WhatsApp Support"},{icon:Truck,label:"Delivery Available"}].map(({icon:Icon,label},i)=><Reveal key={label} delay={i*.04}><div className="flex flex-col items-center gap-3 text-center"><Icon size={25} className="text-lagoon" strokeWidth={1.4}/><span className="text-[11px] uppercase tracking-[.14em] text-cocoa/75">{label}</span></div></Reveal>)}</div></div></section>
   {reviews.length>0&&<section className="container-luxe py-14 sm:py-20"><Reveal><div className="mb-10 text-center"><p className="eyebrow">Customer notes</p><h2 className="section-heading mt-2">Loved by our customers</h2></div></Reveal><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{reviews.map((r,i)=><Reveal key={r.id} delay={i*.04}><div className="h-full rounded-sm border border-espresso/20 bg-white p-6"><div className="mb-3 flex gap-0.5">{Array.from({length:5}).map((_,n)=><Star key={n} size={13} className={n<r.rating?"fill-lagoon text-lagoon":"text-lagoon/30"}/>)}</div>{r.title&&<p className="mb-1 font-medium">{r.title}</p>}<p className="text-sm leading-relaxed text-cocoa/70">{r.body}</p><p className="mt-4 text-xs text-lagoon">{r.customerName}{r.isVerifiedPurchase&&" · Verified Purchase"}</p></div></Reveal>)}</div></section>}
-  <section className="border-t border-espresso/20 bg-espresso/10 py-14"><div className="container-luxe max-w-xl text-center"><h2 className="section-heading">Stay in style</h2><p className="mt-2 text-sm text-cocoa/65">Be first to hear about new collections and seasonal drops.</p><form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/api/newsletter" method="post"><input type="email" name="email" required placeholder="Your email address" className="min-w-0 flex-1 rounded-full border border-espresso/40 bg-white px-5 py-3 text-sm outline-none focus:border-lagoon"/><button className="rounded-full bg-cocoa px-6 py-3 text-sm text-white transition hover:-translate-y-0.5 hover:bg-sand hover:text-cocoa">Subscribe</button></form></div></section>
+  <section className="boutique-news py-14"><div className="container-luxe max-w-xl text-center"><h2 className="section-heading">Let’s Stay in Touch</h2><p className="mt-2 text-sm text-cocoa/65">Be first to hear about new collections and seasonal drops.</p><form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/api/newsletter" method="post"><input type="email" name="email" required placeholder="Your email address" className="min-w-0 flex-1 rounded-sm border border-espresso/40 bg-white px-5 py-3 text-sm outline-none focus:border-lagoon"/><button className="boutique-cta">Subscribe</button></form></div></section>
  </div>;
 }

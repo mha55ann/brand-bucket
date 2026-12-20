@@ -24,14 +24,14 @@ export function ProductSection({ title, eyebrow, viewAllHref, products, badge }:
               <p className={featured ? "text-xs font-semibold uppercase tracking-[0.2em] text-espresso" : "eyebrow"}>
                 {eyebrow}
               </p>
-              <h2 className={spotlight ? "mt-3 font-display text-5xl font-semibold tracking-tight text-cocoa lg:text-7xl" : "section-heading mt-2"}>
+              <h2 className={spotlight ? "mt-3 script text-cocoa" : "script mt-2"}>
                 {title}
               </h2>
             </div>
             <Link
               href={viewAllHref}
               className={featured
-                ? "inline-flex min-h-11 items-center gap-3 rounded-full bg-cocoa px-6 text-sm font-semibold text-ivory transition-colors hover:bg-espresso"
+                ? "inline-flex min-h-11 items-center gap-3 rounded-sm bg-[#914155] px-6 text-sm font-semibold text-ivory transition-colors hover:bg-espresso"
                 : "shrink-0 pb-1 text-xs font-semibold uppercase tracking-wider text-lagoon transition hover:text-cocoa"}
             >
               View all <span aria-hidden="true">↗</span>
