@@ -61,18 +61,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* Trending Products */}
       {trending.length > 0 && (
-        <section className="bg-[#111111] py-10 text-white sm:py-16">
-          <div className="container-luxe">
-            <div className="mb-8 flex items-end justify-between">
+        <section className="bg-[#F7F0E8] py-10 text-[#2B1710] sm:py-16">
+          <div className={trending.length === 1 ? "container-luxe grid items-center gap-8 md:grid-cols-2" : "container-luxe"}>
+            <div className={trending.length === 1 ? "flex flex-col items-center gap-6 text-center" : "mb-8 flex flex-wrap items-end justify-between gap-5"}>
               <div>
-                <p className="eyebrow text-[#F7C767]">Featured Products</p>
-                <h2 className="section-heading mt-2 text-white">Handpicked premium fashion essentials</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#60483D]">Featured Products</p>
+                <h2 className="mt-3 max-w-[22ch] text-balance font-display text-3xl tracking-tight text-[#2B1710] sm:text-5xl">
+                  Handpicked premium fashion essentials
+                </h2>
               </div>
-              <Link href="/shop?sort=trending" className="hidden text-sm text-[#F7C767] hover:underline sm:inline">
-                View All →
+              <Link href="/shop?sort=trending" className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[#2B1710] px-6 text-sm font-semibold text-ivory transition-colors hover:bg-[#60483D]">
+                View All <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+            <div className={trending.length === 1 ? "mx-auto w-full max-w-sm" : "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"}>
               {trending.map((p, i) => (
                 <ProductCard key={p.id} product={{ ...p, reviewCount: 0, rating: 5 }} index={i} />
               ))}

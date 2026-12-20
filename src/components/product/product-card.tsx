@@ -117,11 +117,11 @@ export function ProductCard({ product, index = 0 }: { product: ProductCardData; 
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <h3 className="line-clamp-1 text-sm font-medium text-charcoal/90">{product.name}</h3>
-          <div className="flex items-center gap-2">
+          <h3 className="line-clamp-2 text-base font-medium text-[#2B1710]">{product.name}</h3>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-sm font-bold text-[#111111]">{formatPaise(eff, product.currency ?? "PKR")}</span>
             {discount > 0 && (
-              <span className="text-xs text-charcoal/40 line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
+              <span className="text-xs text-[#60483D] line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
             )}
           </div>
           {product.rating != null && product.reviewCount != null && product.reviewCount > 0 && (
