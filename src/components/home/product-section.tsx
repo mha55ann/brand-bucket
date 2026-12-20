@@ -7,12 +7,12 @@ type ProductSectionProps = {
   eyebrow: string;
   viewAllHref: string;
   products: ProductCardData[];
-  badge: "Bestseller" | "New" | "Trending" | "Featured";
+  badge: "Bestseller" | "New" | "Trending" | "Featured" | "Latest";
 };
 
 export function ProductSection({ title, eyebrow, viewAllHref, products, badge }: ProductSectionProps) {
   if (!products.length) return null;
-  const featured = badge === "Featured";
+  const featured = badge === "Featured" || badge === "Latest";
   const spotlight = featured && products.length === 1;
 
   return (
@@ -47,7 +47,7 @@ export function ProductSection({ title, eyebrow, viewAllHref, products, badge }:
                   isBestseller: badge === "Bestseller" || p.isBestseller,
                   isNewArrival: badge === "New" || p.isNewArrival,
                   isTrending: badge === "Trending" || p.isTrending,
-                  isFeatured: featured || p.isFeatured,
+                  isFeatured: badge === "Featured" || p.isFeatured,
                   reviewCount: 0,
                   rating: 5,
                 }}
