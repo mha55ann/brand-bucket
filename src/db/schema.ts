@@ -244,6 +244,11 @@ export const orders = sqliteTable("orders", {
   createdIdx: index("orders_created_idx").on(t.createdAt),
 }));
 
+export const guestReceipts = sqliteTable("guest_receipts", {
+  orderId: text("order_id").primaryKey().references(() => orders.id, { onDelete: "cascade" }),
+  image: blob("image", { mode: "buffer" }).notNull(),
+});
+
 export const payments = sqliteTable("payments", {
   orderId: text("order_id").primaryKey().references(() => orders.id),
   method: text("method").notNull(),

@@ -1,9 +1,17 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { CheckoutChoice } from "./checkout-choice";
 import { useCartStore, cartSubtotal } from "@/lib/cart-store";
 import { formatPaise } from "@/lib/money";
-export function CardCheckout({ currency, shipping }: { currency: string; shipping: number }) {
+export function CardCheckout({
+  currency,
+  shipping,
+  whatsappNumber,
+}: {
+  whatsappNumber: string;
+  currency: string;
+  shipping: number;
+}) {
   const lines = useCartStore((s) => s.lines);
   const [code, setCode] = useState(""),
     [error, setError] = useState(""),
@@ -36,28 +44,27 @@ export function CardCheckout({ currency, shipping }: { currency: string; shippin
     }
   }
   return (
-    <section className="my-6 grid gap-3 rounded-xl border p-5">
-      <h2 className="text-xl">Pay by card</h2>
-      <p>
-        Bag {formatPaise(cartSubtotal(lines), currency)} · Delivery {formatPaise(shipping, currency)}. Confirm
-        the shipping address, coupon-adjusted total and tax on the payment page.
-      </p>
-      <label>
-        Coupon (optional){" "}
-        <input className="border p-2" value={code} onChange={(e) => setCode(e.target.value)} />
-      </label>
-      <Link href="/account" className="underline">
-        Sign in or create an account
-      </Link>
-      <button
-        type="button"
-        className="boutique-action p-3"
-        disabled={busy || !lines.length || lines.some((l) => (l.currency ?? "PKR") !== currency)}
-        onClick={pay}
-      >
-        Continue to secure payment
-      </button>
-      <p role="status">{error}</p>
-    </section>
+    <CheckoutChoice number={whatsappNumber} currency={currency}>
+      <section className="my-6 grid gap-3 rounded-xl border p-5">
+        <h2 className="text-xl">Pay by card</h2>
+        <p>
+          Bag {formatPaise(cartSubtotal(lines), currency)} · Delivery {formatPaise(shipping, currency)}.
+          Confirm the shipping address, coupon-adjusted total and tax on the payment page.
+        </p>
+        <label>
+          Coupon (optional){" "}
+          <input className="border p-2" value={code} onChange={(e) => setCode(e.target.value)} />
+        </label>
+        <button
+          type="button"
+          className="boutique-action p-3"
+          disabled={busy || !lines.length || lines.some((l) => (l.currency ?? "PKR") !== currency)}
+          onClick={pay}
+        >
+          Continue to secure payment
+        </button>
+        <p role="status">{error}</p>
+      </section>
+    </CheckoutChoice>
   );
 }

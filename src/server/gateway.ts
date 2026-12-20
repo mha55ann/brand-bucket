@@ -11,7 +11,7 @@ import { isMarketCode } from "@/lib/market-types";
 export function gateway() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!);
 }
-export async function openCardSession(order: typeof orders.$inferSelect, email: string) {
+export async function openCardSession(order: typeof orders.$inferSelect, email?: string) {
   const stripe = gateway();
   if (!isMarketCode(order.market) || cardShipping(order.market) === null || order.status !== "PENDING")
     throw Error("Checkout unavailable");
@@ -28,6 +28,7 @@ export async function openCardSession(order: typeof orders.$inferSelect, email: 
       mode: "payment",
       allowed_payment_method_types: ["card"],
       customer_email: email,
+      phone_number_collection: email ? undefined : { enabled: true },
       client_reference_id: order.id,
       metadata: { orderId: order.id },
       automatic_tax: { enabled: true },
@@ -56,7 +57,9 @@ export async function openCardSession(order: typeof orders.$inferSelect, email: 
         },
       ],
       expires_at: expires,
-      success_url: siteUrl() + "/account?order=" + encodeURIComponent(order.orderNumber),
+      success_url: email
+        ? siteUrl() + "/account?order=" + encodeURIComponent(order.orderNumber)
+        : siteUrl() + "/checkout/confirmation?session={CHECKOUT_SESSION_ID}",
       cancel_url: siteUrl() + "/checkout",
     },
     { idempotencyKey: "bb-session-" + order.id },
@@ -108,6 +111,8 @@ export async function settleSession(session: Stripe.Checkout.Session, expired: b
       .update(customers)
       .set({
         name: ship?.name ?? undefined,
+        email: session.customer_details?.email ?? undefined,
+        phone: session.customer_details?.phone ?? undefined,
         addressLine: [address.line1, address.line2].filter(Boolean).join(", "),
         city: address.city ?? "",
         state: address.state ?? "",

@@ -1,3 +1,6 @@
+import { POST as placeOrder } from "@/app/api/orders/route";
+import * as market from "@/lib/market";
+import { guestReceipts, customers } from "@/db/schema";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { eq } from "drizzle-orm";
 import { POST as account, DELETE as logout } from "@/app/api/customer/session/route";
@@ -105,6 +108,57 @@ describe("checkout lifecycle", () => {
     await logout(req);
     expect(await getCustomerSessionFromRequest(req)).toBeNull();
   });
+  it("allows guest COD without an email and keeps retries idempotent", async () => {
+    const { input, stock } = await fixture();
+    const currentMarket = vi.spyOn(market, "getCurrentMarket").mockResolvedValue("PK");
+    const key = crypto.randomUUID();
+    const send = () =>
+      placeOrder(
+        new Request("http://localhost/api/orders", {
+          method: "POST",
+          headers: { "Idempotency-Key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ customer: input.customer, items: input.items, orderType: "COD" }),
+        }),
+      );
+    try {
+      const response = await send();
+      expect(response.status).toBe(200);
+      expect(await (await send()).json()).toEqual(await response.json());
+      expect(await stock()).toBe(2);
+    } finally {
+      currentMarket.mockRestore();
+    }
+  });
+
+  it("accepts a guest receipt once, without linking an account or accepting another buyer's proof ID", async () => {
+    const currentMarket = vi.spyOn(market, "getCurrentMarket").mockResolvedValue("PK");
+    const { input, stock } = await fixture();
+    const headers = { "Idempotency-Key": crypto.randomUUID() };
+    const send = (body: BodyInit) =>
+      placeOrder(new Request("http://localhost/api/orders", { method: "POST", headers, body }));
+    expect((await send(JSON.stringify(input))).status).toBe(409);
+    const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "blue" } })
+      .png()
+      .toBuffer();
+    const data = new FormData();
+    data.set("file", new File([new Uint8Array(image)], "receipt.png"));
+    data.set("order", JSON.stringify(input));
+    const response = await send(data);
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(await (await send(data)).json()).toEqual(result);
+    expect(await stock()).toBe(2);
+    const [row] = await db
+      .select({ account: customers.accountId, image: guestReceipts.image })
+      .from(orders)
+      .innerJoin(customers, eq(customers.id, orders.customerId))
+      .innerJoin(guestReceipts, eq(guestReceipts.orderId, orders.id))
+      .where(eq(orders.orderNumber, result.orderNumber));
+    expect(row?.account).toBeNull();
+    currentMarket.mockRestore();
+    expect(row?.image.length).toBeGreaterThan(0);
+  });
+
   it("binds a receipt once to its owner and replays a committed checkout without charging stock twice", async () => {
     const { input, checkout, stock } = await fixture();
     await expect(createOrder(input, "PK", { ...checkout, accountId: "other" })).rejects.toThrow(
@@ -185,7 +239,12 @@ describe("regional storefront and checkout", () => {
       .where(eq(products.id, input.items[0]!.productId));
     await db
       .insert(savedBags)
-      .values({ accountId: checkout.accountId, market: "UK", updatedAt: new Date(), items: JSON.stringify(input.items) });
+      .values({
+        accountId: checkout.accountId,
+        market: "UK",
+        updatedAt: new Date(),
+        items: JSON.stringify(input.items),
+      });
     expect(await recoverBag(checkout.accountId, "UK")).toMatchObject([
       { unitPrice: 1500, currency: "GBP", quantity: 2 },
     ]);

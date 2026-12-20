@@ -16,8 +16,9 @@ import {
   orderCounters,
   payments,
   paymentProofs,
+  guestReceipts,
 } from "@/db/schema";
-import { eq, and, inArray, gt } from "drizzle-orm";
+import { eq, and, inArray, gt, sql } from "drizzle-orm";
 import { effectivePrice } from "@/lib/money";
 import { formatOrderNumber } from "@/lib/order-number";
 import { buildWhatsappMessage } from "@/lib/whatsapp";
@@ -44,7 +45,7 @@ export class OrderError extends Error {
 export async function createOrder(
   input: CreateOrderInput,
   market: MarketCode = "PK",
-  checkout?: { accountId: string; key: string; hosted?:boolean },
+  checkout?: { accountId: string | null; key: string; hosted?:boolean; guestReceipt?: Buffer },
 ) {
   if (input.items.length === 0) throw new OrderError("Your bag is empty", "EMPTY_CART");
 
@@ -66,7 +67,7 @@ export async function createOrder(
       throw new OrderError("Invalid variant or quantity", "CHECKOUT_CONFLICT");
     merged.set(line.variantId, { ...line, quantity });
   }
-  const checkoutKey = checkout ? checkout.accountId + ":" + checkout.key : null;
+  const checkoutKey = checkout ? (checkout.accountId ?? "guest") + ":" + checkout.key : null;
   const fingerprint = createHash("sha256").update(JSON.stringify([input,market,hosted])).digest("hex");
   const variantIds = input.items.map((i) => i.variantId);
   const productIds = [...new Set(input.items.map((i) => i.productId))];
@@ -87,6 +88,10 @@ export async function createOrder(
     if (input.orderType === "STANDARD" && !hosted) {
       if (!checkout || !input.paymentProofId || !input.paymentMethod)
         throw new OrderError("Upload your payment receipt.", "CHECKOUT_CONFLICT");
+      if (!checkout.accountId) {
+        if (!checkout.guestReceipt || createHash("sha256").update(checkout.guestReceipt).digest("hex") !== input.paymentProofId)
+          throw new OrderError("Upload your payment receipt.", "CHECKOUT_CONFLICT");
+      } else {
       const [proof] = await tx
         .update(paymentProofs)
         .set({ expiresAt: null })
@@ -99,6 +104,7 @@ export async function createOrder(
         )
         .returning({ id: paymentProofs.id });
       if (!proof) throw new OrderError("Receipt unavailable. Upload a new receipt.", "CHECKOUT_CONFLICT");
+      }
     }
     const variantRows = await tx
       .select()
@@ -282,16 +288,25 @@ export async function createOrder(
       })
       .returning();
 
+    if (checkout?.guestReceipt && !checkout.accountId && !hosted && input.orderType === "STANDARD") {
+      // Older Turso installations require an account FK on payment_proofs.
+      // Store guest uploads only with a successful order, never as orphan files.
+      await tx.run(sql`CREATE TABLE IF NOT EXISTS guest_receipts (
+        order_id TEXT PRIMARY KEY NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        image BLOB NOT NULL
+      )`);
+      await tx.insert(guestReceipts).values({ orderId: order!.id, image: checkout.guestReceipt });
+    }
     await tx.insert(payments).values({
       orderId: order!.id,
       method: hosted?"STRIPE":input.paymentMethod ?? "COD",
-      proofId: input.paymentProofId ?? null,
+      proofId: checkout?.accountId ? input.paymentProofId ?? null : null,
     });
     for (const item of preparedItems) {
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
-    if (!hosted && checkout) await clearPurchasedBag(tx,checkout.accountId,market,preparedItems);
+    if (!hosted && checkout?.accountId) await clearPurchasedBag(tx,checkout.accountId,market,preparedItems);
     return {
       order: order!,
       whatsappMessage: completeWhatsappMessage,

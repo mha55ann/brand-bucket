@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { lt } from "drizzle-orm";
-import sharp from "sharp";
+import { decodeReceipt } from "@/server/receipt";
 import { db } from "@/db/client";
 import { paymentProofs } from "@/db/schema";
 import { getCustomerSessionFromRequest } from "@/lib/customer-session";
@@ -14,22 +14,9 @@ export async function POST(req: Request) {
   if (Number(req.headers.get("content-length")) > 6 * 1024 * 1024)
     return NextResponse.json({ error: "Request too large." }, { status: 413 });
   const file = (await req.formData().catch(() => null))?.get("file");
-  if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024)
-    return NextResponse.json({ error: "Select an image up to 5 MB." }, { status: 400 });
-  let image: Buffer;
-  try {
-    const decoder = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 25000000 });
-    const meta = await decoder.metadata();
-    if (!["jpeg", "png", "webp"].includes(meta.format ?? "")) throw Error();
-    image = await decoder
-      .rotate()
-      .resize(1500, 1500, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 78 })
-      .toBuffer();
-    if (image.length > 1024 * 1024) throw Error();
-  } catch {
-    return NextResponse.json({ error: "Select a smaller JPEG, PNG or WebP image." }, { status: 400 });
-  }
+  const image = await decodeReceipt(file ?? null);
+  if (!image)
+    return NextResponse.json({ error: "Select a JPEG, PNG or WebP image up to 5 MB." }, { status: 400 });
   await db.delete(paymentProofs).where(lt(paymentProofs.expiresAt, new Date()));
   const [proof] = await db
     .insert(paymentProofs)

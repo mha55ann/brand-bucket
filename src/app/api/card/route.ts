@@ -6,15 +6,14 @@ import { getCurrentMarket } from "@/lib/market";
 import { cardShipping } from "@/server/card-market";
 import { createOrder, OrderError } from "@/server/orders";
 import { openCardSession } from "@/server/gateway";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, clientKey } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   const account = await getCustomerSessionFromRequest(req);
-  if (!account) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
   const market = await getCurrentMarket();
   if (cardShipping(market) === null)
     return NextResponse.json({ error: "Card checkout is unavailable." }, { status: 503 });
-  if (!(await rateLimit("card:" + account.id, 8, 60000)).ok)
+  if (!(await rateLimit("card:" + (account?.id ?? "guest:" + clientKey(req)), 8, 60000)).ok)
     return NextResponse.json({ error: "Please wait before retrying." }, { status: 429 });
   const input = z
     .object({
@@ -29,10 +28,10 @@ export async function POST(req: Request) {
       {
         orderType: "STANDARD",
         customer: {
-          fullName: account.name,
-          email: account.email,
-          mobile: account.mobile,
-          whatsapp: account.mobile,
+          fullName: account?.name ?? "Guest",
+          email: account?.email,
+          mobile: account?.mobile ?? "",
+          whatsapp: account?.mobile ?? "",
           addressLine: "Pending hosted checkout",
           city: "",
           state: "",
@@ -44,9 +43,9 @@ export async function POST(req: Request) {
         couponCode: input.data.couponCode,
       },
       market,
-      { accountId: account.id, key: input.data.key, hosted: true },
+      { accountId: account?.id ?? null, key: input.data.key, hosted: true },
     );
-    const url = await openCardSession(order, account.email);
+    const url = await openCardSession(order, account?.email);
     return NextResponse.json({ url, number: order.orderNumber });
   } catch (error) {
     return NextResponse.json(
@@ -54,7 +53,7 @@ export async function POST(req: Request) {
         error:
           error instanceof OrderError
             ? error.message
-            : "Unable to open card checkout. Check your account for the order before retrying.",
+            : "Unable to open card checkout. Please contact the shop if you already paid.",
       },
       { status: 409 },
     );

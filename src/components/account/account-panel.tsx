@@ -22,6 +22,7 @@ type Overview = {
   market: string;
 };
 export function AccountPanel() {
+  const hasBag = useCartStore((state) => state.lines.length > 0);
   const [data, setData] = useState<Overview | null>(null),
     [ready, setReady] = useState(false),
     [register, setRegister] = useState(false),
@@ -87,16 +88,22 @@ export function AccountPanel() {
         <BoutiqueLoading label="Loading your account" />
       ) : !data ? (
         <form className="boutique-panel mx-auto grid w-full gap-4 max-w-md p-6 sm:p-8" onSubmit={sign}>
+          <Link
+            href={hasBag ? "/checkout" : "/shop"}
+            className="text-center text-lagoon underline underline-offset-4"
+          >
+            {hasBag ? "Checkout as a guest" : "Shop without an account"}
+          </Link>
           <h2 className="text-xl">{register ? "Create account" : "Sign in"}</h2>
           {register && (
             <>
               <label>
                 Full name
-                <input className={field} name="fullName" required minLength={2} />
+                <input className={field} autoComplete="name" name="fullName" required minLength={2} />
               </label>
               <label>
-                Mobile including country code
-                <input className={field} name="mobile" type="tel" required />
+                Mobile number
+                <input className={field} autoComplete="tel" name="mobile" type="tel" required />
               </label>
             </>
           )}
@@ -105,7 +112,7 @@ export function AccountPanel() {
             <input className={field} required name="email" type="email" autoComplete="email" />
           </label>
           <label>
-            Password
+            Password {register && "(at least 12 characters)"}
             <input
               className={field}
               required

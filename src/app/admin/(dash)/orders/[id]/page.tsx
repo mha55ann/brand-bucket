@@ -14,7 +14,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   });
   if (!order) notFound();
   const [payment] = await db.select().from(payments).where(eq(payments.orderId,id));
-  const paymentProofUrl = payment?.proofId ? "/api/admin/orders/" + id + "/proof" : null;
+  const paymentProofUrl = payment?.proofId || (!order.customer.accountId && order.checkoutKey?.startsWith("guest:") && order.orderType === "STANDARD" && payment?.method !== "STRIPE") ? "/api/admin/orders/" + id + "/proof" : null;
   const paymentMethod = payment?.method;
   return (
     <div>
