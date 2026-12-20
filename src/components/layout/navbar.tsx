@@ -25,13 +25,13 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
   const count = useCartStore((s) => cartCount(s.lines));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-espresso/20 bg-sand/95 text-cocoa backdrop-blur-xl">
+    <header className="sticky top-0 z-30 bg-sand/95 text-cocoa backdrop-blur-xl">
       <div className="container-luxe flex h-[4.25rem] items-center justify-between gap-2 sm:h-[5rem]">
         <button className="p-2 text-cocoa lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
           <Menu size={22} />
         </button>
         <Link href="/" aria-label={storeName} className="group flex min-w-0 items-center gap-1.5 sm:gap-3">
-          <Image src="/brand-bucket-logo.svg" alt="" width={48} height={48} priority className="h-8 w-8 shrink-0 object-contain sm:h-11 sm:w-11 transition-transform duration-500 group-hover:scale-105" />
+          <Image src="/brand-bucket-logo.svg" alt="" width={48} height={48} priority className="h-8 w-8 shrink-0 rounded-full object-contain sm:h-11 sm:w-11 transition-transform duration-500 group-hover:scale-105" />
           <span className="truncate font-display text-sm leading-tight text-cocoa sm:text-xl">{storeName}</span>
         </Link>
         <nav className="hidden items-center gap-8 lg:flex">

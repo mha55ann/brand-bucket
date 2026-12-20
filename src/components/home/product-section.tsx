@@ -17,7 +17,7 @@ export function ProductSection({ title, eyebrow, viewAllHref, products, badge }:
 
   return (
     <section className={featured ? "bg-parchment text-cocoa" : undefined}>
-      <div className={`container-luxe border-t border-espresso/15 py-14 sm:py-20 ${spotlight ? "grid items-center gap-8 md:grid-cols-2" : ""}`}>
+      <div className={`container-luxe ${featured ? "" : "border-t border-espresso/15"} py-14 sm:py-20 ${spotlight ? "grid items-center gap-8 md:grid-cols-2" : ""}`}>
         <Reveal>
           <div className={spotlight ? "flex flex-col items-center gap-6 text-center" : "mb-8 flex flex-wrap items-end justify-between gap-4"}>
             <div>

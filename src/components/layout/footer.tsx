@@ -20,7 +20,7 @@ export function Footer({ settings }: { settings: SettingsLike }) {
     <footer className="border-t border-espresso/25 bg-sand text-cocoa">
       <div className="container-luxe grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Image src="/brand-bucket-logo.svg" alt="The Brand Bucket" width={112} height={112} className="mb-3 h-24 w-24 object-contain" />
+          <Image src="/brand-bucket-logo.svg" alt="The Brand Bucket" width={112} height={112} className="mb-3 h-24 w-24 rounded-full object-contain" />
           <p className="font-display text-lg uppercase tracking-[0.12em]">{storeName}</p>
           <p className="mt-2 max-w-xs text-sm text-espresso">{settings?.tagline ?? "Your Style. Your Statement."}</p>
           <div className="mt-5 flex gap-3">

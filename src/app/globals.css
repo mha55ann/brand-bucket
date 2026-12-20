@@ -72,8 +72,24 @@
 .studio-storefront .luxe-button:hover { background: var(--accent); color: var(--ink); }
 
 .studio-hero {
-  background: var(--ink);
-  color: var(--paper);
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+  --accent: #294964;
+}
+/* Fade only the backdrop, keeping product media and controls opaque. */
+.studio-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 28%, #a5bccf, transparent 55%),
+    radial-gradient(ellipse at 12% 78%, #cedce7, transparent 52%),
+    #ede5da;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .studio-shell {
   max-width: 1600px;
@@ -87,7 +103,6 @@
   align-items: flex-start;
   justify-content: center;
   padding: clamp(2rem, 6vw, 7rem);
-  background: radial-gradient(ellipse at bottom left, theme('colors.espresso'), transparent 75%);
 }
 .studio-kicker {
   font-size: .69rem;
@@ -118,18 +133,17 @@
   align-items: center;
   min-height: 50px;
   padding: .8rem 1.4rem;
-  background: var(--accent);
-  color: var(--ink);
-  border-radius: 2px;
+  background: var(--ink);
+  color: theme('colors.ivory');
+  border-radius: 999px;
   font-weight: 600;
 }
-.studio-shop:hover { background: theme('colors.parchment'); }
+.studio-shop:hover { background: theme('colors.espresso'); }
 .studio-display {
   position: relative;
   min-height: clamp(460px, 46vw, 720px);
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 40% 28%, theme('colors.parchment') 0%, var(--paper) 55%, #cbb59e 100%);
 }
 .studio-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
 
