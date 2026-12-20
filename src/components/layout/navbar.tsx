@@ -23,7 +23,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
   const count = useCartStore((s) => cartCount(s.lines));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#191919]/10 bg-[#F8F5F0]/95 text-[#191919] backdrop-blur-xl">
+    <header className="sticky top-0 z-30 bg-ivory/95 text-[#191919] backdrop-blur-xl">
       <div className="container-luxe flex h-[4.5rem] items-center justify-between sm:h-20">
         <button className="p-2 text-[#191919] lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
           <Menu size={22} />

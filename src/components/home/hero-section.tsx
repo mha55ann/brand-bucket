@@ -57,12 +57,20 @@ export function HeroSection({ products = [], storeName = "Brand Bucket" }: { pro
   }
 
   return (
-    <section className="relative overflow-hidden bg-[#F8F5F0] text-[#191919]">
+    <section
+      className="relative overflow-hidden bg-ivory text-[#191919]"
+      style={{
+        // Fade the card shadow inside the 4rem padding without fading the content.
+        maskImage: "linear-gradient(transparent, black 3.5rem, black calc(100% - 3.5rem), transparent)",
+      }}
+    >
       <div
-        className="absolute inset-0"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
+          maskImage: "linear-gradient(transparent, black 22%, black 78%, transparent)",
           background:
-            "radial-gradient(circle at 80% 20%, rgba(240,179,58,0.28) 0%, rgba(240,179,58,0) 18%), radial-gradient(circle at 15% 85%, rgba(183,29,42,0.3) 0%, rgba(183,29,42,0) 32%), linear-gradient(120deg, #EDE5DA 0%, #EDE5DA 52%, #EDE5DA 100%)",
+            "radial-gradient(ellipse at 80% 28%, #A5BCCF 0%, transparent 55%), radial-gradient(ellipse at 12% 78%, #CEDCE7 0%, transparent 52%), #EDE5DA",
         }}
       />
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(180deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:72px_72px]" />
