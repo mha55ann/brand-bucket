@@ -111,3 +111,10 @@ it("accepts tab-separated fields and preserves the variant SKU", () => {
     variants: [{ sku: "BB-1", lowStockThreshold: 3, color: "Blue" }],
   });
 });
+
+it("reads original and discounted PKR prices separately", () => {
+  expect(sheetFields("Original Price: Rs. 23,000\nDiscounted Price: Rs. 18,000", [])).toMatchObject({
+    price: 2300000,
+    salePrice: 1800000,
+  });
+});

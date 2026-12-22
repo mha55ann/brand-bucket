@@ -163,7 +163,7 @@ export function ProductSheet({
             maxLength={65000}
             className="mt-2 w-full rounded-lg border border-charcoal/20 bg-white p-3 text-sm"
             placeholder={
-              "Title: Rose Handbag\nCategory: Handbags\nDescription: Pink leather bag with a top handle.\nPrice: Rs. 2,549\nColor: Pink\nStock: 12"
+              "Title: Rose Handbag\nCategory: Handbags\nDescription: Pink leather bag with a top handle.\nOriginal price: Rs. 23,000\nDiscounted price: Rs. 18,000\nColor: Pink\nStock: 12"
             }
             value={details}
             onChange={(e) => {

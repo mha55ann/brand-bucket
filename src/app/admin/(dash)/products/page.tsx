@@ -3,7 +3,8 @@ import { and, desc, eq, like, or } from "drizzle-orm";
 import { products } from "@/db/schema";
 import Link from "next/link";
 import Image from "next/image";
-import { formatPaise } from "@/lib/money";
+import { OfferPrice } from "@/components/product/offer-price";
+
 import { DeleteProduct } from "@/components/admin/delete-product";
 import { Plus } from "lucide-react";
 
@@ -80,7 +81,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   </td>
                   <td className="px-4 py-3 text-charcoal/70">{p.brand ?? "—"}</td>
                   <td className="px-4 py-3">{p.category?.name ?? "—"}</td>
-                  <td className="px-4 py-3">{formatPaise(p.price)}</td>
+                  <td className="px-4 py-3"><OfferPrice compact price={p.price} salePrice={p.salePrice} /></td>
                   <td className="px-4 py-3">
                     <span className={stock === 0 ? "text-burgundy" : stock <= 5 ? "text-amber-700" : ""}>{stock}</span>
                   </td>

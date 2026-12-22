@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { effectivePrice, discountPercent, calculateCodAdvance, formatPaise, rupeesToPaise } from "../money";
+import { effectivePrice, discountLabel, discountPercent, calculateCodAdvance, formatPaise, rupeesToPaise } from "../money";
 
 describe("effectivePrice", () => {
   it("returns sale price when valid and lower", () => {
@@ -70,5 +70,19 @@ describe("rupeesToPaise", () => {
   it("converts and rounds correctly", () => {
     expect(rupeesToPaise(2499)).toBe(249900);
     expect(rupeesToPaise(19.995)).toBe(2000);
+  });
+});
+
+describe("discount labels", () => {
+  it("shows savings rounded to two decimal places without extra zeroes", () => {
+    expect(discountLabel(2300000, 1800000)).toBe("21.74%");
+    expect(discountLabel(200000, 150000)).toBe("25%");
+    expect(discountLabel(1000000, 999999)).toBe("<0.01%");
+    expect(discountLabel(1000000, 1)).toBe(">99.99%");
+  });
+  it("hides the offer for missing, zero or invalid prices", () => {
+    for (const price of [null, 0, 2300000, 2400000]) {
+      expect(discountLabel(2300000, price)).toBe("");
+    }
   });
 });

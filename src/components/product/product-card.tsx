@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, Plus, Star } from "lucide-react";
-import { formatPaise, effectivePrice, discountPercent } from "@/lib/money";
+import { OfferPrice } from "@/components/product/offer-price";
+import { effectivePrice, discountLabel } from "@/lib/money";
 import { useCartStore } from "@/lib/cart-store";
 import { useWishlistStore } from "@/lib/wishlist-store";
 import { toast } from "@/components/ui/toaster";
@@ -39,7 +40,7 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
   const { has, toggle } = useWishlistStore();
   const badge = badgeFor(product);
   const eff = effectivePrice(product.price, product.salePrice);
-  const discount = discountPercent(product.price, product.salePrice);
+  const discount = discountLabel(product.price, product.salePrice);
   const wished = has(product.id);
 
   function quickAdd(e: React.MouseEvent) {
@@ -82,14 +83,14 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
             sizes={sizes ?? "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
             className="object-cover transition duration-500 ease-out group-hover:scale-105"
           /></Link>
-          {badge && (
+          {badge && !discount && (
             <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest ${badge.className}`}>
               {badge.label}
             </span>
           )}
-          {discount > 0 && (
-            <span className="absolute right-3 top-3 rounded-sm bg-sand px-2.5 py-1 text-[10px] font-semibold text-cocoa">
-              -{discount}%
+          {discount && (
+            <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/60 bg-[#8a334c] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm sm:left-3 sm:top-3">
+              {discount} off
             </span>
           )}
           <button
@@ -120,12 +121,7 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
 
         <div className="mt-3 space-y-1.5">
           <h3 className="line-clamp-2 font-display text-lg leading-tight text-cocoa sm:text-xl"><Link href={`/product/${product.slug}`}>{product.name}</Link></h3>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-sm font-bold text-cocoa">{formatPaise(eff, product.currency ?? "PKR")}</span>
-            {discount > 0 && (
-              <span className="text-xs text-espresso line-through">{formatPaise(product.price, product.currency ?? "PKR")}</span>
-            )}
-          </div>
+          <OfferPrice compact price={product.price} salePrice={product.salePrice} currency={product.currency} />
           {product.rating != null && product.reviewCount != null && product.reviewCount > 0 && (
             <div className="flex items-center gap-1 text-xs text-espresso">
               <Star size={11} className="fill-lagoon text-lagoon" />
@@ -138,3 +134,4 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
     </div>
   );
 }
+

@@ -37,7 +37,7 @@ export const productInputSchema = z.object({
     UK: z.object({ price: z.coerce.number().int().min(1).max(100_000_000), salePrice: z.coerce.number().int().min(0).max(100_000_000).optional() }).optional(),
     US: z.object({ price: z.coerce.number().int().min(1).max(100_000_000), salePrice: z.coerce.number().int().min(0).max(100_000_000).optional() }).optional(),
   }).default({}),
-  salePrice: z.coerce.number().int().min(0).max(100_000_000).optional(),
+  salePrice: z.coerce.number().int().min(1, "Discounted price must be above zero").max(100_000_000).optional(),
   categoryId: z.string().min(1, "Select a category"),
   tags: z.string().trim().max(300).optional().or(z.literal("")),
   seoTitle: z.string().trim().max(200).optional().or(z.literal("")),
@@ -63,8 +63,9 @@ export const productInputSchema = z.object({
     }
   }
   if (data.salePrice != null && data.salePrice > 0 && data.salePrice >= data.price) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salePrice"], message: "Sale price must be lower than the regular price" });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salePrice"], message: "Discounted price must be lower than the original price" });
   }
 });
 
 export type ProductInput = z.infer<typeof productInputSchema>;
+

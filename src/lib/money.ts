@@ -23,10 +23,19 @@ export function effectivePrice(price: number, salePrice: number | null | undefin
   return price;
 }
 
-export function discountPercent(price: number, salePrice: number | null | undefined): number {
+export function discountPercent(price: number, salePrice: number | null | undefined, decimals = 0): number {
   const eff = effectivePrice(price, salePrice);
   if (eff >= price || price <= 0) return 0;
-  return Math.round(((price - eff) / price) * 100);
+  const scale = 10 ** decimals;
+  return Math.round(((price - eff) * 100 * scale) / price) / scale;
+}
+
+export function discountLabel(price: number, salePrice: number | null | undefined) {
+  if (effectivePrice(price, salePrice) === price) return "";
+  const percent = discountPercent(price, salePrice, 2);
+  if (percent === 0) return "<0.01%";
+  if (percent === 100) return ">99.99%";
+  return percent + "%";
 }
 
 /**
@@ -39,3 +48,4 @@ export function calculateCodAdvance(totalPaise: number, percent: number) {
   const remaining = totalPaise - advance;
   return { advanceAmount: advance, remainingAmount: remaining };
 }
+

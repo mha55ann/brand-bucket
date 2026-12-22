@@ -46,6 +46,11 @@ const labels: Record<string, string> = {
   "seo title": "seoTitle",
   "seo description": "seoDesc",
   "meta description": "seoDesc",
+  "original price": "price",
+  "original price (pkr)": "price",
+  "discounted price (pkr)": "salePrice",
+  "offer price": "salePrice",
+  "discount price": "salePrice",
   "regular price": "price",
   "retail price": "price",
   "selling price": "price",
@@ -117,7 +122,7 @@ export function sheetFields(
     const line = /[:=|]/.test(raw)
       ? raw
       : raw.replace(
-          /^(product name|product title|product code|price|sale price|stock|quantity|sku|fabric|material|colou?rs?|sizes?|category|gender|brand|care instructions|description)\s+(?![:=|–-])([a-z0-9].*)$/i,
+          /^(product name|product title|product code|original price|discounted price|offer price|price|sale price|stock|quantity|sku|fabric|material|colou?rs?|sizes?|category|gender|brand|care instructions|description)\s+(?![:=|–-])([a-z0-9].*)$/i,
           "$1: $2",
         );
     const match = line.match(/^([^:=|]{1,32}?)(?:\s*[:=|]\s*|\s+[-–]\s+)(.*)$/);

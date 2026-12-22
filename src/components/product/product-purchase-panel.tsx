@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Share2, Minus, Plus, Star, ShoppingBag, ShieldCheck, ChevronDown } from "lucide-react";
-import { formatPaise, effectivePrice, discountPercent } from "@/lib/money";
+import { OfferPrice } from "@/components/product/offer-price";
+import { effectivePrice } from "@/lib/money";
 import { useCartStore } from "@/lib/cart-store";
 import { useWishlistStore } from "@/lib/wishlist-store";
 import { toast } from "@/components/ui/toaster";
@@ -56,7 +57,7 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
 
   const inStock = (selectedVariant?.stock ?? 0) > 0;
   const eff = effectivePrice(product.price, product.salePrice);
-  const discount = discountPercent(product.price, product.salePrice);
+
   const addLine = useCartStore((s) => s.addLine);
   const { has, toggle } = useWishlistStore();
   const wished = has(product.id);
@@ -155,16 +156,8 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className="text-2xl font-semibold text-lagoon">{formatPaise(eff, product.currency)}</span>
-        {discount > 0 && (
-          <>
-            <span className="text-espresso line-through">{formatPaise(product.price, product.currency)}</span>
-            <span className="rounded-full bg-lagoon/10 px-2 py-1 text-xs font-semibold text-lagoon">
-              -{discount}%
-            </span>
-          </>
-        )}
+      <div className="mt-4">
+        <OfferPrice price={product.price} salePrice={product.salePrice} currency={product.currency} />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-x-8 gap-y-4 border-y border-cocoa/10 py-5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { OfferPrice } from "@/components/product/offer-price";
 import {ProductSheet} from "./product-sheet";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -38,6 +39,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const router = useRouter();
+  const invalidOffer = form.salePrice !== null && (form.salePrice <= 0 || form.salePrice >= form.price);
   const isEdit = Boolean(initial?.id);
 
   const [importing,setImporting]=useState(false);
@@ -96,7 +98,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if(importing || uploading || saving)return;
+    if(importing || uploading || saving || invalidOffer)return;
     setSaving(true);
     setErrors({});
 
@@ -194,15 +196,24 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           </Field>
         </Section>
 
-        <Section title="Regional Pricing">
-          <p className="text-xs text-charcoal/55">Enter prices in each market's currency. UK and US markets cannot be enabled without a valid local price.</p>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Pakistan price (PKR)" error={errors.price}>
-              <input required type="number" step="0.01" min="0" value={form.price ? form.price / 100 : ""} onChange={(e) => set("price", Math.round(Number(e.target.value || 0) * 100))} className={inputClass} />
+        <Section title="Pricing & Discount">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Original price (PKR)" error={errors.price}>
+              <input required type="number" placeholder="23000" step="0.01" min="0.01" value={form.price ? form.price / 100 : ""} onChange={(e) => set("price", Math.round(Number(e.target.value || 0) * 100))} className={inputClass} />
             </Field>
-            <Field label="Pakistan sale price (PKR) optional" error={errors.salePrice}>
-              <input type="number" step="0.01" min="0" value={form.salePrice ? form.salePrice / 100 : ""} onChange={(e) => set("salePrice", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} className={inputClass} />
+            <Field label="Discounted price (PKR) · optional" error={errors.salePrice}>
+              <input type="number" placeholder="18000" step="0.01" min="0.01" aria-invalid={invalidOffer} aria-describedby="offer-preview" value={form.salePrice !== null ? form.salePrice / 100 : ""} onChange={(e) => set("salePrice", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} className={inputClass} />
             </Field>
+          </div>
+          <div id="offer-preview" aria-live="polite">
+            {invalidOffer ? <p className="text-sm text-[#8a334c]">Enter a discounted price above zero and below the original price.</p>
+              : form.salePrice !== null ? <OfferPrice price={form.price} salePrice={form.salePrice}/>
+              : <p className="text-sm text-charcoal/75">Leave the discounted price blank to sell at the original price.</p>}
+            {form.salePrice !== null && <button type="button" className="mt-2 text-sm text-[#86344b] underline" onClick={()=>set("salePrice",null)}>Remove discount</button>}
+          </div>
+          <details open={form.markets.some(m=>m!=="PK")}>
+            <summary className="cursor-pointer text-sm">International pricing</summary>
+            <div className="mt-3 grid grid-cols-2 gap-4">
             {(["UK", "US"] as const).map((code) => {
               const currency = code === "UK" ? "GBP" : "USD";
               const regional = form.regionalPrices[code];
@@ -215,7 +226,8 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
                 </Field>
               </div>;
             })}
-          </div>
+            </div>
+          </details>
         </Section>
 
         <Section title="Images">
@@ -295,7 +307,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             ))}
           </div>
         </Section>
-        <button type="submit" disabled={saving} className="rounded-full bg-charcoal py-3 text-sm text-ivory hover:bg-forest disabled:opacity-50">
+        <button type="submit" disabled={saving || invalidOffer} className="rounded-full bg-charcoal py-3 text-sm text-ivory hover:bg-forest disabled:opacity-50">
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Product"}
         </button>
       </div>
