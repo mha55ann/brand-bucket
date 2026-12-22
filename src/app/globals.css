@@ -216,6 +216,24 @@
 .boutique-benefits strong { text-transform:uppercase; font-weight:600; letter-spacing:.06em; margin-bottom:.22rem; }
 .boutique-collections { text-align:center; padding-block:clamp(2rem,4vw,4rem); scroll-margin-top:5rem; }
 .boutique-collections .boutique-heart { margin:0 auto 1.5rem; }
+.boutique-category-grid {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(.75rem,1.25vw,1.25rem);
+}
+.boutique-category-grid .boutique-label { padding:clamp(.5rem,1vw,.8rem) .4rem; max-width:100%; }
+@media(max-width:899px) {
+  .boutique-category-grid {
+    grid-template-columns:none;
+    grid-auto-flow:column;
+    grid-auto-columns:clamp(160px,43%,210px);
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    padding-bottom:.5rem;
+  }
+  .boutique-category-grid .boutique-tile { scroll-snap-align:start; }
+}
 .boutique-tile { position:relative; aspect-ratio:1; overflow:hidden; display:flex; align-items:end; justify-content:center; background:var(--blush); }
 .boutique-photo { position:absolute; inset:0; background-image:url('/boutique/collections.webp'); background-size:201% 201%; transition:transform .5s; }
 a.boutique-tile:hover .boutique-photo { transform:scale(1.05); }

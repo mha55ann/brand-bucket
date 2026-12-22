@@ -17,7 +17,8 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
    { name: "Shoes", match: /shoe|footwear|heel|sandal/i },
    { name: "Jewelry", match: /jewel|earring|necklace|bracelet/i },
    { name: "Women's clothing", match: /cloth|dress|apparel|women|kurta/i },
- ].map(({name, match}) => ({ name, category: categories.find(c => match.test(c.name + " " + c.slug)) }));
+   { name: "Home Decor", match: /home[\s_-]*d[eé]cor|\bd[eé]cor\b/i, photo: "/boutique/home-decor.webp" },
+ ].map(({name, match, photo}) => ({ name, photo, category: categories.find(c => match.test(c.name + " " + c.slug)) }));
  const others = categories.filter(c => !edits.some(edit => edit.category?.id === c.id));
  return <div className="boutique-home">
   {subscribed==="1"&&<div className="bg-cocoa py-2.5 text-center text-xs text-white">Thanks for subscribing. You&apos;ll hear from us about new collections soon.</div>}
@@ -38,10 +39,12 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
   <section className="container-luxe boutique-collections" id="collections">
     <h2 className="script">Shop by Category</h2>
     <span className="boutique-heart" aria-hidden="true">♥</span>
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
-      {edits.map(({name,category},i) => {
+    <div className="boutique-category-grid">
+      {edits.map(({name,category,photo},i) => {
         const tile = <>
-          <span className="boutique-photo" style={{ backgroundPosition: (i % 2 ? "right" : "left") + (i < 2 ? " top" : " bottom") }}/>
+          <span className="boutique-photo" style={photo
+            ? { backgroundImage: `url("${photo}")`, backgroundSize: "cover", backgroundPosition: "center" }
+            : { backgroundPosition: (i % 2 ? "right" : "left") + (i < 2 ? " top" : " bottom") }}/>
           <span className="boutique-label">{name}</span>
         </>;
         return category
@@ -50,7 +53,7 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
       })}
       {others.map(c => (
         <Link key={c.id} href={`/shop?category=${encodeURIComponent(c.slug)}`} className="boutique-tile">
-          <Image src={c.imageUrl || "/placeholder-product.svg"} alt="" fill sizes="(max-width:768px) 50vw,25vw" className="object-cover"/>
+          <Image src={c.imageUrl || "/placeholder-product.svg"} alt="" fill sizes="(max-width:899px) 44vw,20vw" className="object-cover"/>
           <span className="boutique-label">{c.name}</span>
         </Link>
       ))}
