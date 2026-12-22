@@ -51,3 +51,21 @@ it("shows free delivery and discounts without unavailable COD fees", () => {
   expect(message).toContain("5,400");
   expect(message).not.toContain("COD");
 });
+
+it("combines sale and coupon savings for a mixed bag without subtracting twice", () => {
+  const lines = [{...items[0]!,originalPrice:2300000,unitPrice:1800000},items[1]!];
+  const {message}=whatsappBagSummary(lines,"https://shop.example","PKR",
+    quoteOrder(3600000,"STANDARD",settings),undefined,{code:"SAVE",discount:100000});
+  const draft=message.replaceAll("\u00a0"," ");
+  expect(draft).toContain("Original price: Rs 23,000 each");
+  expect(draft).toContain("Discounted price: Rs 18,000 each");
+  expect(draft).toContain("Original subtotal: Rs 47,000");
+  expect(draft).toContain("Discounted subtotal: Rs 37,000");
+  expect(draft).toContain("Total savings: Rs 11,000");
+  expect(draft).toContain("Total: Rs 36,000");
+  expect(draft.match(/Discounted price:/g)).toHaveLength(1);
+});
+it("omits sale labels on regular and legacy lines",()=>{
+ const {message}=whatsappBagSummary(items,"https://shop.example","PKR",quoteOrder(400000,"STANDARD",settings));
+ expect(message).not.toMatch(/Total savings|Original price|Discounted price/);
+});

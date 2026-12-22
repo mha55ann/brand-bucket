@@ -63,6 +63,7 @@ export async function recoverItems(raw: string, market: MarketCode) {
         name: p.name,
         size: v.size,
         color: v.color,
+        originalPrice: price.price,
         unitPrice: effectivePrice(price.price, price.salePrice),
         currency: price.currency,
         image: p.images[0]?.url ?? "/placeholder-product.svg",

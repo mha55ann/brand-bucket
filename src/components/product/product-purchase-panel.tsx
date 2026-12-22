@@ -78,6 +78,7 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
       name: product.name,
       size: selectedVariant.size,
       color: selectedVariant.color,
+      originalPrice: product.price,
       unitPrice: eff,
       currency: product.currency,
       image: product.thumbnail,

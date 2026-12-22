@@ -1,5 +1,6 @@
 "use client";
 
+import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
 import { finishGuestSync, guestRequest, guestBag } from "@/lib/guest-client";
 import { BoutiqueLoading } from "@/components/ui/boutique-loading";
 
@@ -494,11 +495,6 @@ export function CheckoutForm({
           >
             Apply coupon
           </button>
-          {coupon.code && (
-            <p>
-              {coupon.code}: −{formatPaise(couponDiscount, currency)}
-            </p>
-          )}
           <ul className="flex min-w-0 flex-col gap-4">
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-3">
@@ -508,18 +504,16 @@ export function CheckoutForm({
                 <div className="flex-1">
                   <p className="line-clamp-1 text-sm">{l.name}</p>
                   <p className="text-xs text-espresso">
-                    {[l.size, l.color].filter(Boolean).join(" · ")} · Qty {l.quantity}
+                    {[l.size, l.color, "Qty "+l.quantity].filter(Boolean).join(" · ")}
                   </p>
+                  <UnitOffer line={l} currency={currency} />
                 </div>
-                <span className="text-sm">{formatPaise(l.unitPrice * l.quantity, currency)}</span>
+                <LineTotal line={l} currency={currency} />
               </li>
             ))}
           </ul>
           <div className="mt-5 flex flex-col gap-1.5 border-t border-cocoa/10 pt-4 text-sm">
-            <div className="flex justify-between text-espresso">
-              <span>Subtotal</span>
-              <span>{formatPaise(subtotal, currency)}</span>
-            </div>
+            <BagPrices lines={lines} currency={currency} coupon={{code:coupon.code,discount:couponDiscount}} />
             <div className="flex justify-between text-espresso">
               <span>Delivery</span>
               <span>{formatPaise(quote.shipping, currency)}</span>

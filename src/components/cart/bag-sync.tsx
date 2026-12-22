@@ -1,4 +1,5 @@
 "use client";
+import { effectivePrice } from "@/lib/money";
 import { guestRequest, guestBag } from "@/lib/guest-client";
 import { useEffect } from "react";
 import { useCartStore, type CartLine } from "@/lib/cart-store";
@@ -66,6 +67,27 @@ export function BagSync({ currency }: { currency: string }) {
     function logout() {
       signed = false;
       clearTimeout(timer);
+    }
+    // Refresh persisted prices without restoring removed lines or overwriting quantity edits.
+    const savedLines = useCartStore.getState().lines;
+    const ids = [...new Set(savedLines.map(line => line.productId))];
+    if (ids.length) {
+      void fetch("/api/products/by-ids", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ids}),
+      }).then(async response => {
+        if (!response.ok) return;
+        const {products}: {products: {id:string;currency:string;price:number;salePrice:number|null}[]} = await response.json();
+        if (!active) return;
+        const current = useCartStore.getState().lines;
+        const lines = current.map(line => {
+          const product = products.find(p => p.id === line.productId && p.currency === (line.currency ?? "PKR"));
+          if (!product || !savedLines.some(old => old.variantId === line.variantId && old.unitPrice === line.unitPrice)) return line;
+          const unitPrice = effectivePrice(product.price, product.salePrice);
+          if (line.originalPrice === product.price && line.unitPrice === unitPrice) return line;
+          return {...line, originalPrice: product.price, unitPrice};
+        });
+        if (lines.some((line,i) => line !== current[i])) useCartStore.setState({lines});
+      }).catch(() => { /* Keep the saved snapshot when offline. */ });
     }
     void check();
     window.addEventListener("bb-account-login", check);

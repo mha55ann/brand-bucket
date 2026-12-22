@@ -1,5 +1,6 @@
 "use client";
 
+import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
 import { guestBag } from "@/lib/guest-client";
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
@@ -51,7 +52,7 @@ export function CheckoutChoice({
     [line.quantity + " × " + line.name, line.size, line.color].filter(Boolean).join(" · "),
   );
   const net = cartSubtotal(lines) - (coupon?.discount ?? 0);
-  const { message, charges } = whatsappBagSummary(
+  const { message, deliveryCharges } = whatsappBagSummary(
     lines,
     typeof window === "undefined" ? "https://brand-bucket-orcin.vercel.app" : window.location.origin,
     currency,
@@ -65,13 +66,17 @@ export function CheckoutChoice({
     <>
       <section className="boutique-panel mx-auto mb-6 grid max-w-xl gap-4 p-5 sm:p-7">
         <h2 className="font-display text-2xl">Your bag</h2>
-        <ul className="grid gap-2 text-sm">
+        <ul className="grid gap-3 text-sm">
           {items.map((item, i) => (
-            <li key={lines[i]!.variantId}>{item}</li>
+            <li key={lines[i]!.variantId} className="flex flex-wrap items-baseline justify-between gap-1">
+              <div>{item}<UnitOffer line={lines[i]!} currency={currency} /></div>
+              <LineTotal line={lines[i]!} currency={currency} />
+            </li>
           ))}
         </ul>
+        <BagPrices lines={lines} currency={currency} coupon={coupon} />
         <dl className="grid gap-1.5 border-t border-cocoa/15 pt-3 text-sm">
-          {charges.map(([label, value]) => (
+          {deliveryCharges.map(([label, value]) => (
             <div
               key={label}
               className={`flex justify-between gap-3 ${/total/i.test(label) && label !== "Subtotal" ? "font-semibold text-cocoa" : "text-espresso"}`}

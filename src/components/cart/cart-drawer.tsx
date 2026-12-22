@@ -5,13 +5,14 @@ import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import {useDialogFocus} from "@/components/layout/use-dialog-focus";
 import Link from "next/link";
 import Image from "next/image";
-import { useCartStore, cartSubtotal, cartCount } from "@/lib/cart-store";
-import { formatPaise } from "@/lib/money";
+import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
+import { useCartStore, cartCount } from "@/lib/cart-store";
+
 
 export function CartDrawer() {
   const { lines, isDrawerOpen, closeDrawer, removeLine, setQuantity } = useCartStore();
   const dialog=useDialogFocus(isDrawerOpen,closeDrawer);
-  const subtotal = cartSubtotal(lines);
+
   const count = cartCount(lines);
   const currency = lines[0]?.currency ?? "PKR";
 
@@ -80,8 +81,9 @@ export function CartDrawer() {
                             <p className="text-xs text-cocoa/60">
                               {[line.size, line.color].filter(Boolean).join(" · ")}
                             </p>
+                            <UnitOffer line={line} currency={currency} />
                           </div>
-                          <div className="flex items-center justify-between">
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
                             <div className="flex items-center gap-2 rounded-full border border-cocoa/15 px-2 py-1">
                               <button
                                 aria-label="Decrease quantity"
@@ -101,7 +103,7 @@ export function CartDrawer() {
                                 <Plus size={13} />
                               </button>
                             </div>
-                            <span className="text-sm font-medium">{formatPaise(line.unitPrice * line.quantity, line.currency ?? currency)}</span>
+                            <LineTotal line={line} currency={currency} />
                           </div>
                         </div>
                         <button
@@ -116,11 +118,8 @@ export function CartDrawer() {
                   </ul>
                 </div>
 
-                <div className="border-t border-cocoa/10 bg-sand px-6 py-5">
-                  <div className="mb-4 flex items-center justify-between text-sm text-cocoa/70">
-                    <span>Subtotal</span>
-                    <span className="font-medium text-cocoa">{formatPaise(subtotal, currency)}</span>
-                  </div>
+                <div className="border-t border-cocoa/10 bg-[#fff8f5] px-6 py-4">
+                  <div className="mb-3"><BagPrices lines={lines} currency={currency} /></div>
                   <p className="mb-4 text-xs text-espresso">
                     Delivery charges & COD advance are calculated at checkout.
                   </p>
@@ -140,3 +139,4 @@ export function CartDrawer() {
     </AnimatePresence>
   );
 }
+

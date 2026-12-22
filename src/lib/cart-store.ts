@@ -1,3 +1,4 @@
+import { bagPricing } from "./bag-pricing";
 import { MARKETS, STOREFRONT_MARKETS } from "./market-types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -9,6 +10,7 @@ export interface CartLine {
   name: string;
   size: string | null;
   color: string | null;
+  originalPrice?: number; // Absent on bags saved before offer pricing.
   unitPrice: number; // minor currency units, snapshot at add-time — re-verified server-side at checkout
   currency?: string;
   image: string;
@@ -38,7 +40,7 @@ export const useCartStore = create<CartState>()(
           set({
             lines: get().lines.map((l) =>
               l.variantId === line.variantId
-                ? { ...l, quantity: Math.min(l.quantity + line.quantity, l.maxStock) }
+                ? { ...line, quantity: Math.min(l.quantity + line.quantity, line.maxStock) }
                 : l
             ),
           });
@@ -73,8 +75,9 @@ export const useCartStore = create<CartState>()(
 );
 
 export function cartSubtotal(lines: CartLine[]): number {
-  return lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+  return bagPricing(lines).subtotal;
 }
 export function cartCount(lines: CartLine[]): number {
   return lines.reduce((sum, l) => sum + l.quantity, 0);
 }
+

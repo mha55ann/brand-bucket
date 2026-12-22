@@ -53,6 +53,7 @@ export function ProductCard({ product, index = 0, sizes }: { product: ProductCar
       name: product.name,
       size: product.quickVariant.size,
       color: product.quickVariant.color,
+      originalPrice: product.price,
       unitPrice: eff,
       currency: product.currency ?? "PKR",
       image: product.thumbnail,

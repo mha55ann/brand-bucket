@@ -390,3 +390,15 @@ describe("regional storefront and checkout", () => {
     expect(await recoverBag(checkout.accountId, "UK")).toHaveLength(status === "completed" ? 0 : 1);
   });
 });
+
+it("calculates WhatsApp savings from catalog prices for all units", async () => {
+  const {input,checkout}=await fixture();
+  await db.update(products).set({price:2300000,salePrice:1800000}).where(eq(products.id,input.items[0]!.productId));
+  const {order}=await createOrder(input,"PK",checkout);
+  const message=order.whatsappMessage.replaceAll("\u00a0"," ");
+  expect(order.subtotal).toBe(3600000);
+  expect(order.discountTotal).toBe(1000000);
+  expect(message).toContain("Original price: Rs 23,000 each");
+  expect(message).toContain("Discounted price: Rs 18,000 each");
+  expect(message).toContain("Total savings: Rs 10,000");
+});

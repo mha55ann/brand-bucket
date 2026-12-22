@@ -126,6 +126,7 @@ export async function createOrder(
       nameSnapshot: string;
       sizeSnapshot: string | null;
       colorSnapshot: string | null;
+      originalPrice: number;
       unitPrice: number;
       quantity: number;
       lineTotal: number;
@@ -166,6 +167,7 @@ export async function createOrder(
         nameSnapshot: product.name,
         sizeSnapshot: variant.size,
         colorSnapshot: variant.color,
+        originalPrice: pricing.price,
         unitPrice,
         quantity: line.quantity,
         lineTotal,
@@ -248,6 +250,7 @@ export async function createOrder(
         size: i.sizeSnapshot,
         color: i.colorSnapshot,
         quantity: i.quantity,
+        originalPrice: i.originalPrice,
         unitPrice: i.unitPrice,
         lineTotal: i.lineTotal,
       })),
@@ -307,7 +310,7 @@ export async function createOrder(
       method: hosted?"STRIPE":input.paymentMethod ?? "COD",
       proofId: checkout?.accountId ? input.paymentProofId ?? null : null,
     });
-    for (const item of preparedItems) {
+    for (const {originalPrice: _originalPrice, ...item} of preparedItems) {
       await tx.insert(orderItems).values({ orderId: order!.id, ...item });
     }
 
