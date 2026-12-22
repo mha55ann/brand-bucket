@@ -15,12 +15,19 @@ export function ProductSheet({
   setBusy: (busy: boolean) => void;
   apply: (fields: Partial<InitialProduct>) => boolean;
 }) {
+  const [pasting, setPasting] = useState(false);
+  const [details, setDetails] = useState("");
   const [file, setFile] = useState<File>();
   const [text, setText] = useState("");
   const [message, status] = useState("");
   useEffect(() => {
     if (disabled) return;
     function paste(e: ClipboardEvent) {
+      if (
+        e.clipboardData?.getData("text/plain") &&
+        e.target instanceof HTMLTextAreaElement
+      )
+        return;
       const image = Array.from(e.clipboardData?.files || []).find((f) =>
         f.type.startsWith("image/"),
       );
@@ -33,6 +40,7 @@ export function ProductSheet({
     return () => document.removeEventListener("paste", paste);
   }, [disabled]);
   function choose(source: File) {
+    setPasting(false);
     setText("");
     setFile(undefined);
     if (
@@ -49,9 +57,7 @@ export function ProductSheet({
     const fields = sheetFields(raw, categories);
     const count = Object.keys(fields).length;
     if (!count) {
-      status(
-        "No fields recognized. Check the text below or try a clearer file.",
-      );
+      status("No fields recognized. Check the labels or try a clearer file.");
       return;
     }
     if (!apply(fields)) {
@@ -65,7 +71,12 @@ export function ProductSheet({
     );
   }
   async function render() {
-    if (!file || disabled) return;
+    if (disabled) return;
+    if (pasting) {
+      if (details.trim()) fill(details);
+      return;
+    }
+    if (!file) return;
     setBusy(true);
     status("Opening product sheet…");
     try {
@@ -87,12 +98,11 @@ export function ProductSheet({
     <section className="rounded-xl border border-burgundy/20 bg-ivory p-5 lg:col-span-3">
       <h2 className="flex items-center gap-2 font-medium">
         <FileText size={18} />
-        Fill from a product sheet
+        Fill product details
       </h2>
       <p className="my-2 text-sm">
-        Upload one English product sheet or paste a screenshot with Ctrl+V.
-        Reading happens on this device. The sheet stays separate from product
-        photos.
+        Choose a file, paste a screenshot, or use Paste Text for English product
+        details. Review the form and add photos separately.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <label className="cursor-pointer rounded border px-4 py-2 text-sm focus-within:ring">
@@ -111,18 +121,62 @@ export function ProductSheet({
         </label>
         <button
           type="button"
+          aria-expanded={pasting}
+          aria-controls="supplier-text"
+          disabled={disabled}
+          className="rounded border border-[#914155] px-4 py-2 text-sm text-[#86344b] aria-expanded:bg-[#fbe7e5]"
+          onClick={() => {
+            setPasting(!pasting);
+            status(pasting && file ? file.name + " selected." : "");
+          }}
+        >
+          Paste Text
+        </button>
+        <button
+          type="button"
           className="rounded bg-[#914155] px-5 py-2 text-sm text-white disabled:opacity-50"
-          disabled={!file || disabled}
+          disabled={disabled || (pasting ? !details.trim() : !file)}
           onClick={render}
         >
           Render
         </button>
-        <span className="text-xs">15 MB max · Up to 5 PDF pages</span>
+        {!pasting && (
+          <span className="text-xs">15 MB max · Up to 5 PDF pages</span>
+        )}
+      </div>
+      <div id="supplier-text" hidden={!pasting} className="mt-4">
+        <label
+          htmlFor="product-details-text"
+          className="block text-sm font-medium"
+        >
+          Paste product details
+        </label>
+        <p className="my-1 text-xs">
+          Use one label per line. For multiple variants, use Variant: Size |
+          Color | Stock | SKU.
+        </p>
+        {pasting && (
+          <textarea
+            autoFocus
+            id="product-details-text"
+            rows={8}
+            maxLength={65000}
+            className="mt-2 w-full rounded-lg border border-charcoal/20 bg-white p-3 text-sm"
+            placeholder={
+              "Title: Rose Handbag\nCategory: Handbags\nDescription: Pink leather bag with a top handle.\nPrice: Rs. 2,549\nColor: Pink\nStock: 12"
+            }
+            value={details}
+            onChange={(e) => {
+              setDetails(e.target.value);
+              status("");
+            }}
+          />
+        )}
       </div>
       <p role="status" className="mt-3 break-words text-sm">
         {message}
       </p>
-      {text && (
+      {!pasting && text && (
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer">
             Review or correct extracted text

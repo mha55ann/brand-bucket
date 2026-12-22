@@ -2,6 +2,21 @@ import type { InitialProduct } from "@/components/admin/product-form";
 import { boutiqueCategories, matchCategory } from "./boutique-categories";
 
 const labels: Record<string, string> = {
+  "product section": "category",
+  "product sku": "sku",
+  "product details": "description",
+  "long description": "description",
+  "care instruction": "careInstructions",
+  "seo tags": "tags",
+  "meta title": "seoTitle",
+  "pakistan price (pkr)": "price",
+  "pakistan sale price (pkr)": "salePrice",
+  "sale price (pkr)": "salePrice",
+  "stock quantity": "stock",
+  "available sizes": "size",
+  "available colors": "color",
+  "variant sku": "variantSku",
+  "low stock at": "threshold",
   "product name": "name",
   "product title": "name",
   "item name": "name",
@@ -79,17 +94,37 @@ export function sheetFields(
   const plain: string[] = [];
   let last = "";
   const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.replace(/^[•*\s-]+/, "").trim())
+    .split(/[\r\n]+/)
+    .map((l) =>
+      l
+        .trim()
+        .replace(/^(?:[•*#\s-]+|\d+[.)]\s+)/, "")
+        .replace(/\*\*/g, "")
+        .replace(/\*(?=\s*:|$)/g, "")
+        .replace(/：/g, ":")
+        .replace(/\t+/g, ": ")
+        .trim(),
+    )
+    .filter(
+      (line) =>
+        !/^(?:basic information|category & attributes|regional pricing|pricing|seo|product information|product details|variants \(size \/ color \/ stock\)):?$/i.test(
+          line,
+        ),
+    )
     .filter(Boolean);
   for (const raw of lines) {
     // Supplier tables and OCR sometimes omit the separator between cells.
-    const line = raw.replace(
-      /^(product name|product title|product code|price|sale price|stock|quantity|sku|fabric|material|colou?rs?|sizes?|category|gender|brand|care instructions|description)\s+(?![:=|–-])([a-z0-9].*)$/i,
-      "$1: $2",
-    );
+    const line = /[:=|]/.test(raw)
+      ? raw
+      : raw.replace(
+          /^(product name|product title|product code|price|sale price|stock|quantity|sku|fabric|material|colou?rs?|sizes?|category|gender|brand|care instructions|description)\s+(?![:=|–-])([a-z0-9].*)$/i,
+          "$1: $2",
+        );
     const match = line.match(/^([^:=|]{1,32}?)(?:\s*[:=|]\s*|\s+[-–]\s+)(.*)$/);
-    const label = (match?.[1] ?? line).trim().toLowerCase();
+    const label = (match?.[1] ?? line)
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s]+/g, " ");
     const key = Object.hasOwn(labels, label) ? labels[label] : undefined;
     if (key) {
       last = key;
@@ -183,7 +218,12 @@ export function sheetFields(
     exact ??
     (matches.length === 1 ? matchCategory(rows, matches[0]!) : undefined);
   if (found) draft.categoryId = found.id;
-  if (!variants.length && ["size", "color", "stock"].some((k) => data.has(k))) {
+  if (
+    !variants.length &&
+    ["size", "color", "stock", "variantSku", "threshold"].some((k) =>
+      data.has(k),
+    )
+  ) {
     const sizes = (data.get("size") || "").split(/[,;]/);
     const colors = (data.get("color") || "").split(/[,;]/);
     const stock = data.get("stock") || "";
@@ -193,12 +233,17 @@ export function sheetFields(
           variants.push({
             size: size.trim(),
             color: color.trim(),
-            sku: "",
+            sku:
+              sizes.length * colors.length === 1
+                ? data.get("variantSku") || ""
+                : "",
             stock:
               sizes.length * colors.length === 1 && /^\d{1,6}$/.test(stock)
                 ? Number(stock)
                 : 0,
-            lowStockThreshold: 5,
+            lowStockThreshold: /^\d{1,3}$/.test(data.get("threshold") || "")
+              ? Number(data.get("threshold"))
+              : 5,
           });
   }
   if (variants.length) draft.variants = variants;
