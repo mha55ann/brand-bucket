@@ -2,7 +2,7 @@
 
 import {useDialogFocus} from "./use-dialog-focus";
 import Link from "next/link";
-import Image from "next/image";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { useState } from "react";
 import { Menu, X, Search, ShoppingBag, Heart, UserRound, Sparkles, Truck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,7 +36,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
           <Menu size={22} />
         </button>
         <Link href="/" aria-label={storeName} className="group flex min-w-0 items-center gap-1.5 sm:gap-3">
-          <Image src="/brand-bucket-logo.svg" alt="" width={48} height={48} priority className="h-8 w-8 shrink-0 rounded-full object-contain sm:h-11 sm:w-11 transition-transform duration-500 group-hover:scale-105" />
+          <BrandLogo size={52} priority className="h-9 w-9 sm:h-[52px] sm:w-[52px] transition-transform duration-500 group-hover:scale-105" />
           <span className="boutique-wordmark">{storeName}</span>
         </Link>
         <nav className="hidden items-center gap-5 xl:gap-8 lg:flex">
@@ -58,7 +58,7 @@ export function Navbar({ storeName, market }: { storeName: string; market: Marke
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-cocoa/45" onClick={() => setMobileOpen(false)} />
           <motion.nav ref={menu} aria-modal="true" role="dialog" aria-label="Shop navigation" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "tween", duration: 0.28 }} className="fixed left-0 top-0 z-50 h-full w-80 bg-sand p-6 text-cocoa shadow-2xl">
             <div className="mb-8 flex items-center justify-between">
-              <span className="font-display text-lg uppercase tracking-[0.1em]">{storeName}</span>
+              <span className="flex items-center gap-2 font-display text-lg uppercase tracking-[0.1em]"><BrandLogo size={36} />{storeName}</span>
               <button onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={22} /></button>
             </div>
             <nav className="flex flex-col gap-5 text-espresso">

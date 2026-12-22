@@ -1,9 +1,9 @@
-import { ShoppingBag } from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function BoutiqueLoading({ label }: { label: string }) {
   return (
     <div role="status" className="boutique-loading">
-      <ShoppingBag size={32} strokeWidth={1.25} aria-hidden="true" />
+      <BrandLogo size={72} />
       <span className="script">Brand Bucket</span>
       <span>{label}…</span>
     </div>
