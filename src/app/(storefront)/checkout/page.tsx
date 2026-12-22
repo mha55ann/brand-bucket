@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Checkout" };
 export default async function CheckoutPage() {
   const [settings, market] = await Promise.all([getSettings(), getCurrentMarket()]);
 
-  const shipping = cardShipping(market);
+  const shipping = market === "PK" ? null : cardShipping(market);
   return (
     <div className="container-luxe boutique-checkout max-w-6xl py-10 sm:py-14">
       <p className="eyebrow text-center">Checkout</p>
@@ -47,7 +47,7 @@ export default async function CheckoutPage() {
           freeDeliveryAbove={settings.freeDeliveryAbove}
           codEnabled={settings.codEnabled}
           codAdvancePercent={settings.codAdvancePercent}
-          currency={settings.currency}
+          currency={MARKETS[market].currency}
         />
       )}
     </div>

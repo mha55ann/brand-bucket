@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { listProducts, listCategories } from "@/server/catalog";
 import { ProductCard } from "@/components/product/product-card";
 import { ShopFilters } from "@/components/shop/shop-filters";
@@ -16,7 +17,15 @@ function first(v: string | string[] | undefined): string | undefined {
 export default async function ShopPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const category = first(sp.category);
-  const collection = first(sp.collection);
+  // Retire old collection links without losing the other shop filters.
+  if (sp.collection !== undefined) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(sp)) {
+      if (key === "collection" || key === "page" || value === undefined) continue;
+      for (const entry of Array.isArray(value) ? value : [value]) params.append(key, entry);
+    }
+    redirect(params.size ? "/shop?" + params.toString() : "/shop");
+  }
   const gender = first(sp.gender) as "WOMEN" | "MEN" | "UNISEX" | undefined;
   const search = first(sp.q);
   const merchandising = first(sp.merchandising);
@@ -27,7 +36,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   const market = await getCurrentMarket();
   const [{ items, total, pageCount }, categories] = await Promise.all([
-    listProducts({ categorySlug: category, collection, gender, search, sort, page, minPrice, maxPrice, pageSize: 12, market, isBestseller: merchandising === "bestsellers", isNewArrival: merchandising === "new-arrivals", isTrending: merchandising === "trending", isFeatured: merchandising === "featured" }),
+    listProducts({ categorySlug: category, gender, search, sort, page, minPrice, maxPrice, pageSize: 12, market, isBestseller: merchandising === "bestsellers", isNewArrival: merchandising === "new-arrivals", isTrending: merchandising === "trending", isFeatured: merchandising === "featured" }),
     listCategories(),
   ]);
 
@@ -36,7 +45,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <header className="boutique-shop-banner">
         <p className="script">The collection</p>
         <h1>
-          {collection ? `${collection} Collection` : gender ? `${gender === "WOMEN" ? "Women's" : "Men's"} Collection` : "All Products"}
+          {gender === "WOMEN" ? "Women’s Products" : gender === "MEN" ? "Men’s Products" : gender === "UNISEX" ? "Unisex Products" : "All Products"}
         </h1>
         <span className="boutique-heart" aria-hidden="true">♥</span>
       </header>

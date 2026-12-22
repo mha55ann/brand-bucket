@@ -16,3 +16,23 @@ describe("product market visibility", () => {
     expect(productIsAvailableInMarket("not-json", "PK")).toBe(true);
   });
 });
+
+import { POST as setMarket } from "@/app/api/market/route";
+import { storefrontMarket } from "../market-types";
+
+describe("Pakistan-only storefront", () => {
+  it.each(["UK","US","uk","unknown",null])("rejects %s and ignores stale preferences", async market => {
+    expect(storefrontMarket(market)).toBe("PK");
+    const response = await setMarket(new Request("https://shop.example/api/market", {
+      method:"POST", body:JSON.stringify({market})
+    }));
+    expect(response.status).toBe(400);
+    expect(response.headers.has("set-cookie")).toBe(false);
+  });
+  it("still accepts Pakistan", async () => {
+    const response = await setMarket(new Request("https://shop.example/api/market", {
+      method:"POST", body:JSON.stringify({market:"PK"})
+    }));
+    expect(await response.json()).toEqual({market:"PK"});
+  });
+});

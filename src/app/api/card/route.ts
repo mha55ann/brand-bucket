@@ -10,10 +10,10 @@ import { openCardSession } from "@/server/gateway";
 import { rateLimit, clientKey } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
-  const account = await getCustomerSessionFromRequest(req);
   const market = await getCurrentMarket();
-  if (cardShipping(market) === null)
+  if (market === "PK" || cardShipping(market) === null)
     return NextResponse.json({ error: "Card checkout is unavailable." }, { status: 503 });
+  const account = await getCustomerSessionFromRequest(req);
   if (!(await rateLimit("card:" + (account?.id ?? "guest:" + clientKey(req)), 8, 60000)).ok)
     return NextResponse.json({ error: "Please wait before retrying." }, { status: 429 });
   const input = z

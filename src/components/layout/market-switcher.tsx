@@ -2,19 +2,25 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { MarketCode } from "@/lib/market-types";
+import { MARKETS, STOREFRONT_MARKETS, type MarketCode } from "@/lib/market-types";
 import { useCartStore } from "@/lib/cart-store";
 
-const options: { code: MarketCode; label: string }[] = [
-  { code: "PK", label: "Pakistan · PKR" },
-  { code: "UK", label: "United Kingdom · GBP" },
-  { code: "US", label: "United States · USD" },
-];
+const options = STOREFRONT_MARKETS.map(code => ({
+  code, label: `${MARKETS[code].name} · ${MARKETS[code].currency}`
+}));
 
 export function MarketSwitcher({ market }: { market: MarketCode }) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const clearCart = useCartStore((state) => state.clear);
+  if (options.length === 1) {
+    return (
+      <span className="inline-flex items-center gap-2 whitespace-nowrap text-xs text-espresso">
+        <span className="hidden xl:inline">Ship to</span>
+        <span className="font-medium text-cocoa">{options[0]!.label}</span>
+      </span>
+    );
+  }
   async function changeMarket(nextMarket: MarketCode) {
     if (nextMarket === market || busy) return;
     if (useCartStore.getState().lines.length && !window.confirm("Switching shopping country clears your current bag. Continue?")) return;

@@ -23,7 +23,6 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
 
   const activeCategory = searchParams.get("category");
   const activeGender = searchParams.get("gender");
-  const activeCollection = searchParams.get("collection");
 
   const content = (
     <div className="flex flex-col gap-4">
@@ -49,16 +48,6 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
         ))}
       </FilterGroup>
 
-      <FilterGroup title="Collection">
-        {["Kashmiri", "Pakistani"].map((c) => (
-          <FilterOption
-            key={c}
-            label={c}
-            active={activeCollection === c}
-            onClick={() => updateParam("collection", activeCollection === c ? null : c)}
-          />
-        ))}
-      </FilterGroup>
 
       <FilterGroup title="Price Range">
         <form

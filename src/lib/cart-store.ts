@@ -1,3 +1,4 @@
+import { MARKETS, STOREFRONT_MARKETS } from "./market-types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -57,7 +58,17 @@ export const useCartStore = create<CartState>()(
       openDrawer: () => set({ isDrawerOpen: true }),
       closeDrawer: () => set({ isDrawerOpen: false }),
     }),
-    { name: "pakeeza-cart" }
+    {
+      name: "pakeeza-cart",
+      merge: (saved, current) => {
+        const lines = (saved as Partial<CartState> | undefined)?.lines;
+        if (!Array.isArray(lines)) return current;
+        // Never display a previous market's prices as rupees.
+        return { ...current, lines: lines.filter(line => line && STOREFRONT_MARKETS.some(
+          code => MARKETS[code].currency === (line.currency ?? "PKR")
+        )) };
+      },
+    }
   )
 );
 
