@@ -1,3 +1,4 @@
+import { adminCategories } from "@/server/admin-categories";
 import { notFound } from "next/navigation";
 import { db } from "@/db/client";
 import { products } from "@/db/schema";
@@ -7,7 +8,7 @@ import { ProductForm } from "@/components/admin/product-form";
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [categories, product] = await Promise.all([
-    db.query.categories.findMany({ orderBy: (c, { asc }) => [asc(c.sortOrder)] }),
+    adminCategories(),
     db.query.products.findFirst({ where: eq(products.id, id), with: { images: true, variants: true } }),
   ]);
   if (!product) notFound();

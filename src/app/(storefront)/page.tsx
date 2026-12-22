@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { boutiqueCategories, matchCategory } from "@/lib/boutique-categories";
 import { getFeaturedSections, getActiveHeroBanner, listCategories, listFeaturedReviews } from "@/server/catalog";
 import { HeroSection } from "@/components/home/hero-section";
 import { ProductSection } from "@/components/home/product-section";
@@ -12,14 +12,6 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
  const [sections,categories,reviews,banner]=await Promise.all([getFeaturedSections(market),listCategories(),listFeaturedReviews(),getActiveHeroBanner().catch(()=>null)]);
  const showLatest = !sections.featured.length && !sections.trending.length &&
    !sections.newArrivals.length && !sections.bestsellers.length && sections.fallbackProduct != null;
- const edits = [
-   { name: "Handbags", match: /bag|purse|clutch/i },
-   { name: "Shoes", match: /shoe|footwear|heel|sandal/i },
-   { name: "Jewelry", match: /jewel|earring|necklace|bracelet/i },
-   { name: "Women's clothing", match: /cloth|dress|apparel|women|kurta/i },
-   { name: "Home Decor", match: /home[\s_-]*d[eé]cor|\bd[eé]cor\b/i, photo: "/boutique/home-decor.webp" },
- ].map(({name, match, photo}) => ({ name, photo, category: categories.find(c => match.test(c.name + " " + c.slug)) }));
- const others = categories.filter(c => !edits.some(edit => edit.category?.id === c.id));
  return <div className="boutique-home">
   {subscribed==="1"&&<div className="bg-cocoa py-2.5 text-center text-xs text-white">Thanks for subscribing. You&apos;ll hear from us about new collections soon.</div>}
   {subscribed==="0"&&<div className="bg-espresso py-2.5 text-center text-xs text-white">Please enter a valid email address to subscribe.</div>}
@@ -40,23 +32,19 @@ export default async function HomePage({searchParams}:{searchParams:Promise<{sub
     <h2 className="script">Shop by Category</h2>
     <span className="boutique-heart" aria-hidden="true">♥</span>
     <div className="boutique-category-grid">
-      {edits.map(({name,category,photo},i) => {
+      {boutiqueCategories.map(entry => {
+        const {name, photo, position} = entry;
+        const category = matchCategory(categories, entry);
         const tile = <>
           <span className="boutique-photo" style={photo
             ? { backgroundImage: `url("${photo}")`, backgroundSize: "cover", backgroundPosition: "center" }
-            : { backgroundPosition: (i % 2 ? "right" : "left") + (i < 2 ? " top" : " bottom") }}/>
+            : { backgroundPosition: position }}/>
           <span className="boutique-label">{name}</span>
         </>;
         return category
           ? <Link className="boutique-tile" key={name} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{tile}</Link>
           : <div className="boutique-tile" key={name}>{tile}<span className="boutique-soon">Coming soon</span></div>;
       })}
-      {others.map(c => (
-        <Link key={c.id} href={`/shop?category=${encodeURIComponent(c.slug)}`} className="boutique-tile">
-          <Image src={c.imageUrl || "/placeholder-product.svg"} alt="" fill sizes="(max-width:899px) 44vw,20vw" className="object-cover"/>
-          <span className="boutique-label">{c.name}</span>
-        </Link>
-      ))}
     </div>
   </section>
   <ProductSection title="Bestsellers" eyebrow="The most loved" viewAllHref="/shop?merchandising=bestsellers&sort=popular" products={sections.bestsellers} badge="Bestseller"/>

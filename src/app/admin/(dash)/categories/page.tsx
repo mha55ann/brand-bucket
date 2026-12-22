@@ -1,8 +1,8 @@
-import { db } from "@/db/client";
+import { adminCategories } from "@/server/admin-categories";
 import { CategoryManager } from "@/components/admin/category-manager";
 
 export default async function AdminCategoriesPage() {
-  const categories = await db.query.categories.findMany({ orderBy: (c, { asc }) => [asc(c.sortOrder)] });
+  const categories = await adminCategories();
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl">Categories</h1>

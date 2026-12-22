@@ -1,3 +1,4 @@
+import { ScrollSparkles } from "@/components/ui/scroll-sparkles";
 import "@fontsource-variable/dm-sans/wght.css";
 import { getSettings } from "@/lib/settings";
 import {BagSync} from "@/components/cart/bag-sync";
@@ -11,6 +12,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
   const [settings, market] = await Promise.all([getSettings().catch(() => null), getCurrentMarket()]);
   return (
     <div className="studio-storefront">
+      <ScrollSparkles />
       <CartProvider>
       <BagSync currency={MARKETS[market].currency}/>
       <Navbar storeName={settings?.storeName ?? "Brand Bucket"} market={market} />

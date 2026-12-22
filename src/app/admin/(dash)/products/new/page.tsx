@@ -1,8 +1,8 @@
-import { db } from "@/db/client";
+import { adminCategories } from "@/server/admin-categories";
 import { ProductForm } from "@/components/admin/product-form";
 
 export default async function NewProductPage() {
-  const categories = await db.query.categories.findMany({ orderBy: (c, { asc }) => [asc(c.sortOrder)] });
+  const categories = await adminCategories();
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl">Add Product</h1>

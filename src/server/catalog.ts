@@ -25,5 +25,12 @@ export async function getProductBySlug(slug:string,market?:MarketCode){const p=a
 export async function getRelatedProducts(productId:string,categoryId:string,limit=4,market?:MarketCode){const rows=await db.select().from(products).where(and(eq(products.categoryId,categoryId),eq(products.isPublished,true),...(market?[like(products.markets,`%"${market}"%`)]:[]),sql`${products.id} != ${productId}`)).limit(limit);const ids=rows.map(p=>p.id);const images=ids.length?await db.select().from(productImages).where(inArray(productImages.productId,ids)):[];const variants=ids.length?await db.select().from(productVariants).where(inArray(productVariants.productId,ids)):[];return rows.flatMap(p=>{const pricing=market?getMarketPricing(p,market):{price:p.price,salePrice:p.salePrice,currency:"PKR" as const};return pricing?[{...p,...pricing,...cardInventory(variants.filter(v=>v.productId===p.id)),thumbnail:images.find(i=>i.productId===p.id)?.url??"/placeholder-product.svg"}]:[];});}
 export async function getFeaturedSections(market?:MarketCode){const [bestsellers,newArrivals,trending,featured,fallbackProduct]=await Promise.all([listProducts({isBestseller:true,sort:"popular",pageSize:8,market}).then(r=>r.items),listProducts({isNewArrival:true,sort:"newest",pageSize:8,market}).then(r=>r.items),listProducts({isTrending:true,sort:"trending",pageSize:8,market}).then(r=>r.items),listProducts({isFeatured:true,sort:"newest",pageSize:8,market}).then(r=>r.items),listProducts({sort:"newest",pageSize:1,market}).then(r=>r.items[0]??null)]);return{bestsellers,newArrivals,trending,featured,fallbackProduct};}
 export async function getActiveHeroBanner(){return db.query.heroBanners.findFirst({where:eq(heroBanners.isActive,true),orderBy:(b,{asc,desc})=>[asc(b.displayOrder),desc(b.updatedAt)]});}
-export async function listCategories(){return db.query.categories.findMany({where:eq(categories.isEnabled,true),orderBy:(c,{asc})=>[asc(c.sortOrder)]});}
+export async function listCategories() {
+  // Keep empty departments out of shop filters and show their "Coming soon" cards.
+  return db.select().from(categories).where(and(
+    eq(categories.isEnabled, true),
+    inArray(categories.id, db.select({id:products.categoryId}).from(products)
+      .where(and(eq(products.isPublished,true),like(products.markets,'%"PK"%'))))
+  )).orderBy(asc(categories.sortOrder));
+}
 export async function listFeaturedReviews(limit=6){return db.query.reviews.findMany({where:eq(reviews.isApproved,true),orderBy:(r,{desc})=>[desc(r.isFeatured),desc(r.createdAt)],limit,with:{product:true}});}
