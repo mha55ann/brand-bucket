@@ -1,5 +1,6 @@
 "use client";
 
+import {ProductSheet} from "./product-sheet";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -180,6 +181,11 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={importing || saving} className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
+      {!isEdit && <ProductSheet categories={categories} disabled={saving||uploading||importing} setBusy={setImporting} apply={fields=>{
+        if(form!==emptyProduct&&!window.confirm("Replace matching draft fields with the extracted details? Uploaded photos will stay."))return false;
+        setForm(previous=>({...previous,...fields}));
+        setErrors({});setImportStatus("");return true;
+      }}/>}
       {!isEdit && <section className="rounded-xl border border-charcoal/10 bg-ivory p-5 lg:col-span-3">
         <h2 className="font-medium">Import a product package</h2>
         <p className="my-2 text-sm">Choose a ZIP or folder containing details.txt and an images folder. Name photos P1.jpg, P2.jpg, P3.jpg and so on. P1 becomes the thumbnail. PNG and WebP also work.</p>
@@ -377,3 +383,4 @@ function Field({ label, error, children }: { label: string; error?: string[]; ch
 }
 
 const inputClass = "rounded-md border border-charcoal/20 bg-ivory px-3 py-2 text-sm outline-none focus:border-gold";
+

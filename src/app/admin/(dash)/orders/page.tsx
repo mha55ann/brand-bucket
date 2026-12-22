@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { orders, customers } from "@/db/schema";
-import { and, desc, eq, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import Link from "next/link";
 import { formatPaise } from "@/lib/money";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -15,7 +15,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const paymentStatus = first(sp.payment);
 
   const conditions = [];
-  if (status) conditions.push(eq(orders.status, status as (typeof orders.status.enumValues)[number]));
+  if (status === "TOTAL") conditions.push(ne(orders.status,"CANCELLED"));
+  else if (status) conditions.push(eq(orders.status, status as (typeof orders.status.enumValues)[number]));
   if (paymentStatus) conditions.push(eq(orders.paymentStatus, paymentStatus as (typeof orders.paymentStatus.enumValues)[number]));
 
   let orderRows = await db.query.orders.findMany({
@@ -50,6 +51,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         />
         <select name="status" defaultValue={status ?? ""} className="rounded-md border border-charcoal/20 bg-ivory px-3 py-2 text-sm">
           <option value="">All statuses</option>
+          <option value="TOTAL">Total orders (excluding cancelled)</option>
           {["PENDING","WHATSAPP_CONTACTED","AWAITING_ADVANCE","ADVANCE_RECEIVED","CONFIRMED","PROCESSING","SHIPPED","OUT_FOR_DELIVERY","DELIVERED","CANCELLED","RETURNED"].map((s) => (
             <option key={s} value={s}>{s.replaceAll("_", " ")}</option>
           ))}
@@ -99,3 +101,4 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     </div>
   );
 }
+

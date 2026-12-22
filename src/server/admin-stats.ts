@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { orders, products, productVariants, reviews, customers } from "@/db/schema";
-import { sql, eq, gte, and, inArray } from "drizzle-orm";
+import { sql, eq, ne, gte, and, inArray } from "drizzle-orm";
 
 import {expireReservations} from "./order-workflow";
 
@@ -11,7 +11,7 @@ export async function getDashboardStats() {
     revenueRow, pendingAdvanceRow, totalProducts, lowStockRow,
     pendingReviews, totalCustomers,
   ] = await Promise.all([
-    db.select({ c: sql<number>`count(*)` }).from(orders).then((r) => r[0]?.c ?? 0),
+    db.select({ c: sql<number>`count(*)` }).from(orders).where(ne(orders.status,"CANCELLED")).then((r) => r[0]?.c ?? 0),
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "PENDING")).then((r) => r[0]?.c ?? 0),
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "CONFIRMED")).then((r) => r[0]?.c ?? 0),
     db.select({ c: sql<number>`count(*)` }).from(orders).where(eq(orders.status, "DELIVERED")).then((r) => r[0]?.c ?? 0),
@@ -49,3 +49,4 @@ export async function getDashboardStats() {
     recentOrders,
   };
 }
+

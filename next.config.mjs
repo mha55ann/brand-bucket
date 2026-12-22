@@ -37,8 +37,15 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Only the local OCR worker needs permission to compile WebAssembly.
+      { source: "/product-reader/worker.min.js", headers: [
+        { key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:" }
+      ] }
+    ];
   },
 };
 
 export default nextConfig;
+

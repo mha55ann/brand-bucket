@@ -16,11 +16,11 @@ export default async function AdminDashboardPage() {
   ]);
 
   const cards = [
-    { label: "Total Orders", value: stats.totalOrders },
+    { label: "Total Orders", status: "TOTAL", value: stats.totalOrders },
     { label: "Pending Orders", value: stats.pending },
     { label: "Confirmed Orders", value: stats.confirmed },
     { label: "Delivered Orders", value: stats.delivered },
-    { label: "Cancelled Orders", value: stats.cancelled },
+    { label: "Cancelled Orders", status: "CANCELLED", value: stats.cancelled },
     { label: "Payments received (PKR)", value: formatPaise(stats.revenue) },
     { label: "Pending Advances", value: formatPaise(stats.pendingAdvance) },
     { label: "Products", value: stats.totalProducts },
@@ -52,7 +52,7 @@ export default async function AdminDashboardPage() {
           <div key={c.label} className="group relative overflow-hidden rounded-xl border border-charcoal/10 bg-ivory p-5">
             <div className="absolute right-0 top-0 h-16 w-16 translate-x-6 -translate-y-6 rounded-full bg-gold/10 transition-transform duration-500 group-hover:translate-x-3 group-hover:-translate-y-3" />
             <p className="relative text-[10px] font-semibold uppercase tracking-widest text-charcoal/45">{c.label}</p>
-            <p className="relative mt-2 font-display text-3xl text-charcoal">{c.value}</p>
+            <p className="relative mt-2 font-display text-3xl text-charcoal">{c.status ? <Link className="underline decoration-charcoal/20 underline-offset-4" aria-label={c.label} href={`/admin/orders?status=${c.status}`}>{c.value}</Link> : c.value}</p>
           </div>
         ))}
       </div>
@@ -127,3 +127,4 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
+

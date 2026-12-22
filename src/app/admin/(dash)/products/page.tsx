@@ -4,6 +4,7 @@ import { products } from "@/db/schema";
 import Link from "next/link";
 import Image from "next/image";
 import { formatPaise } from "@/lib/money";
+import { DeleteProduct } from "@/components/admin/delete-product";
 import { Plus } from "lucide-react";
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
@@ -29,9 +30,12 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           <p className="eyebrow">Catalog control</p>
           <h1 className="mt-1 font-display text-3xl">Products</h1>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <DeleteProduct products={rows.map(({id,name,sku})=>({id,name,sku}))} />
         <Link href="/admin/products/new" className="flex items-center gap-1.5 rounded-full bg-charcoal px-4 py-2 text-sm text-ivory hover:bg-forest">
           <Plus size={15} /> Add Product
         </Link>
+        </div>
       </div>
 
       <form className="mb-5 flex flex-col gap-2 sm:flex-row">
@@ -100,3 +104,4 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     </div>
   );
 }
+
