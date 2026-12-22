@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, Share2, Minus, Plus, Star, Truck, ShieldCheck } from "lucide-react";
+import { Heart, Share2, Minus, Plus, Star, ShoppingBag, ShieldCheck, ChevronDown } from "lucide-react";
 import { formatPaise, effectivePrice, discountPercent } from "@/lib/money";
 import { useCartStore } from "@/lib/cart-store";
 import { useWishlistStore } from "@/lib/wishlist-store";
@@ -32,24 +32,27 @@ interface ProductForPanel {
   reviewCount: number;
 }
 
-export function ProductPurchasePanel({ product }: { product: ProductForPanel }) {
+export function ProductPurchasePanel({ product, category }: { product: ProductForPanel; category: string }) {
   const sizes = useMemo(
     () => [...new Set(product.variants.map((v) => v.size).filter(Boolean))] as string[],
-    [product.variants]
+    [product.variants],
   );
   const colors = useMemo(
     () => [...new Set(product.variants.map((v) => v.color).filter(Boolean))] as string[],
-    [product.variants]
+    [product.variants],
   );
 
-  const [size, setSize] = useState<string | null>(sizes[0] ?? null);
-  const [color, setColor] = useState<string | null>(colors[0] ?? null);
+  const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+  const [size, setSize] = useState<string | null>(first?.size ?? null);
+  const [color, setColor] = useState<string | null>(first?.color ?? null);
   const [qty, setQty] = useState(1);
   const router = useRouter();
 
   const selectedVariant =
     product.variants.find((v) => v.size === size && v.color === color) ??
-    product.variants.find((v) => (sizes.length ? v.size === size : true) && (colors.length ? v.color === color : true));
+    product.variants.find(
+      (v) => (sizes.length ? v.size === size : true) && (colors.length ? v.color === color : true),
+    );
 
   const inStock = (selectedVariant?.stock ?? 0) > 0;
   const eff = effectivePrice(product.price, product.salePrice);
@@ -78,7 +81,7 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
       currency: product.currency,
       image: product.thumbnail,
       quantity: qty,
-      maxStock: Math.min(20,selectedVariant.stock),
+      maxStock: Math.min(20, selectedVariant.stock),
     });
     if (goToCheckout) {
       useCartStore.getState().closeDrawer();
@@ -88,147 +91,206 @@ export function ProductPurchasePanel({ product }: { product: ProductForPanel }) 
     }
   }
 
+  function value(text: string | null) {
+    const clean = text?.trim();
+    return clean && !/^(none|null|n\/a|undefined|-)$/i.test(clean) ? clean : "";
+  }
+  const description = product.description
+    .replace(/(?:^|\s)(?:(?:product_type|pattern|number_of_pieces|package_includes|top_handle)\s*){2,}$/i, "")
+    .trim();
+  const material = value(product.fabric);
+  const care = value(product.careInstructions);
   return (
-    <div className="boutique-purchase">
-      {product.brand && <p className="eyebrow mb-2">{product.brand}</p>}
-      <h1 className="font-display text-3xl leading-tight sm:text-4xl lg:text-5xl">{product.name}</h1>
+    <div className="boutique-purchase mx-auto w-full max-w-[560px]">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="eyebrow">{[category, value(product.brand)].filter(Boolean).join(" · ")}</p>
+        <div className="flex shrink-0 gap-2">
+          {" "}
+          <button
+            onClick={() => {
+              toggle(product.id);
+              toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
+            }}
+            aria-label="Toggle wishlist"
+            aria-pressed={wished}
+            className="grid size-10 place-items-center rounded-full border border-cocoa/15 bg-white/70 hover:border-lagoon"
+          >
+            <Heart size={18} className={wished ? "fill-lagoon text-lagoon" : ""} />
+          </button>
+          <button
+            onClick={async () => {
+              const url = typeof window !== "undefined" ? window.location.href : "";
+              if (navigator.share) {
+                await navigator.share({ title: product.name, url }).catch(() => {});
+              } else {
+                await navigator.clipboard.writeText(url);
+                toast("Link copied", "success");
+              }
+            }}
+            aria-label="Share product"
+            className="grid size-10 place-items-center rounded-full border border-cocoa/15 bg-white/70 hover:border-lagoon"
+          >
+            <Share2 size={18} />
+          </button>
+        </div>
+      </div>
+      <h1 className="font-display text-[clamp(1.8rem,3.1vw,2.65rem)] leading-[1.09] after:!hidden">
+        {product.name}
+      </h1>
 
       {product.avgRating != null && (
         <div className="mt-2 flex items-center gap-1.5 text-sm text-espresso">
           <div className="flex gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={14} className={i < Math.round(product.avgRating!) ? "fill-lagoon text-lagoon" : "text-cocoa/20"} />
+              <Star
+                key={i}
+                size={14}
+                className={i < Math.round(product.avgRating!) ? "fill-lagoon text-lagoon" : "text-cocoa/20"}
+              />
             ))}
           </div>
-          <span>{product.avgRating.toFixed(1)} ({product.reviewCount} reviews)</span>
+          <span>
+            {product.avgRating.toFixed(1)} ({product.reviewCount} reviews)
+          </span>
         </div>
       )}
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="text-2xl font-semibold text-lagoon">{formatPaise(eff, product.currency)}</span>
         {discount > 0 && (
           <>
             <span className="text-espresso line-through">{formatPaise(product.price, product.currency)}</span>
-            <span className="rounded-full bg-lagoon/10 px-2 py-1 text-xs font-semibold text-lagoon">-{discount}%</span>
+            <span className="rounded-full bg-lagoon/10 px-2 py-1 text-xs font-semibold text-lagoon">
+              -{discount}%
+            </span>
           </>
         )}
       </div>
 
-      {product.fabric && <p className="mt-4 text-sm text-espresso">Fabric: {product.fabric}</p>}
-      <p className="mt-3 text-sm leading-relaxed text-cocoa/70">{product.description}</p>
-
-      {sizes.length > 0 && (
-        <div className="mt-6">
-          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Size</p>
-          <div className="flex flex-wrap gap-2">
-            {sizes.map((s) => (
-              <button
-                key={s}
-                onClick={() => setSize(s)}
-                className={`rounded-full border px-4 py-2 text-sm transition ${
-                  size === s ? "border-lagoon bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-4 border-y border-cocoa/10 py-5">
+        {sizes.length > 0 && (
+          <div className="min-w-0">
+            <p className="mb-2 text-sm font-semibold text-cocoa">Size</p>
+            <div className="flex flex-wrap gap-2">
+              {sizes.map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={s === size}
+                  onClick={() => {
+                    setSize(s);
+                    setQty(1);
+                  }}
+                  className={`min-h-10 rounded-lg border px-4 py-2 text-sm capitalize transition ${
+                    size === s
+                      ? "border-lagoon bg-[#fae7e6] text-cocoa"
+                      : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {colors.length > 0 && (
-        <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Color</p>
-          <div className="flex flex-wrap gap-2">
-            {colors.map((c) => (
-              <button
-                key={c}
-                onClick={() => setColor(c)}
-                className={`rounded-full border px-4 py-2 text-sm transition ${
-                  color === c ? "border-lagoon bg-sand text-cocoa" : "border-cocoa/20 bg-white/70 hover:border-cocoa"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+        {colors.length > 0 && (
+          <div className="min-w-0">
+            <p className="mb-2 text-sm font-semibold text-cocoa">Color</p>
+            <div className="flex flex-wrap gap-2">
+              {colors.map((c) => (
+                <button
+                  key={c}
+                  aria-pressed={c === color}
+                  onClick={() => {
+                    setColor(c);
+                    setQty(1);
+                  }}
+                  className={`min-h-10 rounded-lg border px-4 py-2 text-sm capitalize transition ${
+                    color === c
+                      ? "border-lagoon bg-[#fae7e6] text-cocoa"
+                      : "border-cocoa/20 bg-white/70 hover:border-cocoa"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-
-      <div className="mt-5 flex items-center gap-2">
-        <p className="mr-2 text-xs font-medium uppercase tracking-widest2 text-cocoa/50">Qty</p>
-        <div className="flex items-center gap-3 rounded-full border border-cocoa/20 bg-white/70 px-3 py-1.5">
-          <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>
+        )}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <p className="mr-2 text-sm font-semibold text-cocoa">Quantity</p>
+        <div className="flex items-center rounded-lg border border-cocoa/20 bg-white/70">
+          <button
+            className="grid size-10 place-items-center disabled:opacity-40"
+            aria-label="Decrease quantity"
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            disabled={qty <= 1}
+          >
             <Minus size={14} />
           </button>
           <span className="w-5 text-center tabular-nums">{qty}</span>
           <button
+            className="grid size-10 place-items-center disabled:opacity-40"
             aria-label="Increase quantity"
-            onClick={() => setQty((q) => Math.min(20,q + 1, selectedVariant?.stock ?? 1))}
-            disabled={!inStock || qty >= (selectedVariant?.stock ?? 1)}
+            onClick={() => setQty((q) => Math.min(20, q + 1, selectedVariant?.stock ?? 1))}
+            disabled={!inStock || qty >= Math.min(20, selectedVariant?.stock ?? 1)}
           >
             <Plus size={14} />
           </button>
         </div>
+        {selectedVariant && selectedVariant.stock > 5 && (
+          <span className="ml-auto text-xs font-medium text-[#396149]">In stock</span>
+        )}
         {selectedVariant && selectedVariant.stock <= 5 && selectedVariant.stock > 0 && (
           <span className="text-xs text-lagoon">Only {selectedVariant.stock} left</span>
         )}
         {!inStock && <span className="text-xs text-cocoa/50">Out of stock</span>}
       </div>
 
-      <div className="mt-7 grid grid-cols-4 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
+      <div className="mt-5 grid grid-cols-2 gap-3">
         <button
           onClick={() => handleAddToCart(false)}
           disabled={!inStock}
-          className="col-span-2 sm:col-span-1 rounded-sm border border-lagoon bg-white py-3.5 text-sm font-medium text-cocoa transition hover:bg-lagoon hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-lg border border-lagoon bg-white py-3.5 text-sm font-medium text-cocoa transition hover:bg-[#713045] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Add to Cart
+          <ShoppingBag size={17} /> Add to Cart
         </button>
         <button
           onClick={() => handleAddToCart(true)}
           disabled={!inStock}
-          className="col-span-2 sm:col-span-1 boutique-action py-3.5 text-sm font-medium text-white transition hover:bg-lagoon disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg bg-[#914155] py-3.5 text-sm font-medium text-white transition hover:bg-[#713045] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Buy Now
         </button>
-        <button
-          onClick={() => {
-            toggle(product.id);
-            toast(wished ? "Removed from wishlist" : "Added to wishlist", "success");
-          }}
-          aria-label="Toggle wishlist"
-          className="col-span-2 sm:col-span-1 flex items-center justify-center rounded-sm border border-cocoa/20 p-3 hover:border-cocoa"
-        >
-          <Heart size={18} className={wished ? "fill-lagoon text-lagoon" : ""} />
-        </button>
-        <button
-          onClick={async () => {
-            const url = typeof window !== "undefined" ? window.location.href : "";
-            if (navigator.share) {
-              await navigator.share({ title: product.name, url }).catch(() => {});
-            } else {
-              await navigator.clipboard.writeText(url);
-              toast("Link copied", "success");
-            }
-          }}
-          aria-label="Share product"
-          className="col-span-2 sm:col-span-1 flex items-center justify-center rounded-sm border border-cocoa/20 p-3 hover:border-cocoa"
-        >
-          <Share2 size={18} />
-        </button>
       </div>
-
-      <div className="mt-8 flex flex-col gap-2 border-t border-cocoa/10 pt-6 text-xs text-espresso">
-        <div className="flex items-center gap-2"><Truck size={14} /> Shipping availability depends on your selected market</div>
-        <div className="flex items-center gap-2"><ShieldCheck size={14} /> Guest checkout or order on WhatsApp</div>
+      <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-espresso">
+        <ShieldCheck size={16} />
+        Guest checkout or order on WhatsApp
+      </p>
+      <div className="mt-6 border-t border-cocoa/15 text-sm">
+        {[
+          ["Product details", description],
+          ["Care instructions", care],
+        ].map(([title, body], i) =>
+          body || (i === 0 && material) ? (
+            <details key={title} open={i === 0} className="group border-b border-cocoa/15">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                {title}
+                <ChevronDown size={17} className="transition group-open:rotate-180" />
+              </summary>
+              <div className="space-y-2 pb-4 leading-6 text-espresso">
+                {i === 0 && material && (
+                  <p>
+                    Material: <span className="capitalize">{material}</span>
+                  </p>
+                )}
+                {body && <p className="whitespace-pre-line">{body}</p>}
+              </div>
+            </details>
+          ) : null,
+        )}
       </div>
-
-      {product.careInstructions && (
-        <details className="mt-6 border-t border-cocoa/10 pt-4 text-sm">
-          <summary className="cursor-pointer font-medium">Care Instructions</summary>
-          <p className="mt-2 text-cocoa/65">{product.careInstructions}</p>
-        </details>
-      )}
     </div>
   );
 }

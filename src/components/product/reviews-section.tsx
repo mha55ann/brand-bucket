@@ -19,10 +19,10 @@ export function ReviewsSection({ reviews, avgRating }: { reviews: ReviewData[]; 
   }));
 
   return (
-    <section className="mt-16 border-t border-cocoa/10 pt-12">
-      <h2 className="section-heading mb-8">Customer Reviews</h2>
+    <section className="mx-auto mt-10 max-w-[1180px] border-t border-cocoa/10 pt-8">
+      <h2 className="font-display text-3xl mb-4">Customer Reviews</h2>
       {reviews.length === 0 ? (
-        <p className="text-sm text-cocoa/60">No reviews yet — be the first to share your experience.</p>
+        <p className="text-sm text-cocoa/60">No reviews yet.</p>
       ) : (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
           <div>
@@ -72,3 +72,4 @@ export function ReviewsSection({ reviews, avgRating }: { reviews: ReviewData[]; 
     </section>
   );
 }
+

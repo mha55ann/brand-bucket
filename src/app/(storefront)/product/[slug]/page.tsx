@@ -26,6 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductBySlug(slug, market);
   if (!product) notFound();
 
+  const category = product.category.slug === "bages" ? "Handbags" : product.category.name;
   const related = await getRelatedProducts(product.id, product.categoryId, 4, market);
   const avgRating =
     product.reviews.length > 0
@@ -61,17 +62,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
-    <div className="container-luxe py-8 sm:py-12">
+    <div className="container-luxe pb-14 pt-5 sm:pt-7">
       {/* Breadcrumb */}
-      <nav className="mb-6 text-sm text-espresso break-words" aria-label="Breadcrumb">
+      <nav className="mb-5 flex items-center gap-2 text-xs text-espresso" aria-label="Breadcrumb">
         <a href="/" className="hover:text-lagoon">Home</a> / <a href="/shop" className="hover:text-lagoon">Shop</a> /{" "}
-        <a href={`/shop?category=${product.category.slug}`} className="hover:text-lagoon">{product.category.slug === "bages" ? "Handbags" : product.category.name}</a> /{" "}
-        <span className="text-cocoa">{product.name}</span>
+        <a href={`/shop?category=${product.category.slug}`} className="hover:text-lagoon">{category}</a> /{" "}
+        <span aria-current="page" className="min-w-0 truncate text-cocoa">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
-        <ProductGallery images={product.images} productName={product.name} />
-        <ProductPurchasePanel
+      <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-8 lg:gap-14">
+        <ProductGallery key={product.id} images={product.images} productName={product.name} />
+        <ProductPurchasePanel key={product.id} category={category}
           product={{
             id: product.id,
             slug: product.slug,
@@ -109,3 +110,4 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     </div>
   );
 }
+
