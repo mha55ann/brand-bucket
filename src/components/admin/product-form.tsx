@@ -3,7 +3,7 @@
 import { productColors } from "@/lib/product-colors";
 import { OfferPrice } from "@/components/product/offer-price";
 import {ProductSheet} from "./product-sheet";
-import { useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ClipboardPaste, Plus, Trash2, X } from "lucide-react";
@@ -81,6 +81,11 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   const [form, setForm] = useState<InitialProduct>(initial ?? emptyProduct);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [failure, setFailure] = useState<{ message: string; details: string[] } | null>(null);
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (failure) alert.current?.focus();
+  }, [failure]);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const router = useRouter();
   const invalidOffer = form.salePrice !== null && (form.salePrice <= 0 || form.salePrice >= form.price);
@@ -184,6 +189,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
     if(importing || uploading || saving || invalidOffer)return;
     setSaving(true);
     setErrors({});
+    setFailure(null);
 
     const payload = {
       ...form,
@@ -199,17 +205,22 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
 
     try {
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrors(data.issues?.fieldErrors ?? {});
-        toast(data.error || "Failed to save product", "error");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.id) {
+        const message = res.status === 401 || res.status === 403 || res.redirected
+          ? "Sign in to admin in a separate tab, then retry here to keep your draft."
+          : res.status === 413 ? "The product data is too large. Shorten the text or remove extra photos."
+          : res.status === 504 ? "Saving timed out. Check Products in a new tab before retrying."
+          : data?.error || `The server did not confirm the save (HTTP ${res.status}). Check Products before retrying.`;
+        setErrors(data?.issues?.fieldErrors ?? {});
+        setFailure({ message, details: data?.details ?? [] });
         return;
       }
       toast(isEdit ? "Product updated" : "Product created", "success");
       router.push("/admin/products");
       router.refresh();
     } catch {
-      toast("Network error", "error");
+      setFailure({ message: "Connection lost. Check Products in a new tab before retrying.", details: [] });
     } finally {
       setSaving(false);
     }
@@ -221,7 +232,8 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
       {!isEdit && <ProductSheet categories={categories} disabled={saving||uploading||importing} setBusy={setImporting} apply={fields=>{
         if(form!==emptyProduct&&!window.confirm("Replace matching draft fields with the extracted details? Uploaded photos will stay."))return false;
         setForm(previous=>({...previous,...fields}));
-        setErrors({});return true;
+        setErrors({});
+    setFailure(null);return true;
       }}/>}
       <div className="flex flex-col gap-6 lg:col-span-2">
         <Section title="Basic Information">
@@ -371,10 +383,10 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           <div className="flex flex-col gap-3">
             {form.variants.map((v, idx) => (
               <div key={idx} className="grid grid-cols-2 sm:grid-cols-3 items-end gap-2">
-                <Field label="Size"><input value={v.size} onChange={(e) => updateVariant(idx, { size: e.target.value })} className={inputClass} /></Field>
-                <Field label="Color"><input value={v.color} onChange={(e) => updateVariant(idx, { color: e.target.value })} className={inputClass} /></Field>
-                <Field label="Variant SKU"><input value={v.sku} onChange={e=>updateVariant(idx,{sku:e.target.value})} className={inputClass}/></Field>
-                <Field label="Stock"><input required type="number" min="0" value={v.stock} onChange={(e) => updateVariant(idx, { stock: Number(e.target.value) })} className={inputClass} /></Field>
+                <Field label="Size" error={errors[`variants.${idx}.size`]}><input value={v.size} onChange={(e) => updateVariant(idx, { size: e.target.value })} className={inputClass} /></Field>
+                <Field label="Color" error={errors[`variants.${idx}.color`]}><input value={v.color} onChange={(e) => updateVariant(idx, { color: e.target.value })} className={inputClass} /></Field>
+                <Field label="Variant SKU" error={errors[`variants.${idx}.sku`]}><input value={v.sku} onChange={e=>updateVariant(idx,{sku:e.target.value})} className={inputClass}/></Field>
+                <Field label="Stock" error={errors[`variants.${idx}.stock`]}><input required type="number" min="0" value={v.stock} onChange={(e) => updateVariant(idx, { stock: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="Low Stock At"><input type="number" min="0" value={v.lowStockThreshold} onChange={(e) => updateVariant(idx, { lowStockThreshold: Number(e.target.value) })} className={inputClass} /></Field>
                 <button type="button" onClick={() => removeVariant(idx)} className="mb-0.5 p-2 text-charcoal/40 hover:text-burgundy"><Trash2 size={15} /></button>
               </div>
@@ -421,6 +433,19 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             ))}
           </div>
         </Section>
+        {failure && (
+          <div ref={alert} tabIndex={-1} role="alert" className="scroll-mt-32 rounded-xl border border-[#b25c71] bg-[#fff1f1] p-4 text-sm text-[#74223b] focus:outline-[#914155]">
+            <p className="font-semibold">{failure.message}</p>
+            {failure.details.length > 0 && (
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {failure.details.map((detail, index) => <li key={index}>{detail}</li>)}
+              </ul>
+            )}
+            <a href="/admin/products" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block underline">
+              Check products in a new tab
+            </a>
+          </div>
+        )}
         <button type="submit" disabled={saving || uploading || invalidOffer} className="rounded-full bg-charcoal py-3 text-sm text-ivory hover:bg-forest disabled:opacity-50">
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Product"}
         </button>

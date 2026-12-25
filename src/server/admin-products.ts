@@ -1,6 +1,6 @@
 import { preparePhotoColors } from "./photo-colors";
 import { db } from "@/db/client";
-import { orderItems, products, productImages, productImageColors, productVariants } from "@/db/schema";
+import { auditLogs, orderItems, products, productImages, productImageColors, productVariants } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { createId } from "@/lib/id";
 import type { ProductInput } from "@/lib/validation/product";
@@ -10,7 +10,7 @@ import type { ProductInput } from "@/lib/validation/product";
  * transaction. Variant SKUs must stay globally unique (enforced by the DB
  * unique index) — callers see a clear error if they collide.
  */
-export async function upsertProduct(input: ProductInput, existingId?: string) {
+export async function upsertProduct(input: ProductInput, existingId?: string, actorId?: string | null) {
   if (input.images.some(image => image.color)) await preparePhotoColors();
   return db.transaction(async (tx) => {
     const values = {
@@ -41,27 +41,24 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
 
     let productId = existingId;
     if (existingId) {
-      await tx.update(products).set(values).where(eq(products.id, existingId));
+      const updated = await tx.update(products).set(values).where(eq(products.id, existingId));
+      if (!updated.rowsAffected) throw new Error("Product no longer exists");
     } else {
       const [created] = await tx.insert(products).values(values).returning();
       productId = created!.id;
     }
 
-    // Replace images & variants wholesale — simplest correct approach at
-    // this scale, and avoids diffing logic that could silently orphan rows.
-    await tx.delete(productImages).where(eq(productImages.productId, productId!));
-    for (const [idx, img] of input.images.entries()) {
-      const imageId = createId();
-      await tx.insert(productImages).values({
-        id: imageId,
-        productId: productId!,
-        url: img.url,
-        altText: img.altText || "",
-        sortOrder: idx,
-        isThumbnail: idx === 0,
-      });
-      if (img.color) await tx.insert(productImageColors).values({ imageId, color: img.color });
-    }
+    // Batch writes so a large gallery does not require a remote round trip per photo.
+    if (existingId) await tx.delete(productImages).where(eq(productImages.productId, existingId));
+    const photos = input.images.map((img, sortOrder) => ({
+      id: createId(), productId: productId!, url: img.url, altText: img.altText || "",
+      sortOrder, isThumbnail: sortOrder === 0,
+    }));
+    if (photos.length) await tx.insert(productImages).values(photos);
+    const assignments = input.images.flatMap((img, index) =>
+      img.color ? [{ imageId: photos[index]!.id, color: img.color }] : []
+    );
+    if (assignments.length) await tx.insert(productImageColors).values(assignments);
 
     const existingVariants = existingId
       ? await tx.select().from(productVariants).where(eq(productVariants.productId, productId!))
@@ -79,6 +76,7 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
       }
     }
 
+    const additions: (typeof productVariants.$inferInsert)[] = [];
     for (const v of input.variants) {
       const values = {
         productId: productId!, size: v.size || null, color: v.color || null,
@@ -89,10 +87,19 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
         if (v.originalStock !== current.stock) throw new Error("Inventory changed. Reload before saving.");
         await tx.update(productVariants).set(values).where(eq(productVariants.id, v.id));
       } else {
-        await tx.insert(productVariants).values(values);
+        additions.push(values);
       }
     }
 
+    for (let i = 0; i < additions.length; i += 50) {
+      await tx.insert(productVariants).values(additions.slice(i, i + 50));
+    }
+    if (actorId !== undefined) {
+      await tx.insert(auditLogs).values({
+        actorId, action: existingId ? "PRODUCT_UPDATED" : "PRODUCT_CREATED",
+        entity: "Product", entityId: productId!,
+      });
+    }
     return productId!;
   });
 }

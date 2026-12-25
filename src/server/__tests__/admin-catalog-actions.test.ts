@@ -137,3 +137,35 @@ it("saves photo colors, restores the chosen cover and clears removed assignments
   expect((await recoverItems(bag, "PK"))[0]?.image).toBe("/all.jpg");
   expect((await photoColors(images.map(image => image.id))).size).toBe(0);
 });
+
+it("explains create and edit conflicts and points to invalid variant fields", async () => {
+  const { POST } = await import("@/app/api/admin/products/route");
+  const { PATCH } = await import("@/app/api/admin/products/[id]/route");
+  const { item, variant } = await setup();
+  const request = (data: object) => new Request("http://localhost/api/admin/products", {
+    method: "POST", body: JSON.stringify(data)
+  });
+  const draft = {
+    name: "Sample tote", slug: crypto.randomUUID(), description: "A matching set of bags",
+    categoryId: item.categoryId, gender: "WOMEN", price: 232000,
+    images: Array.from({length: 12}, (_, i) => ({url: "/photo" + i, color: "Brown"})),
+    variants: ["Brown", "Maroon", "Pink", "Silver"].map(color => ({ color, stock: 60 })),
+  };
+  const invalid = await POST(request({ ...draft, variants: [{color:"Brown", stock:-1}] }));
+  expect((await invalid.json()).details[0]).toMatch(/Variant 1 Stock/);
+  for (const [patch, reason] of [
+    [{ slug: item.slug }, /slug already exists/i],
+    [{ sku: item.sku }, /product SKU/i],
+    [{ variants: [{ color:"Brown", sku: variant.sku, stock:1 }] }, /variant SKU/i],
+  ] as const) {
+    const response = await POST(request({ ...draft, ...patch }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toMatch(reason);
+  }
+  const created = await POST(request(draft));
+  expect(created.status).toBe(201);
+  const { id } = await created.json();
+  const edited = await PATCH(request({ ...draft, slug: item.slug }), { params: Promise.resolve({id}) });
+  expect(edited.status).toBe(409);
+  expect((await edited.json()).error).toMatch(/slug already exists/i);
+});
