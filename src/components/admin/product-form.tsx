@@ -2,10 +2,10 @@
 
 import { OfferPrice } from "@/components/product/offer-price";
 import {ProductSheet} from "./product-sheet";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Plus, Trash2, X } from "lucide-react";
+import { ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
 
 interface Category { id: string; name: string }
@@ -28,6 +28,17 @@ const emptyProduct: InitialProduct = {
   isFeatured: false, isTrending: false, isBestseller: false, isNewArrival: false, isPublished: true,
   images: [], variants: [{ size: "", color: "", sku: "", stock: 0, lowStockThreshold: 5 }],
 };
+
+async function readClipboardPhotos() {
+  const files: File[] = [];
+  for (const item of await navigator.clipboard.read()) {
+    const type = item.types.find(t => ["image/jpeg", "image/png", "image/webp"].includes(t));
+    if (!type) continue;
+    const blob = await item.getType(type);
+    files.push(new File([blob], "photo." + type.split("/")[1], { type }));
+  }
+  return files;
+}
 
 function slugify(s: string) {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -57,31 +68,59 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
     setForm((f) => ({ ...f, variants: f.variants.filter((_, i) => i !== idx) }));
   }
 
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const uploadImages = useCallback(async (source: File[] | "clipboard") => {
+    if (saving || uploading || importing) return;
     setUploading(true);
     try {
-      for (const file of Array.from(files)) {
+      const files = source === "clipboard" ? await readClipboardPhotos() : source;
+      if (!files.length) {
+        toast("Copy a JPEG, PNG or WebP image first.", "info");
+        return;
+      }
+      if (form.images.length + files.length > 12) {
+        toast("A product can have up to 12 photos. Select fewer images.", "error");
+        return;
+      }
+      for (const file of files) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+          toast("Use a JPEG, PNG or WebP image up to 5 MB.", "error");
+          continue;
+        }
         const fd = new FormData();
         fd.append("file", file);
         try {
           const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
+          if (!res.ok || !data.url) {
             toast(data.error || `Upload failed (${res.status})`, "error");
             continue;
           }
           setForm((f) => ({ ...f, images: [...f.images, { url: data.url, altText: f.name }] }));
+          toast("Photo added to Images.", "success");
         } catch {
           toast("Upload request failed. Confirm the admin session is active and try again.", "error");
         }
       }
+    } catch {
+      toast("Clipboard unavailable. Press Ctrl+V or ⌘V in Images, or choose Add Image.", "info");
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
-  }
+  }, [saving, uploading, importing, form.images.length]);
+
+  useEffect(() => {
+    function paste(event: ClipboardEvent) {
+      const data = event.clipboardData;
+      if (!data || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]') && data.getData("text/plain")) return;
+      const photos = Array.from(data.files).filter(file => file.type.startsWith("image/"));
+      if (!photos.length) return;
+      event.preventDefault();
+      void uploadImages(photos);
+    }
+    document.addEventListener("paste", paste);
+    return () => document.removeEventListener("paste", paste);
+  }, [uploadImages]);
 
   function removeImage(idx: number) {
     setForm((f) => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
@@ -247,10 +286,22 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             <label className="flex h-24 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-charcoal/30 text-charcoal/40 hover:border-gold hover:text-gold">
               <Plus size={16} />
               <span className="text-[10px]">{uploading ? "Uploading…" : "Add Image"}</span>
-              <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={handleImageUpload} disabled={uploading} />
+              <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={event => {
+                const files = Array.from(event.target.files ?? []);
+                event.target.value = "";
+                if (files.length) void uploadImages(files);
+              }} disabled={uploading} />
             </label>
+            <button type="button" disabled={uploading} onClick={() => void uploadImages("clipboard")}
+              className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-md border border-[#914155] bg-[#fbe7e5] text-xs font-medium text-[#86344b] hover:bg-[#f8d6d5] disabled:opacity-50">
+              <ClipboardPaste size={18} aria-hidden="true" />
+              Paste Image
+            </button>
           </div>
-          <p className="mt-2 text-xs text-charcoal/45">JPEG, PNG or WebP, up to 5MB each. First image is the thumbnail. Uploads are converted to WebP automatically.</p>
+          <p className="text-xs leading-relaxed text-charcoal/80">
+            Paste a photo with Ctrl+V or ⌘V here. The first photo is the thumbnail.
+            Up to 12 JPEG, PNG or WebP images, 5 MB each.
+          </p>
         </Section>
 
         <Section title="Variants (Size / Color / Stock)">
@@ -307,7 +358,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
             ))}
           </div>
         </Section>
-        <button type="submit" disabled={saving || invalidOffer} className="rounded-full bg-charcoal py-3 text-sm text-ivory hover:bg-forest disabled:opacity-50">
+        <button type="submit" disabled={saving || uploading || invalidOffer} className="rounded-full bg-charcoal py-3 text-sm text-ivory hover:bg-forest disabled:opacity-50">
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Product"}
         </button>
       </div>

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FileText } from "lucide-react";
 import { sheetFields } from "@/lib/sheet-fields";
 import type { InitialProduct } from "./product-form";
@@ -20,25 +20,6 @@ export function ProductSheet({
   const [file, setFile] = useState<File>();
   const [text, setText] = useState("");
   const [message, status] = useState("");
-  useEffect(() => {
-    if (disabled) return;
-    function paste(e: ClipboardEvent) {
-      if (
-        e.clipboardData?.getData("text/plain") &&
-        e.target instanceof HTMLTextAreaElement
-      )
-        return;
-      const image = Array.from(e.clipboardData?.files || []).find((f) =>
-        f.type.startsWith("image/"),
-      );
-      if (image) {
-        e.preventDefault();
-        choose(image);
-      }
-    }
-    document.addEventListener("paste", paste);
-    return () => document.removeEventListener("paste", paste);
-  }, [disabled]);
   function choose(source: File) {
     setPasting(false);
     setText("");
@@ -95,14 +76,26 @@ export function ProductSheet({
     }
   }
   return (
-    <section className="rounded-xl border border-burgundy/20 bg-ivory p-5 lg:col-span-3">
+    <section
+      tabIndex={0}
+      aria-label="Fill product details"
+      onPaste={(event) => {
+        event.stopPropagation();
+        if (disabled || (event.target instanceof HTMLTextAreaElement && event.clipboardData.getData("text/plain"))) return;
+        const image = Array.from(event.clipboardData.files).find(f => f.type.startsWith("image/"));
+        if (image) {
+          event.preventDefault();
+          choose(image);
+        }
+      }}
+      className="focus:ring-2 focus:ring-[#914155] rounded-xl border border-burgundy/20 bg-ivory p-5 lg:col-span-3">
       <h2 className="flex items-center gap-2 font-medium">
         <FileText size={18} />
         Fill product details
       </h2>
       <p className="my-2 text-sm">
-        Choose a file, paste a screenshot, or use Paste Text for English product
-        details. Review the form and add photos separately.
+        Click here and paste a screenshot to extract details, or choose a file or Paste Text.
+        For product photos, use Paste Image under Images.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <label className="cursor-pointer rounded border px-4 py-2 text-sm focus-within:ring">
