@@ -29,6 +29,38 @@ const emptyProduct: InitialProduct = {
   images: [], variants: [{ size: "", color: "", sku: "", stock: 0, lowStockThreshold: 5 }],
 };
 
+// Leave space for multipart headers below the hosting request limit.
+const uploadBudget = 4_000_000;
+
+async function preparePhoto(file: File, retry: boolean) {
+  if (!retry && file.size <= uploadBudget) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new window.Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    // Match the server's longest edge. Keep transparent backgrounds intact.
+    for (const edge of retry ? [1280, 960] : [1600, 1280, 960]) {
+      const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>(resolve =>
+        canvas.toBlob(resolve, "image/webp", retry ? 0.82 : 0.92)
+      );
+      if (blob && blob.size > 0 && blob.size <= (retry ? 2_000_000 : uploadBudget)) {
+        return new File([blob], blob.type === "image/png" ? "photo.png" : "photo.webp", { type: blob.type });
+      }
+    }
+    throw new Error("Image exceeds upload budget");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function readClipboardPhotos() {
   const files: File[] = [];
   for (const item of await navigator.clipboard.read()) {
@@ -82,14 +114,24 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
         return;
       }
       for (const file of files) {
-        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-          toast("Use a JPEG, PNG or WebP image up to 5 MB.", "error");
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 20_000_000) {
+          toast("Use a JPEG, PNG or WebP image up to 20 MB.", "error");
           continue;
         }
-        const fd = new FormData();
-        fd.append("file", file);
         try {
-          const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+          const send = async (retry: boolean) => {
+            const photo = await preparePhoto(file, retry).catch(() => null);
+            if (!photo) return null;
+            const body = new FormData();
+            body.append("file", photo);
+            return fetch("/api/admin/upload", { method: "POST", body });
+          };
+          let res = await send(false);
+          if (res?.status === 413) res = await send(true);
+          if (!res || res.status === 413) {
+            toast("Could not resize " + file.name + ". Try a smaller JPEG, PNG or WebP.", "error");
+            continue;
+          }
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.url) {
             toast(data.error || `Upload failed (${res.status})`, "error");
@@ -300,7 +342,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
           </div>
           <p className="text-xs leading-relaxed text-charcoal/80">
             Paste a photo with Ctrl+V or ⌘V here. The first photo is the thumbnail.
-            Up to 12 JPEG, PNG or WebP images, 5 MB each.
+            Up to 12 JPEG, PNG or WebP images, 20 MB each. Large photos are resized automatically.
           </p>
         </Section>
 
