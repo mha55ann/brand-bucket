@@ -85,16 +85,8 @@ export function ProductGallery({ images, productName }: { images: GalleryImage[]
     <section aria-label="Product photos" className="mx-auto w-full min-w-0 max-w-[560px] self-start">
       <div
         {...gestures}
-        className="relative isolate aspect-square max-h-[min(70svh,560px)] w-full overflow-hidden rounded-2xl bg-[#f4efed] ring-1 ring-inset ring-black/5"
+        className="relative isolate aspect-square max-h-[min(70svh,560px)] w-full overflow-hidden rounded-2xl bg-[#fff9f7]"
       >
-        <Image
-          src={photo.url}
-          alt=""
-          aria-hidden="true"
-          fill
-          sizes="240px"
-          className="pointer-events-none scale-110 object-cover opacity-20 blur-2xl"
-        />
         <button
           type="button"
           aria-label="Enlarge product photo"
