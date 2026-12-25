@@ -1,5 +1,6 @@
+import { preparePhotoColors } from "./photo-colors";
 import { db } from "@/db/client";
-import { orderItems, products, productImages, productVariants } from "@/db/schema";
+import { orderItems, products, productImages, productImageColors, productVariants } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { createId } from "@/lib/id";
 import type { ProductInput } from "@/lib/validation/product";
@@ -10,6 +11,7 @@ import type { ProductInput } from "@/lib/validation/product";
  * unique index) — callers see a clear error if they collide.
  */
 export async function upsertProduct(input: ProductInput, existingId?: string) {
+  if (input.images.some(image => image.color)) await preparePhotoColors();
   return db.transaction(async (tx) => {
     const values = {
       name: input.name,
@@ -49,13 +51,16 @@ export async function upsertProduct(input: ProductInput, existingId?: string) {
     // this scale, and avoids diffing logic that could silently orphan rows.
     await tx.delete(productImages).where(eq(productImages.productId, productId!));
     for (const [idx, img] of input.images.entries()) {
+      const imageId = createId();
       await tx.insert(productImages).values({
+        id: imageId,
         productId: productId!,
         url: img.url,
         altText: img.altText || "",
         sortOrder: idx,
         isThumbnail: idx === 0,
       });
+      if (img.color) await tx.insert(productImageColors).values({ imageId, color: img.color });
     }
 
     const existingVariants = existingId

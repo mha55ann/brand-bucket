@@ -1,3 +1,4 @@
+import { photoColors } from "@/server/photo-colors";
 import { adminCategories } from "@/server/admin-categories";
 import { notFound } from "next/navigation";
 import { db } from "@/db/client";
@@ -12,6 +13,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     db.query.products.findFirst({ where: eq(products.id, id), with: { images: true, variants: true } }),
   ]);
   if (!product) notFound();
+  const colors = await photoColors(product.images.map(image => image.id));
 
   return (
     <div>
@@ -27,7 +29,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           tags: product.tags ?? "", seoTitle: product.seoTitle ?? "", seoDesc: product.seoDesc ?? "",
           isFeatured: product.isFeatured, isTrending: product.isTrending, isBestseller: product.isBestseller,
           isNewArrival: product.isNewArrival, isPublished: product.isPublished,
-          images: product.images.sort((a, b) => a.sortOrder - b.sortOrder).map((i) => ({ url: i.url, altText: i.altText })),
+          images: product.images.sort((a, b) => a.sortOrder - b.sortOrder).map((i) => ({ url: i.url, altText: i.altText, color: colors.get(i.id) })),
           variants: product.variants.filter(v=>!v.archived).map((v) => ({ id: v.id, size: v.size ?? "", color: v.color ?? "", sku: v.sku, stock: v.stock, lowStockThreshold: v.lowStockThreshold })),
         }}
       />

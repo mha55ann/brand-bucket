@@ -1,3 +1,5 @@
+import { photoColors } from "./photo-colors";
+import { colorPhotoIndex } from "@/lib/product-colors";
 import { productColors, lineKey } from "@/lib/product-colors";
 import { and, eq, desc, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -41,8 +43,9 @@ export async function recoverItems(raw: string, market: MarketCode) {
       productVariants.id,
       items.map((i) => i.variantId),
     ),
-    with: { product: { with: { images: { limit: 1, orderBy: (i, { asc }) => [asc(i.sortOrder)] } } } },
+    with: { product: { with: { images: { orderBy: (i, { asc }) => [asc(i.sortOrder)] } } } },
   });
+  const colors = await photoColors([...new Set(rows.flatMap(row => row.product.images.map(image => image.id)))]);
   return items.flatMap((i) => {
     const v = rows.find((v) => v.id === i.variantId && v.productId === i.productId);
     if (
@@ -59,6 +62,7 @@ export async function recoverItems(raw: string, market: MarketCode) {
     const p = v.product,
       price = getMarketPricing(p, market);
     if (!price) return [];
+    const images = p.images.map(image => ({ ...image, color: colors.get(image.id) }));
     return [
       {
         productId: p.id,
@@ -70,7 +74,7 @@ export async function recoverItems(raw: string, market: MarketCode) {
         originalPrice: price.price,
         unitPrice: effectivePrice(price.price, price.salePrice),
         currency: price.currency,
-        image: p.images[0]?.url ?? "/placeholder-product.svg",
+        image: images[colorPhotoIndex(images, color ?? null)]?.url ?? "/placeholder-product.svg",
         quantity: Math.min(i.quantity, v.stock, 20),
         maxStock: Math.min(20, v.stock),
       },

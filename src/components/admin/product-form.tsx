@@ -1,5 +1,6 @@
 "use client";
 
+import { productColors } from "@/lib/product-colors";
 import { OfferPrice } from "@/components/product/offer-price";
 import {ProductSheet} from "./product-sheet";
 import { useState, useEffect, useCallback } from "react";
@@ -10,7 +11,7 @@ import { toast } from "@/components/ui/toaster";
 
 interface Category { id: string; name: string }
 interface VariantRow { id?: string; size: string; color: string; sku: string; stock: number; lowStockThreshold: number }
-interface ImageRow { url: string; altText: string }
+interface ImageRow { color?: string; url: string; altText: string }
 
 export interface InitialProduct {
   id?: string;
@@ -83,6 +84,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const router = useRouter();
   const invalidOffer = form.salePrice !== null && (form.salePrice <= 0 || form.salePrice >= form.price);
+  const colors = [...new Set(form.variants.flatMap(v => productColors(v.color)))];
   const isEdit = Boolean(initial?.id);
 
   const [importing,setImporting]=useState(false);
@@ -185,6 +187,7 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
 
     const payload = {
       ...form,
+      images: form.images.map(img => ({ ...img, color: img.color && colors.includes(img.color) ? img.color : undefined })),
       price: Number(form.price),
       salePrice: form.salePrice ? Number(form.salePrice) : undefined,
       regionalPrices: Object.fromEntries((["UK", "US"] as const).filter((code) => form.regionalPrices[code]?.price).map((code) => [code, { price: Number(form.regionalPrices[code]!.price), salePrice: form.regionalPrices[code]!.salePrice || undefined }])),
@@ -312,9 +315,13 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
         </Section>
 
         <Section title="Images">
+          <p className="text-sm text-charcoal/80">
+            {colors.length ? "Choose a color below each photo. The first photo assigned to a color opens when shoppers select it." : "Enter colors in Variants below to assign photos. Separate colors with commas."}
+          </p>
           <div className="flex flex-wrap gap-3">
             {form.images.map((img, idx) => (
-              <div key={img.url} className="relative h-24 w-20 overflow-hidden rounded-md border border-charcoal/10">
+              <div key={img.url} className="w-32">
+              <div className="relative h-24 w-full overflow-hidden rounded-md border border-charcoal/10">
                 <Image src={img.url} alt="" fill className="object-cover" sizes="80px" />
                 <button type="button" onClick={() => removeImage(idx)} className="absolute right-1 top-1 rounded-full bg-charcoal/80 p-0.5 text-ivory">
                   <X size={11} />
@@ -323,6 +330,20 @@ export function ProductForm({ categories, initial }: { categories: Category[]; i
                   <button type="button" onClick={() => moveImage(idx, -1)} className="rounded bg-ivory/90 px-1 text-[10px]">←</button>
                   <button type="button" onClick={() => moveImage(idx, 1)} className="rounded bg-ivory/90 px-1 text-[10px]">→</button>
                 </div>
+              </div>
+              <select
+                aria-label={`Color for photo ${idx + 1}`}
+                className="mt-1.5 w-full rounded-md border border-[#914155]/30 bg-white px-2 py-2 text-xs text-[#763448]"
+                disabled={!colors.length}
+                value={img.color && colors.includes(img.color) ? img.color : ""}
+                onChange={event => {
+                  const color = event.target.value || undefined;
+                  setForm(f => ({ ...f, images: f.images.map((row, i) => i === idx ? { ...row, color } : row) }));
+                }}
+              >
+                <option value="">All colors</option>
+                {colors.map(color => <option key={color} value={color}>{color}</option>)}
+              </select>
               </div>
             ))}
             <label className="flex h-24 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-charcoal/30 text-charcoal/40 hover:border-gold hover:text-gold">
@@ -429,4 +450,3 @@ function Field({ label, error, children }: { label: string; error?: string[]; ch
 }
 
 const inputClass = "rounded-md border border-charcoal/20 bg-ivory px-3 py-2 text-sm outline-none focus:border-gold";
-

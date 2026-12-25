@@ -105,3 +105,35 @@ it("excludes cancellations from total orders but retains their order history", a
   expect(after.cancelled).toBe(before.cancelled + 1);
   expect((await remove(item.id, item.sku)).status).toBe(409);
 });
+
+it("saves photo colors, restores the chosen cover and clears removed assignments", async () => {
+  const { upsertProduct } = await import("../admin-products");
+  const { photoColors } = await import("../photo-colors");
+  const { recoverItems } = await import("../customer-account");
+  const { productInputSchema } = await import("@/lib/validation/product");
+  const { item, variant } = await setup();
+  const input = productInputSchema.parse({
+    ...item, markets: ["PK"], regionalPrices: {}, salePrice: undefined,
+    brand: "", fabric: "", careInstructions: "", collection: "", shortDescription: "",
+    tags: "", seoTitle: "", seoDesc: "",
+    variants: [{ id: variant.id, sku: variant.sku, stock: 1, originalStock: 1, color: "Green, Orange," }],
+    images: [
+      { url: "/all.jpg" }, { url: "/orange.jpg", color: "Orange" },
+      { url: "/green.jpg", color: "Green" }, { url: "/green2.jpg", color: "Green" },
+    ],
+  });
+  expect(productInputSchema.safeParse({ ...input, images: [{ url: "/blue.jpg", color: "Blue" }] }).success).toBe(false);
+  await upsertProduct(input, item.id);
+  const load = () => db.query.productImages.findMany({
+    where: (image, { eq }) => eq(image.productId, item.id),
+    orderBy: (image, { asc }) => [asc(image.sortOrder)],
+  });
+  const images = await load();
+  const colors = await photoColors(images.map(image => image.id));
+  expect(images.map(image => colors.get(image.id))).toEqual([undefined, "Orange", "Green", "Green"]);
+  const bag = JSON.stringify([{ productId: item.id, variantId: variant.id, quantity: 1, color: "Green" }]);
+  expect((await recoverItems(bag, "PK"))[0]?.image).toBe("/green.jpg");
+  await upsertProduct({ ...input, images: [{ url: "/all.jpg" }] }, item.id);
+  expect((await recoverItems(bag, "PK"))[0]?.image).toBe("/all.jpg");
+  expect((await photoColors(images.map(image => image.id))).size).toBe(0);
+});

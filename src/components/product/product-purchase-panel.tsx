@@ -1,6 +1,7 @@
 "use client";
 
-import { productColors } from "@/lib/product-colors";
+import { ProductGallery, type GalleryImage } from "./product-gallery";
+import { colorPhotoIndex, productColors } from "@/lib/product-colors";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Share2, Minus, Plus, Star, ShoppingBag, ShieldCheck, ChevronDown } from "lucide-react";
@@ -29,7 +30,7 @@ interface ProductForPanel {
   fabric: string | null;
   careInstructions: string | null;
   variants: Variant[];
-  thumbnail: string;
+  images: GalleryImage[];
   avgRating: number | null;
   reviewCount: number;
 }
@@ -47,6 +48,8 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   const [size, setSize] = useState<string | null>(first?.size ?? null);
   const [color, setColor] = useState<string | null>(productColors(first?.color)[0] ?? null);
+  const cover = colorPhotoIndex(product.images, color);
+  const [active, setActive] = useState(cover);
   const [qty, setQty] = useState(1);
   const router = useRouter();
 
@@ -84,7 +87,7 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
       originalPrice: product.price,
       unitPrice: eff,
       currency: product.currency,
-      image: product.thumbnail,
+      image: product.images[cover]?.url ?? "/placeholder-product.svg",
       quantity: qty,
       maxStock: Math.min(20, selectedVariant.stock),
     });
@@ -106,6 +109,8 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
   const material = value(product.fabric);
   const care = value(product.careInstructions);
   return (
+    <>
+    <ProductGallery images={product.images} productName={product.name} active={active} setActive={setActive} />
     <div className="boutique-purchase mx-auto w-full max-w-[560px]">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="eyebrow">{[category, value(product.brand)].filter(Boolean).join(" · ")}</p>
@@ -200,6 +205,7 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
                   aria-pressed={c === color}
                   onClick={() => {
                     setColor(c);
+                    setActive(colorPhotoIndex(product.images, c));
                     setQty(1);
                   }}
                   className={`min-h-10 rounded-lg border px-4 py-2 text-sm capitalize transition ${
@@ -289,5 +295,6 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
         )}
       </div>
     </div>
+    </>
   );
 }

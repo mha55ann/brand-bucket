@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getProductBySlug, getRelatedProducts } from "@/server/catalog";
-import { ProductGallery } from "@/components/product/product-gallery";
+import { photoColors } from "@/server/photo-colors";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { ProductCard } from "@/components/product/product-card";
 import { ReviewsSection } from "@/components/product/reviews-section";
@@ -27,7 +27,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const category = product.category.slug === "bages" ? "Handbags" : product.category.name;
-  const related = await getRelatedProducts(product.id, product.categoryId, 4, market);
+  const [related, colors] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId, 4, market),
+    photoColors(product.images.map(image => image.id)),
+  ]);
   const avgRating =
     product.reviews.length > 0
       ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length
@@ -71,7 +74,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-8 lg:gap-14">
-        <ProductGallery key={product.id} images={product.images} productName={product.name} />
         <ProductPurchasePanel key={product.id} category={category}
           product={{
             id: product.id,
@@ -85,7 +87,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             fabric: product.fabric,
             careInstructions: product.careInstructions,
             variants: product.variants,
-            thumbnail: product.images[0]?.url ?? "/placeholder-product.svg",
+            images: product.images.map(({ id, url, altText }) => ({ id, url, altText, color: colors.get(id) })),
             avgRating,
             reviewCount: product.reviews.length,
           }}

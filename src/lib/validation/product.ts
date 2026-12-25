@@ -1,3 +1,4 @@
+import { productColors } from "@/lib/product-colors";
 import { z } from "zod";
 
 export const variantInputSchema = z.object({
@@ -12,6 +13,7 @@ export const variantInputSchema = z.object({
 
 export const imageInputSchema = z.object({
   url: z.string().min(1),
+  color: z.string().trim().min(1).max(30).optional(),
   altText: z.string().max(200).optional().or(z.literal("")),
 });
 
@@ -50,6 +52,12 @@ export const productInputSchema = z.object({
   images: z.array(imageInputSchema).max(12).default([]),
   variants: z.array(variantInputSchema).min(1, "Add at least one size/color variant"),
 }).superRefine((data, ctx) => {
+  const colors = new Set(data.variants.flatMap(v => productColors(v.color)));
+  data.images.forEach((image, index) => {
+    if (image.color && !colors.has(image.color)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["images", index, "color"], message: "Choose a color from the product variants." });
+    }
+  });
   if (data.markets.includes("UK") && !data.regionalPrices.UK) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["regionalPrices", "UK"], message: "Add a GBP price before enabling the UK market" });
   }

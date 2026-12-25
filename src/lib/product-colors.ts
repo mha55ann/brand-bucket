@@ -12,3 +12,8 @@ export function cartItem({ productId, variantId, quantity, color }: {
 }) {
   return { productId, variantId, quantity, color };
 }
+
+export function colorPhotoIndex(images: { color?: string }[], color: string | null) {
+  const match = color ? images.findIndex(image => image.color === color) : -1;
+  return match >= 0 ? match : Math.max(0, images.findIndex(image => !image.color));
+}

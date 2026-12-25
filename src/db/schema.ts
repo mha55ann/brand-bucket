@@ -131,6 +131,11 @@ export const productImages = sqliteTable("product_images", {
   productIdx: index("product_images_product_idx").on(t.productId),
 }));
 
+export const productImageColors = sqliteTable("product_image_colors", {
+  imageId: text("image_id").primaryKey().references(() => productImages.id, { onDelete: "cascade" }),
+  color: text("color").notNull(),
+});
+
 export const productVariants = sqliteTable("product_variants", {
   id: id(),
   productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),

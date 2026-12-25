@@ -1,17 +1,22 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useEffect } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
-interface GalleryImage {
+export interface GalleryImage {
+  color?: string;
   id: string;
   url: string;
   altText: string;
 }
 
-export function ProductGallery({ images, productName }: { images: GalleryImage[]; productName: string }) {
-  const [active, setActive] = useState(0);
+export function ProductGallery({ images, productName, active, setActive }: {
+  images: GalleryImage[];
+  productName: string;
+  active: number;
+  setActive: (index: number) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -24,10 +29,12 @@ export function ProductGallery({ images, productName }: { images: GalleryImage[]
   function select(i: number) {
     const next = (i + list.length) % list.length;
     setActive(next);
-    const rail = strip.current;
-    const button = rail?.children[next] as HTMLElement | undefined;
-    if (rail && button) rail.scrollLeft = button.offsetLeft - (rail.clientWidth - button.offsetWidth) / 2;
   }
+  useEffect(() => {
+    const rail = strip.current;
+    const button = rail?.children[index] as HTMLElement | undefined;
+    if (rail && button) rail.scrollLeft = button.offsetLeft - (rail.clientWidth - button.offsetWidth) / 2;
+  }, [index]);
   const gestures = {
     onTouchStart(e: React.TouchEvent) {
       const point = e.touches[0];
