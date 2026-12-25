@@ -1,5 +1,6 @@
 "use client";
 
+import { lineKey } from "@/lib/product-colors";
 import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
 import { guestBag } from "@/lib/guest-client";
 import { useEffect, useState } from "react";
@@ -68,7 +69,7 @@ export function CheckoutChoice({
         <h2 className="font-display text-2xl">Your bag</h2>
         <ul className="grid gap-3 text-sm">
           {items.map((item, i) => (
-            <li key={lines[i]!.variantId} className="flex flex-wrap items-baseline justify-between gap-1">
+            <li key={lineKey(lines[i]!)} className="flex flex-wrap items-baseline justify-between gap-1">
               <div>{item}<UnitOffer line={lines[i]!} currency={currency} /></div>
               <LineTotal line={lines[i]!} currency={currency} />
             </li>

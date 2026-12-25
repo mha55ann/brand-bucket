@@ -1,3 +1,4 @@
+import { cartItem } from "@/lib/product-colors";
 import type { CartLine } from "./cart-store";
 
 // Serialize initial requests so a new browser gets a single HttpOnly cookie.
@@ -24,7 +25,7 @@ export function guestBag(action: "checkout" | "whatsapp" | "bag", lines: CartLin
   if (lines.some((l) => (l.currency ?? "PKR") !== currency)) return;
   return guestRequest(action, {
     currency,
-    items: lines.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
+    items: lines.map(cartItem),
   }).catch(() => {});
 }
 export async function finishGuestSync() {

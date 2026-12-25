@@ -1,3 +1,4 @@
+import { lineKey } from "@/lib/product-colors";
 import { bagPricing } from "./bag-pricing";
 import { MARKETS, STOREFRONT_MARKETS } from "./market-types";
 import { create } from "zustand";
@@ -18,12 +19,18 @@ export interface CartLine {
   maxStock: number;
 }
 
+export function availableFor(line: CartLine, lines: CartLine[]) {
+  return lines.reduce((left, other) =>
+    other.variantId === line.variantId && lineKey(other) !== lineKey(line) ? left - other.quantity : left,
+    line.maxStock);
+}
+
 interface CartState {
   lines: CartLine[];
   isDrawerOpen: boolean;
   addLine: (line: CartLine) => void;
-  removeLine: (variantId: string) => void;
-  setQuantity: (variantId: string, quantity: number) => void;
+  removeLine: (key: string) => void;
+  setQuantity: (key: string, quantity: number) => void;
   clear: () => void;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -35,11 +42,11 @@ export const useCartStore = create<CartState>()(
       lines: [],
       isDrawerOpen: false,
       addLine: (line) => {
-        const existing = get().lines.find((l) => l.variantId === line.variantId);
+        const existing = get().lines.find((l) => lineKey(l) === lineKey(line));
         if (existing) {
           set({
             lines: get().lines.map((l) =>
-              l.variantId === line.variantId
+              lineKey(l) === lineKey(line)
                 ? { ...line, quantity: Math.min(l.quantity + line.quantity, line.maxStock) }
                 : l
             ),
@@ -49,11 +56,11 @@ export const useCartStore = create<CartState>()(
         }
         set({ isDrawerOpen: true });
       },
-      removeLine: (variantId) => set({ lines: get().lines.filter((l) => l.variantId !== variantId) }),
-      setQuantity: (variantId, quantity) =>
+      removeLine: (key) => set({ lines: get().lines.filter((l) => lineKey(l) !== key) }),
+      setQuantity: (key, quantity) =>
         set({
           lines: get().lines.map((l) =>
-            l.variantId === variantId ? { ...l, quantity: Math.max(1, Math.min(quantity, l.maxStock)) } : l
+            lineKey(l) === key ? { ...l, quantity: Math.max(1, Math.min(quantity, availableFor(l, get().lines))) } : l
           ),
         }),
       clear: () => set({ lines: [] }),

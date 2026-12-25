@@ -18,6 +18,7 @@ export const phoneSchema = z.string().transform(normalizePakistaniPhone)
 export const cartItemSchema = z.object({
   productId: z.string().min(1),
   variantId: z.string().min(1),
+  color: z.string().trim().max(30).nullish(),
   quantity: z.coerce.number().int().min(1).max(20),
 });
 

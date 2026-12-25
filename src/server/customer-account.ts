@@ -1,3 +1,4 @@
+import { productColors, lineKey } from "@/lib/product-colors";
 import { and, eq, desc, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { customers, orders, savedBags, productVariants } from "@/db/schema";
@@ -52,6 +53,9 @@ export async function recoverItems(raw: string, market: MarketCode) {
       !productIsAvailableInMarket(v.product.markets, market)
     )
       return [];
+    const options = productColors(v.color);
+    const color = i.color ?? (options.length === 1 ? options[0] : null);
+    if (color ? !options.includes(color) : options.length > 0) return [];
     const p = v.product,
       price = getMarketPricing(p, market);
     if (!price) return [];
@@ -62,7 +66,7 @@ export async function recoverItems(raw: string, market: MarketCode) {
         slug: p.slug,
         name: p.name,
         size: v.size,
-        color: v.color,
+        color: color || null,
         originalPrice: price.price,
         unitPrice: effectivePrice(price.price, price.salePrice),
         currency: price.currency,
@@ -75,7 +79,7 @@ export async function recoverItems(raw: string, market: MarketCode) {
 }
 
 type BagTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type PurchasedLine = { variantId: string; quantity: number };
+type PurchasedLine = { colorSnapshot?: string | null; variantId: string; quantity: number };
 export async function clearPurchasedBag(
   tx: BagTransaction,
   accountId: string,
@@ -87,10 +91,10 @@ export async function clearPurchasedBag(
   if (!saved) return;
   const bag = cartItemSchema.array().safeParse(JSON.parse(saved.items));
   if (!bag.success || bag.data.length !== lines.length) return;
-  const quantities = new Map(lines.map((item) => [item.variantId, item.quantity]));
+  const quantities = new Map(lines.map((item) => [lineKey({ variantId: item.variantId, color: item.colorSnapshot }), item.quantity]));
   for (const item of bag.data) {
-    if (quantities.get(item.variantId) !== item.quantity) return;
-    quantities.delete(item.variantId);
+    if (quantities.get(lineKey(item)) !== item.quantity) return;
+    quantities.delete(lineKey(item));
   }
   if (!quantities.size) await tx.delete(savedBags).where(filter);
 }

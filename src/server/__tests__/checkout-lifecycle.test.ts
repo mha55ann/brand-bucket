@@ -10,6 +10,7 @@ import { POST as upload } from "@/app/api/payment-proof/route";
 import { getCustomerSessionFromRequest } from "@/lib/customer-session";
 import { db } from "@/db/client";
 import {
+  orderItems,
   accounts,
   adminUsers,
   categories,
@@ -83,6 +84,19 @@ async function fixture() {
   return { input, checkout: { accountId: buyer!.id, key }, adminId: admin!.id, stock };
 }
 describe("checkout lifecycle", () => {
+  it("keeps color choices separate and enforces shared inventory", async () => {
+    const { input, checkout, stock } = await fixture();
+    const row = input.items[0]!;
+    await db.update(productVariants).set({ color: "Green, Orange," }).where(eq(productVariants.id, row.variantId));
+    const items = [{ ...row, color: "Green" }, { ...row, color: "Orange" }];
+    await expect(createOrder({ ...input, items: [{ ...row, color: "Blue" }] }, "PK", checkout)).rejects.toThrow(/color/);
+    await expect(createOrder({ ...input, items: [...items, items[0]!] }, "PK", checkout)).rejects.toThrow(/stock/);
+    expect(await stock()).toBe(4);
+    await createOrder({ ...input, items }, "PK", checkout);
+    const rows = await db.select().from(orderItems).where(eq(orderItems.variantId, row.variantId));
+    expect(rows.map(r => r.colorSnapshot).sort()).toEqual(["Green", "Orange"]);
+    expect(await stock()).toBe(0);
+  });
   it("registers, verifies credentials, accepts a private upload, and revokes the session", async () => {
     const email = crypto.randomUUID() + "@example.test";
     const body = { email, password: "test-passphrase-123", fullName: "Test Buyer", mobile: "03001234567" };

@@ -1,4 +1,5 @@
 "use client";
+import { cartItem } from "@/lib/product-colors";
 import { finishGuestSync } from "@/lib/guest-client";
 import { useState } from "react";
 import { CheckoutChoice } from "./checkout-choice";
@@ -21,7 +22,7 @@ export function CardCheckout({
     setBusy(true);
     setError("");
     try {
-      const items = lines.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity }));
+      const items = lines.map(cartItem);
       const signature = JSON.stringify([items, currency, code.trim().toUpperCase()]);
       const old = JSON.parse(sessionStorage.getItem("card-attempt") || "null");
       const key =

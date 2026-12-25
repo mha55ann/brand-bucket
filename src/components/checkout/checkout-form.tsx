@@ -1,5 +1,6 @@
 "use client";
 
+import { cartItem, lineKey } from "@/lib/product-colors";
 import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
 import { finishGuestSync, guestRequest, guestBag } from "@/lib/guest-client";
 import { BoutiqueLoading } from "@/components/ui/boutique-loading";
@@ -198,7 +199,7 @@ export function CheckoutForm({
           state: form.state,
           deliveryInstructions: form.deliveryInstructions || undefined,
         },
-        items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
+        items: lines.map(cartItem),
       };
       const digest = await crypto.subtle.digest(
         "SHA-256",
@@ -497,7 +498,7 @@ export function CheckoutForm({
           </button>
           <ul className="flex min-w-0 flex-col gap-4">
             {lines.map((l) => (
-              <li key={l.variantId} className="flex gap-3">
+              <li key={lineKey(l)} className="flex gap-3">
                 <div className="relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-md bg-sand">
                   <Image src={l.image} alt={l.name} fill className="object-cover" sizes="56px" />
                 </div>

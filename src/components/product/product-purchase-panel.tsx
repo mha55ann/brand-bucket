@@ -1,5 +1,6 @@
 "use client";
 
+import { productColors } from "@/lib/product-colors";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Share2, Minus, Plus, Star, ShoppingBag, ShieldCheck, ChevronDown } from "lucide-react";
@@ -39,21 +40,20 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
     [product.variants],
   );
   const colors = useMemo(
-    () => [...new Set(product.variants.map((v) => v.color).filter(Boolean))] as string[],
+    () => [...new Set(product.variants.flatMap((v) => productColors(v.color)))] as string[],
     [product.variants],
   );
 
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   const [size, setSize] = useState<string | null>(first?.size ?? null);
-  const [color, setColor] = useState<string | null>(first?.color ?? null);
+  const [color, setColor] = useState<string | null>(productColors(first?.color)[0] ?? null);
   const [qty, setQty] = useState(1);
   const router = useRouter();
 
-  const selectedVariant =
-    product.variants.find((v) => v.size === size && v.color === color) ??
-    product.variants.find(
-      (v) => (sizes.length ? v.size === size : true) && (colors.length ? v.color === color : true),
-    );
+  const matches = product.variants.filter(v =>
+    v.size === size && (color ? productColors(v.color).includes(color) : !productColors(v.color).length)
+  );
+  const selectedVariant = matches.find(v => v.stock > 0) ?? matches[0];
 
   const inStock = (selectedVariant?.stock ?? 0) > 0;
   const eff = effectivePrice(product.price, product.salePrice);
@@ -67,8 +67,11 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
       toast("Please select a size / color", "error");
       return;
     }
-    if (selectedVariant.stock < qty) {
-      toast(`Only ${selectedVariant.stock} left in stock`, "error");
+    const inBag = useCartStore.getState().lines
+      .filter(line => line.variantId === selectedVariant.id)
+      .reduce((total, line) => total + line.quantity, 0);
+    if (inBag + qty > Math.min(20, selectedVariant.stock)) {
+      toast("You can add " + Math.max(0, Math.min(20, selectedVariant.stock) - inBag) + " more with the current bag.", "error");
       return;
     }
     addLine({
@@ -77,7 +80,7 @@ export function ProductPurchasePanel({ product, category }: { product: ProductFo
       slug: product.slug,
       name: product.name,
       size: selectedVariant.size,
-      color: selectedVariant.color,
+      color,
       originalPrice: product.price,
       unitPrice: eff,
       currency: product.currency,

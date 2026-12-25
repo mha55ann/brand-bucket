@@ -1,4 +1,5 @@
 "use client";
+import { cartItem } from "@/lib/product-colors";
 import { effectivePrice } from "@/lib/money";
 import { guestRequest, guestBag } from "@/lib/guest-client";
 import { useEffect } from "react";
@@ -28,11 +29,7 @@ export function BagSync({ currency }: { currency: string }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   currency,
-                  items: lines.map(({ productId, variantId, quantity }) => ({
-                    productId,
-                    variantId,
-                    quantity,
-                  })),
+                  items: lines.map(cartItem),
                 }),
               });
           })

@@ -1,5 +1,6 @@
 "use client";
 
+import { cartItem } from "@/lib/product-colors";
 import { GuestOrders } from "./guest-orders";
 import { BoutiqueLoading } from "@/components/ui/boutique-loading";
 import { useCallback, useEffect, useState } from "react";
@@ -47,7 +48,7 @@ export function AccountPanel() {
       ) {
         const lines = useCartStore
           .getState()
-          .lines.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity }));
+          .lines.map(cartItem);
         if (JSON.stringify(lines) === JSON.stringify(saved.items)) useCartStore.getState().clear();
         sessionStorage.removeItem("bb-hosted-bag");
         sessionStorage.removeItem("card-attempt");

@@ -1,3 +1,4 @@
+import { productColors, lineKey } from "@/lib/product-colors";
 import { linkGuestOrder,prepareGuests } from "./guest";
 import {clearPurchasedBag} from "./customer-account";
 import {couponPercent} from "./promotions";
@@ -64,11 +65,11 @@ export async function createOrder(
   await expireReservations();
   const merged = new Map<string, CreateOrderInput["items"][number]>();
   for (const line of input.items) {
-    const previous = merged.get(line.variantId);
+    const previous = merged.get(lineKey(line));
     const quantity = line.quantity + (previous?.quantity ?? 0);
     if ((previous && previous.productId !== line.productId) || quantity > 20)
       throw new OrderError("Invalid variant or quantity", "CHECKOUT_CONFLICT");
-    merged.set(line.variantId, { ...line, quantity });
+    merged.set(lineKey(line), { ...line, quantity });
   }
   const checkoutKey = checkout ? (checkout.accountId ?? "guest") + ":" + checkout.key : null;
   const fingerprint = createHash("sha256").update(JSON.stringify([input,market,hosted])).digest("hex");
@@ -132,6 +133,7 @@ export async function createOrder(
       lineTotal: number;
     }[] = [];
 
+    const totals = new Map<string, number>();
     for (const line of merged.values()) {
       const variant = variantById.get(line.variantId);
       const product = variant ? productById.get(variant.productId) : undefined;
@@ -145,6 +147,13 @@ export async function createOrder(
           "PRODUCT_UNAVAILABLE",
         );
       }
+      const options = productColors(variant.color);
+      const color = line.color ?? (options.length === 1 ? options[0] : null);
+      if (color ? !options.includes(color) : options.length > 0)
+        throw new OrderError("Choose a valid color for " + product.name, "CHECKOUT_CONFLICT");
+      const totalUnits = (totals.get(variant.id) ?? 0) + line.quantity;
+      if (totalUnits > 20) throw new OrderError("Invalid quantity", "CHECKOUT_CONFLICT");
+      totals.set(variant.id, totalUnits);
       if (variant.stock < line.quantity) {
         throw new OrderError(
           `Only ${variant.stock} left in stock for "${product.name}"${
@@ -166,7 +175,7 @@ export async function createOrder(
         variantId: variant.id,
         nameSnapshot: product.name,
         sizeSnapshot: variant.size,
-        colorSnapshot: variant.color,
+        colorSnapshot: color || null,
         originalPrice: pricing.price,
         unitPrice,
         quantity: line.quantity,
@@ -181,6 +190,7 @@ export async function createOrder(
         .update(productVariants)
         .set({ stock: variant.stock - line.quantity })
         .where(and(eq(productVariants.id, variant.id), eq(productVariants.stock, variant.stock)));
+      variant.stock -= line.quantity;
       if (update.rowsAffected === 0) {
         throw new OrderError(
           `"${product.name}" just went out of stock — please refresh your bag`,

@@ -1,12 +1,13 @@
 "use client";
 
+import { lineKey } from "@/lib/product-colors";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import {useDialogFocus} from "@/components/layout/use-dialog-focus";
 import Link from "next/link";
 import Image from "next/image";
 import { BagPrices, UnitOffer, LineTotal } from "@/components/cart/bag-prices";
-import { useCartStore, cartCount } from "@/lib/cart-store";
+import { availableFor, useCartStore, cartCount } from "@/lib/cart-store";
 
 
 export function CartDrawer() {
@@ -65,7 +66,7 @@ export function CartDrawer() {
                 <div className="flex-1 overflow-y-auto px-6 py-4">
                   <ul className="flex flex-col gap-5">
                     {lines.map((line) => (
-                      <li key={line.variantId} className="flex gap-4">
+                      <li key={lineKey(line)} className="flex gap-4">
                         <div className="relative h-24 w-20 flex-shrink-0 overflow-hidden rounded-md bg-sand">
                           <Image src={line.image} alt={line.name} fill className="object-cover" sizes="80px" />
                         </div>
@@ -87,7 +88,7 @@ export function CartDrawer() {
                             <div className="flex items-center gap-2 rounded-full border border-cocoa/15 px-2 py-1">
                               <button
                                 aria-label="Decrease quantity"
-                                onClick={() => setQuantity(line.variantId, line.quantity - 1)}
+                                onClick={() => setQuantity(lineKey(line), line.quantity - 1)}
                                 className="rounded-full p-0.5 hover:bg-cocoa/5 disabled:opacity-30"
                                 disabled={line.quantity <= 1}
                               >
@@ -96,9 +97,9 @@ export function CartDrawer() {
                               <span className="w-5 text-center text-sm tabular-nums">{line.quantity}</span>
                               <button
                                 aria-label="Increase quantity"
-                                onClick={() => setQuantity(line.variantId, line.quantity + 1)}
+                                onClick={() => setQuantity(lineKey(line), line.quantity + 1)}
                                 className="rounded-full p-0.5 hover:bg-cocoa/5 disabled:opacity-30"
-                                disabled={line.quantity >= line.maxStock}
+                                disabled={line.quantity >= availableFor(line, lines)}
                               >
                                 <Plus size={13} />
                               </button>
@@ -108,7 +109,7 @@ export function CartDrawer() {
                         </div>
                         <button
                           aria-label={`Remove ${line.name} from bag`}
-                          onClick={() => removeLine(line.variantId)}
+                          onClick={() => removeLine(lineKey(line))}
                           className="self-start p-1 text-cocoa/40 hover:text-lagoon"
                         >
                           <Trash2 size={16} />
